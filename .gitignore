@@ -33,3 +33,4 @@ data/*.log
 # Frontend dependencies and build output
 node_modules/
 dist/
+data_heldout/

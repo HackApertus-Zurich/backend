@@ -92,6 +92,26 @@
      ]
     }
    },
+   "cross_quarter_fixed_weights": {
+    "cutoff_fit_q4": 69,
+    "cutoff_fit_q1": 58,
+    "pooled": {
+     "predicted": 137,
+     "gold": 58,
+     "tp": 49,
+     "precision": 0.358,
+     "recall": 0.845,
+     "f2": 0.664,
+     "recall_ci": [
+      0.731,
+      0.916
+     ],
+     "f2_ci": [
+      0.591,
+      0.732
+     ]
+    }
+   },
    "threshold_free_in": {
     "recall_at_30_per_quarter": 0.621,
     "average_precision": 0.548
@@ -639,21 +659,6 @@
     "reason": "Das Urteil bestätigt, dass bei divergierenden medizinischen Einschätzungen und widersprüchlichen Ergebnissen aus Eingliederungsmassnahmen nicht auf versicherungsinterne Berichte abgestellt werden darf, ohne diese ärztlich zu verifizieren. Es verpflichtet die Suva, Parteigutachten und Eingliederungsb"
    },
    {
-    "case_id": "8C_56/2025",
-    "label": "not on list",
-    "decision_date": "2026-02-09",
-    "legal_field": "Unfallversicherung",
-    "subject": "Unfallversicherung (Kausalzusammenhang)",
-    "score": 85.8,
-    "apertus": 82.3,
-    "rules": 89.0,
-    "similarity": 100.0,
-    "gate": 1,
-    "suva_party": true,
-    "procedural": false,
-    "reason": "Das Urteil bestätigt, dass bei widersprüchlichen medizinischen Einschätzungen zur Unfallkausalität nicht ohne Weiteres auf versicherungsinterne Aktenberichte abgestellt werden darf. Es verpflichtet die Suva, bei auch nur geringen Zweifeln an versicherungsinternen Beurteilungen externe Gutachten einz"
-   },
-   {
     "case_id": "8C_679/2024",
     "label": "not on list",
     "decision_date": "2025-10-03",
@@ -669,19 +674,19 @@
     "reason": "Das Urteil bestätigt die Rechtsprechung zum Beweiswert versicherungsinterner medizinischer Berichte und zum strengen Novenverbot im Beschwerdeverfahren. Es präzisiert, dass nachgewiesene Vorzustände und fehlende organische Befunde den Wegfall der Unfallkausalität begründen und die Adäquanzprüfung na"
    },
    {
-    "case_id": "8C_458/2025",
+    "case_id": "8C_56/2025",
     "label": "not on list",
-    "decision_date": "2025-11-18",
+    "decision_date": "2026-02-09",
     "legal_field": "Unfallversicherung",
-    "subject": "Unfallversicherung",
-    "score": 85.2,
-    "apertus": 85.0,
-    "rules": 80.0,
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
+    "score": 85.8,
+    "apertus": 82.3,
+    "rules": 89.0,
     "similarity": 100.0,
     "gate": 1,
-    "suva_party": false,
+    "suva_party": true,
     "procedural": false,
-    "reason": "Das Urteil klärt präzise, dass das Notstandsabkommen seit Inkrafttreten der neuen Fassung von Art. 73 Abs. 2 UVG per 1. Januar 2017 neben der gesetzlichen Zuweisungspflicht der Ersatzkasse keine Geltung mehr hat. Es bestätigt die hoheitliche Natur der Zuweisung und die Pflicht der Ersatzkasse, für e"
+    "reason": "Das Urteil bestätigt, dass bei widersprüchlichen medizinischen Einschätzungen zur Unfallkausalität nicht ohne Weiteres auf versicherungsinterne Aktenberichte abgestellt werden darf. Es verpflichtet die Suva, bei auch nur geringen Zweifeln an versicherungsinternen Beurteilungen externe Gutachten einz"
    },
    {
     "case_id": "8C_125/2025",
@@ -697,6 +702,21 @@
     "suva_party": true,
     "procedural": false,
     "reason": "Das Urteil bestätigt die Rechtsprechung zur Adäquanzprüfung bei psychischen Unfallfolgen nach HWS-Distorsion und präzisiert, dass ein stabiler Gesundheitszustand auch dann angenommen werden kann, wenn noch eine Behandlungsbedürftigkeit besteht, solange keine namhafte Besserung der Arbeitsfähigkeit m"
+   },
+   {
+    "case_id": "8C_458/2025",
+    "label": "not on list",
+    "decision_date": "2025-11-18",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung",
+    "score": 85.2,
+    "apertus": 85.0,
+    "rules": 80.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil klärt präzise, dass das Notstandsabkommen seit Inkrafttreten der neuen Fassung von Art. 73 Abs. 2 UVG per 1. Januar 2017 neben der gesetzlichen Zuweisungspflicht der Ersatzkasse keine Geltung mehr hat. Es bestätigt die hoheitliche Natur der Zuweisung und die Pflicht der Ersatzkasse, für e"
    },
    {
     "case_id": "8C_384/2025",
@@ -744,21 +764,6 @@
     "reason": "Das Urteil bestätigt, dass Observationsergebnisse allein keine genügende Grundlage für die Verneinung einer Arbeitsunfähigkeit bilden. Es verlangt eine vertiefte Prüfung anhand der Indikatoren gemäss BGE 141 V 281, wenn Hinweise auf Inkonsistenzen bestehen. Die Suva muss bei unklaren Schmerzfällen e"
    },
    {
-    "case_id": "8C_221/2025",
-    "label": "not on list",
-    "decision_date": "2025-11-10",
-    "legal_field": "Assurance-accidents",
-    "subject": "Assurance-accidents (indemnité pour atteinte à l'intégrité)",
-    "score": 83.2,
-    "apertus": 80.0,
-    "rules": 85.0,
-    "similarity": 100.0,
-    "gate": 1,
-    "suva_party": true,
-    "procedural": false,
-    "reason": "Das Urteil präzisiert die Anforderungen an den Beweiswert von Gerichtsgutachten und versicherungsinternen ärztlichen Einschätzungen bei der Beurteilung des Anspruchs auf eine Integritätsentschädigung. Es bestätigt, dass eine reine abweichende Einschätzung eines Parteigutachtens ein Gerichtsgutachten"
-   },
-   {
     "case_id": "8C_514/2025",
     "label": "not on list",
     "decision_date": "2026-03-24",
@@ -787,6 +792,21 @@
     "suva_party": true,
     "procedural": false,
     "reason": "Das Urteil bestätigt, dass eine Rechute nur Leistungen auslöst, wenn eine wesentliche Verschlechterung des unfallkausalen Zustands mit überwiegender Wahrscheinlichkeit erstellt ist. Es präzisiert, dass die Suva auf die Einschätzung ihrer versicherungsinternen Ärzte abstellen darf, solange keine konk"
+   },
+   {
+    "case_id": "8C_221/2025",
+    "label": "not on list",
+    "decision_date": "2025-11-10",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (indemnité pour atteinte à l'intégrité)",
+    "score": 83.2,
+    "apertus": 80.0,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert die Anforderungen an den Beweiswert von Gerichtsgutachten und versicherungsinternen ärztlichen Einschätzungen bei der Beurteilung des Anspruchs auf eine Integritätsentschädigung. Es bestätigt, dass eine reine abweichende Einschätzung eines Parteigutachtens ein Gerichtsgutachten"
    },
    {
     "case_id": "8C_181/2025",
@@ -834,21 +854,6 @@
     "reason": "Das Urteil präzisiert, dass bei langjährigem Rentenbezug und fortgeschrittenem Alter Eingliederungsmassnahmen grundsätzlich vor Rentenaufhebung nötig sind, jedoch entfallen, wenn die subjektive Eingliederungsfähigkeit fehlt (krankheitsbedingte Überzeugung der Arbeitsunfähigkeit). Es bestätigt, dass "
    },
    {
-    "case_id": "8C_512/2025",
-    "label": "not on list",
-    "decision_date": "2025-12-17",
-    "legal_field": "Unfallversicherung",
-    "subject": "Unfallversicherung (Fallabschluss)",
-    "score": 78.3,
-    "apertus": 82.3,
-    "rules": 59.0,
-    "similarity": 100.0,
-    "gate": 1,
-    "suva_party": false,
-    "procedural": false,
-    "reason": "Das Urteil bestätigt die Leistungseinstellung per Fallabschluss und bekräftigt die hohe Beweiskraft von externen Gutachten gegenüber versicherungsinternen Aktenbeurteilungen, wenn diese widersprüchlich sind. Es präzisiert, dass redaktionelle Fehler im Gutachten nicht dessen Beweiswert mindern und da"
-   },
-   {
     "case_id": "8C_246/2025",
     "label": "not on list",
     "decision_date": "2026-03-02",
@@ -862,6 +867,21 @@
     "suva_party": false,
     "procedural": false,
     "reason": "Das Urteil präzisiert die Rechtsprechung zur Anpassung des Valideneinkommens an die branchenspezifische Nominallohnentwicklung und bestätigt, dass bei der Lohnentwicklung geschlechtsspezifisch und nach Wirtschaftszweig zu differenzieren ist. Für die Suva ist dies von zentraler Bedeutung, da es die B"
+   },
+   {
+    "case_id": "8C_512/2025",
+    "label": "not on list",
+    "decision_date": "2025-12-17",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Fallabschluss)",
+    "score": 78.3,
+    "apertus": 82.3,
+    "rules": 59.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Leistungseinstellung per Fallabschluss und bekräftigt die hohe Beweiskraft von externen Gutachten gegenüber versicherungsinternen Aktenbeurteilungen, wenn diese widersprüchlich sind. Es präzisiert, dass redaktionelle Fehler im Gutachten nicht dessen Beweiswert mindern und da"
    },
    {
     "case_id": "8C_9/2025",
@@ -894,11 +914,11 @@
     "reason": "Das Urteil bestätigt die hohe Beweiskraft versicherungsinterner medizinischer Einschätzungen und die Zurückhaltung gegenüber abweichenden Berichten behandelnder Ärzte. Es präzisiert, dass auch Erkenntnisse aus anderen Versicherungsverfahren (inkl. Suva) und aus Strafverfahren bei der Beurteilung der"
    },
    {
-    "case_id": "8C_564/2025",
+    "case_id": "8C_682/2024",
     "label": "not on list",
-    "decision_date": "2026-03-13",
-    "legal_field": "Assurance-accidents",
-    "subject": "Assurance-accidents (lien de causalité)",
+    "decision_date": "2026-01-09",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
     "score": 77.3,
     "apertus": 82.3,
     "rules": 55.0,
@@ -906,22 +926,7 @@
     "gate": 1,
     "suva_party": false,
     "procedural": false,
-    "reason": "Das Urteil klärt, dass die Einstellung der Heilbehandlung und die Prüfung des Rentenanspruchs nach Art. 19 Abs. 1 UVG untrennbar sind. Die Vorinstanz hat den Anspruch auf Invalidenrente und Integritätsentschädigung nicht geprüft, obwohl dies zwingend erforderlich war. Für die Suva bedeutet dies, das"
-   },
-   {
-    "case_id": "9C_43/2025",
-    "label": "not on list",
-    "decision_date": "2026-01-29",
-    "legal_field": "9C_43/2025",
-    "subject": "9C_43/2025",
-    "score": 77.3,
-    "apertus": 82.3,
-    "rules": 55.0,
-    "similarity": 100.0,
-    "gate": 1,
-    "suva_party": true,
-    "procedural": false,
-    "reason": "Das Urteil präzisiert, dass eine unterschiedliche Arbeitsfähigkeitseinschätzung oder Diagnosestellung allein keinen Revisionsgrund darstellt; eine wesentliche Veränderung des Gesundheitszustands muss objektiviert sein. Es betont die Bindung an medizinische Gutachten und die Notwendigkeit einer nachv"
+    "reason": "Das Urteil bestätigt, dass ein natürlicher Kausalzusammenhang zwischen Unfall und Beschwerden nicht allein durch das zeitliche Aufeinandertreffen bewiesen werden kann und verwaltungsexterne Gutachten bei schlüssiger Begründung den Beweiswert von Berichten behandelnder Ärzte überwiegen. Es präzisiert"
    },
    {
     "case_id": "8C_322/2025",
@@ -937,6 +942,21 @@
     "suva_party": false,
     "procedural": false,
     "reason": "Das Urteil präzisiert die Anwendung von Art. 9 Abs. 1 UVG bei Covid-19-Infektionen im Gesundheitswesen. Es bestätigt, dass bei Tätigkeiten mit engem Kontakt zu infizierten Patienten eine Krankheit als Berufskrankheit gilt und die Kausalität vermutet wird. Für die Suva ist dies relevant, da es die Ab"
+   },
+   {
+    "case_id": "9C_43/2025",
+    "label": "not on list",
+    "decision_date": "2026-01-29",
+    "legal_field": "9C_43/2025",
+    "subject": "9C_43/2025",
+    "score": 77.3,
+    "apertus": 82.3,
+    "rules": 55.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert, dass eine unterschiedliche Arbeitsfähigkeitseinschätzung oder Diagnosestellung allein keinen Revisionsgrund darstellt; eine wesentliche Veränderung des Gesundheitszustands muss objektiviert sein. Es betont die Bindung an medizinische Gutachten und die Notwendigkeit einer nachv"
    }
   ],
   "missed_held_out_q3": []

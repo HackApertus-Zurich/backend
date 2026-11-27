@@ -186,8 +186,8 @@ def prepare_heldout(parquet: Path, store: Store | None = None, log=print) -> dic
         added += 1
     dd = dict(zip(df["docket_number"], df["decision_date"]))
     listed = positive_ids(store)
-    gold = sorted(e["case_id"] for e in store.all("examples")
-                  if e.get("source") == "suva" and e["case_id"] not in listed and Q3[0] <= (dd.get(e["case_id"]) or "") <= Q3[1])
+    gold = sorted(heldout_gold(store) | {e["case_id"] for e in store.all("examples")  # kv keeps them on a re-run
+                  if e.get("source") == "suva" and e["case_id"] not in listed and Q3[0] <= (dd.get(e["case_id"]) or "") <= Q3[1]})
     with store.tx() as c:
         c.executemany("DELETE FROM examples WHERE case_id = ?", [(g,) for g in gold])
     store.kv_set("heldout_q3_gold", gold)
@@ -229,10 +229,10 @@ def score_heldout(store: Store | None = None, use_llm: bool = False, log=print) 
     if use_llm:
         # only rulings that pass the gate go to Apertus, exactly as in production
         ids = [t["case_id"] for t in _rows(store, *Q3).values() if t.get("prefilter_pass") and t.get("llm_score") is None]
-        if not ids:
-            ids = [r["case_id"] for r in store.rulings_between(*Q3)]
         return len(triage.run(case_ids=ids, store=store, use_llm=True, log=log))
-    return len(triage.run(start=Q3[0], end=Q3[1], store=store, use_llm=False, log=lambda *_: None))
+    done = set(_rows(store, *Q3))  # keep earlier scores (incl. Apertus ones) on a re-run
+    todo = [r["case_id"] for r in store.rulings_between(*Q3, cols="case_id") if r["case_id"] not in done]
+    return len(triage.run(case_ids=todo, store=store, use_llm=False, log=lambda *_: None)) if todo else 0
 
 
 # ---------------------------------------------------------------- report
@@ -403,7 +403,54 @@ def main(argv=None):
     else:
         res = report()
         print(table(res))
+        try:
+            print(chart(res, settings.outputs_dir / "honest_eval" / "recall_by_setting.png"))
+        except ImportError:
+            print("(pip install matplotlib for the chart)")
         print(json.dumps({"gate": res["gate"], "sizes": res["sizes"]}, indent=1))
+
+
+def chart(res: dict, path: Path) -> Path:
+    """Recall per configuration in the three settings, with 95% intervals (PNG for the report and the deck)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    names = list(res["configs"])
+    settings_ = [("In-sample (tuned on these 58)", lambda c: c["in_sample"], "#257de0"),
+                 ("Cross-quarter (fit Q4, test Q1 and back)", lambda c: c["cross_quarter"]["pooled"], "#f47230"),
+                 ("Held-out Q3 2025 (23, never seen)", lambda c: c["held_out_q3"], "#00b894")]
+    fig, ax = plt.subplots(figsize=(8, 3.6), dpi=200)
+    bw = 0.26
+    for j, (label, get, col) in enumerate(settings_):
+        for i, n in enumerate(names):
+            m = get(res["configs"][n])
+            x = i + (j - 1) * (bw + 0.02)
+            if not isinstance(m, dict):
+                ax.text(x, 0.03, "pending", ha="center", va="bottom", fontsize=7, color="#6b6b6b", rotation=90)
+                continue
+            lo, hi = m["recall_ci"]
+            ax.bar(x, m["recall"], bw, color=col, label=label if i == 0 or not ax.get_legend_handles_labels()[1].count(label) else None)
+            ax.errorbar(x, m["recall"], yerr=[[m["recall"] - lo], [hi - m["recall"]]], color="#3a3a3a", lw=1, capsize=2)
+            ax.text(x, hi + 0.015, f"{m['recall']:.2f}", ha="center", va="bottom", fontsize=7, color="#14202E")
+    handles, labels = ax.get_legend_handles_labels()
+    seen = {}
+    for h, l in zip(handles, labels):
+        seen.setdefault(l, h)
+    ax.legend(seen.values(), seen.keys(), fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.16), ncol=3)
+    ax.set_xticks(range(len(names)), names, fontsize=8)
+    ax.set_ylim(0, 1.08)
+    ax.set_ylabel("Recall (95% interval)", fontsize=8)
+    ax.tick_params(axis="y", labelsize=7)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.grid(axis="y", color="#e4e9f0", lw=0.6)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path)
+    return path
 
 
 if __name__ == "__main__":
