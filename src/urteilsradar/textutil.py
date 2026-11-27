@@ -112,8 +112,13 @@ def key_citations(text: str, quoted: list[str] | None = None, k_art: int = 6, k_
             "considerations": sorted(cons, key=lambda x: [int(n) for n in x.split(".")])}
 
 
+# a consideration of a cited precedent ("BGE 145 V 97 E. 8.5", "139 V 225 E. 5.2") is not one of this ruling's
+_PRECEDENT_CITE = re.compile(r"(?:\b(?:BGE|ATF|DTF)\s*)?\b\d{2,3}\s*(?:IV|V|I{1,3})\s*\d{1,4}\s*(?:E\.|Erw\.|consid\.|cons\.)\s*\d{1,2}(?:\.\d{1,2}){0,3}")
+
+
 def cited_considerations(summary: str) -> list[str]:
-    return sorted(set(CITE_RE.findall(summary or "")), key=lambda s: [int(x) for x in s.split(".")])
+    own = _PRECEDENT_CITE.sub(" ", summary or "")
+    return sorted(set(CITE_RE.findall(own)), key=lambda s: [int(x) for x in s.split(".")])
 
 
 def cited_articles(summary: str) -> list[tuple[str, str]]:

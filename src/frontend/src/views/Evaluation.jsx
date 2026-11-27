@@ -96,7 +96,7 @@ export default function Evaluation({ status, notify }) {
 
       <div className="card">
         <h3>German vs French</h3>
-        <div className="faint">Leave-one-out: for rulings Suva summarised itself, we write DE and FR without Suva's text among the examples and let Apertus grade both versions against Suva's original (1–5). Citations are also checked automatically against the ruling.</div>
+        <div className="faint">Leave-one-out: for rulings Suva summarised itself, we write DE and FR without Suva's text among the examples and let Apertus grade both versions against Suva's original (1–5). Citations are also checked automatically against the ruling.{k?.summary_eval_version ? ` Versions: German ${k.summary_eval_version.de}, French ${k.summary_eval_version.fr}; ${k.summary_eval_rubric}.` : ''}</div>
         {!se ? <div className="faint">Not evaluated yet.</div> : (
           <table className="mini" style={{ marginTop: 10 }}>
             <thead><tr><th>Criterion</th><th className="num">German</th><th className="num">French</th></tr></thead>
@@ -104,6 +104,8 @@ export default function Evaluation({ status, notify }) {
               {JUDGE.map(([key, l]) => (
                 <tr key={key}><td>{l} (1–5)</td><td className="num"><b>{se.de?.judge_avg?.[key] ?? '–'}</b></td><td className="num"><b>{se.fr?.judge_avg?.[key] ?? '–'}</b></td></tr>
               ))}
+              <tr><td>References per summary (articles, E., BGE)</td><td className="num">{se.de?.n_cites ?? '–'}</td><td className="num">{se.fr?.n_cites ?? '–'}</td></tr>
+              <tr><td>Suva's own references we also cite</td><td className="num">{pct(se.de?.cite_recall)}</td><td className="num">{pct(se.fr?.cite_recall)}</td></tr>
               <tr><td>Citations found in ruling</td><td className="num">{pct(se.de?.citations_ok)}</td><td className="num">{pct(se.fr?.citations_ok)}</td></tr>
               <tr><td>Length relative to Suva</td><td className="num">{se.de?.len_ratio}×</td><td className="num">{se.fr?.len_ratio}×</td></tr>
               <tr><td>ROUGE-L (word overlap)</td><td className="num">{se.de?.rouge_l}</td><td className="num">{se.fr?.rouge_l}</td></tr>

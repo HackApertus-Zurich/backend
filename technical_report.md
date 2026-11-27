@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: judge scores 4.3 to 5.0 of 5 for facts and holding, 3.5 to 4.0 for style (section 6).
+**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
 
 ## 2. Architecture
 
@@ -81,6 +81,8 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 | Triage v3 | three sub-scores incl. guidance value, Suva oppositions exempt | recall 0.86, F2 0.69, high + moderate 0.98 |
 | Summary v2 | word targets from Suva medians, varied FR openings | DE citations only 1.9 / 5 |
 | Summary v3 | shortening round, cited considerations and BGE required | DE citations 2.6, holding 4.75; FR holding 5.0 |
+| Judge rubric v2 | each criterion defined ("citations" was undefined) | same v3 texts: citations DE 4.0, FR 4.1 |
+| Summary v4 (DE) | key articles, BGE, considerations extracted from the ruling and given to the model | DE citation recall vs Suva 0.40 → 0.57, citations 4.6; hurt FR facts, so FR keeps v3 |
 
 **Lawyers in the loop, four eyes.** Each person enters their name. Every edit, approval, re-tiering and review is logged with who, when, what changed and a comment (why). A second lawyer can agree or disagree independently. A ruling counts as *checked* (✓) after one person and *double-checked* (✓✓) after two different people agree with no objection. Any objection marks it *disputed*. Approved summaries become style examples; re-tierings with a reason become hints in the triage prompt.
 
@@ -116,12 +118,12 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 **Summaries.** Leave-one-out on Suva rulings we could crawl, the same test for both languages: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
-| Language | n | ROUGE-L | Length ratio | Citations verified | Judge (facts / holding / style, 1–5) |
-| --- | --- | --- | --- | --- | --- |
-| DE | 8 | 0.121 | 1.49 | 100% | 4.25 / 4.75 / 3.50 |
-| FR | 8 | 0.187 | 1.72 | 100% | 4.38 / 5.00 / 4.00 |
+| Language | n | ROUGE-L | Length ratio | Citations verified | Suva's references we cite | Judge (facts / holding / citations / style, 1–5) |
+| --- | --- | --- | --- | --- | --- | --- |
+| DE (v4) | 8 | 0.106 | 1.38 | 100% | 57% | 4.00 / 4.50 / 4.62 / 3.50 |
+| FR (v3) | 8 | 0.187 | 1.72 | 100% | 70% | 4.38 / 4.50 / 4.12 / 3.50 |
 
-Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (which was held out of the examples). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Terminology scores 4.25 (DE) and 4.75 (FR); citation completeness 2.6 (DE) and 3.1 (FR), the weakest point, since Suva lawyers cite more considerations and BGE than our drafts. Our summaries are longer than Suva's (×1.5 DE, ×1.7 FR) even with word targets and a shortening round.
+Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (held out of the examples), with every criterion defined (rubric v2). The first rubric left "citations" undefined and gave 2.6 (DE) and 3.1 (FR) at random, e.g. 0 for a summary with five correct considerations. We therefore also measure citations deterministically: the share of the articles, considerations and BGE in Suva's summary that ours also cite, and whether every citation exists in the ruling (100%). Giving the model the key references from the ruling (v4) raised this to 57% in German; in French it cost facts and style, so French keeps v3. Terminology scores 4.5 (DE) and 4.6 (FR). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Our summaries are longer than Suva's (×1.4 DE, ×1.7 FR) even with word targets and a shortening round.
 
 **Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 80 rated high (the hit list, sorted by score), 39 moderate; DE + FR summaries for the top 40 plus one added on demand.
 

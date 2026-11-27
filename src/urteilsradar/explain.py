@@ -171,6 +171,9 @@ def kpis(start: str, end: str, store: Store | None = None) -> dict:
         overrides = c.execute("SELECT COUNT(*) FROM triage WHERE override_tier IS NOT NULL AND override_tier != ''").fetchone()[0]
         log_n = c.execute("SELECT COUNT(*) FROM feedback_log").fetchone()[0]
     se = store.kv_get("last_summary_eval", {}) or {}
+    cur = REPO_ROOT / "outputs" / "summary_eval_current.json"  # the evaluated, shipped prompt versions (see docs/prompt_changelog.json)
+    if cur.exists():
+        se = json.loads(cur.read_text(encoding="utf-8"))
     return {
         "window": [start, end],
         "rulings": len(ids), "scored": len(tri), "tiers": dict(tiers),
@@ -188,6 +191,7 @@ def kpis(start: str, end: str, store: Store | None = None) -> dict:
                      "suva_listed": len(gold), "suva_listed_found": len(gold & all_ids),
                      "suva_listed_missing": sorted(gold - all_ids)},
         "summary_eval": se.get("aggregate"), "summary_eval_date": se.get("date"),
+        "summary_eval_version": se.get("version"), "summary_eval_rubric": se.get("rubric"),
         "backtest": store.kv_get("last_backtest"),
         "changelog": changelog(),
     }

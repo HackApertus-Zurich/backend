@@ -122,7 +122,8 @@ def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high
     source = truncate_middle(tidy(_notes(ruling, store)), settings.llm_max_context_chars)
     msgs = [
         {"role": "system", "content": _system(lang, store)},
-        {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction, _refs_block(ruling, lang, store))},
+        {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction,
+                                               _refs_block(ruling, lang, store) if lang in REFS_LANGS else "")},
     ]
     mock = lambda m: (f"[Offline-Entwurf {lang.upper()}] " + " ".join(re.split(r"(?<=\.)\s", (ruling.get('text') or '')[:600])[:2]))
     text = _clean(llm.chat(msgs, temperature=0.2, max_tokens=1100, mock=mock))
@@ -149,6 +150,10 @@ def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high
             text, report = short, short_report
     return text, report
 
+
+# Summary v4: the reference list raised German citation recall (0.40 -> 0.57) and the judge's citation score (4.0 -> 4.6),
+# but in French it cost facts and style (4.38 -> 3.62, 3.5 -> 3.0) on the same 8 rulings, so French keeps the v3 prompt.
+REFS_LANGS = {"de"}
 
 MAX_WORDS = {"high": {"de": 280, "fr": 300}, "moderate": {"de": 150, "fr": 170}, "low": {"de": 60, "fr": 70}}
 
