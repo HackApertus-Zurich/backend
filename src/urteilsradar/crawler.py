@@ -35,15 +35,21 @@ def _raw_dir() -> Path:
     return d
 
 
+def _is_bot_wall(html: str) -> bool:
+    return "Incapsula" in html[:5000] or "_Incapsula_Resource" in html[:5000]
+
+
 def _fetch(client: httpx.Client, url: str) -> str:
     cache = _raw_dir() / (hashlib.sha1(url.encode()).hexdigest() + ".html")
-    if cache.exists() and cache.stat().st_size > 200:
+    if cache.exists() and cache.stat().st_size > 200 and not _is_bot_wall(cache.read_text(encoding="utf-8", errors="replace")[:5000]):
         return cache.read_text(encoding="utf-8", errors="replace")
     for attempt in range(4):
         try:
             r = client.get(url, timeout=60)
             r.raise_for_status()
             html = r.text
+            if _is_bot_wall(html):
+                return html  # never cache the bot-protection page
             cache.write_text(html, encoding="utf-8")
             (cache.with_suffix(".url")).write_text(url, encoding="utf-8")
             time.sleep(settings.crawl_delay)
@@ -149,13 +155,32 @@ def crawl(start: str, end: str, store: Store | None = None, fetch_text: bool = T
 def fetch_one(case_id: str, decision_date: str | None = None, url: str | None = None, store: Store | None = None) -> dict:
     """Fetch a single ruling by case number (+ decision date) or URL ("add a ruling" in the UI)."""
     store = store or get_store()
+    parsed = caseids.from_docid(url) if url else None
+    case_id = caseids.normalize(case_id) if case_id else (parsed[0] if parsed else None)
+    decision_date = decision_date or (parsed[1] if parsed else None)
+    if not case_id and not url:
+        raise ValueError("Need a case number (e.g. 8C_123/2025) or a bger.ch URL.")
+    # 1) the open-data mirror: works from servers and needs no decision date
+    if case_id:
+        from . import entscheidsuche
+
+        try:
+            row = entscheidsuche.fetch_one(case_id, decision_date)
+        except Exception:  # noqa: BLE001  mirror down: fall through to bger.ch
+            row = None
+        if row and len(row.get("text") or "") > 500:
+            row.update({"source": "manual", "fetched_at": now()})
+            store.upsert("rulings", row)
+            return row
+    # 2) bger.ch directly (often blocked for server IPs by a bot wall)
     if not url:
         if not decision_date:
-            raise ValueError("Need the decision date or the bger.ch URL to fetch a ruling.")
+            raise ValueError(f"{case_id} is not on entscheidsuche.ch yet; give the decision date or the bger.ch URL.")
         url = doc_url(case_id, decision_date)
-    parsed = caseids.from_docid(url)
     with httpx.Client(headers={"User-Agent": UA}, follow_redirects=True) as client:
         text = extract_text(_fetch(client, url))
+    if _is_bot_wall(text):
+        raise ValueError("bger.ch blocked the request (bot protection). Upload the ruling as HTML/text instead.")
     row = {
         "case_id": case_id or (parsed[0] if parsed else caseids.normalize(text)),
         "decision_date": decision_date or (parsed[1] if parsed else None),

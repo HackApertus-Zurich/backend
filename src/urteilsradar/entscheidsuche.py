@@ -172,3 +172,35 @@ def crawl(start: str, end: str, store: Store | None = None, fetch_text: bool = T
                 if n % 250 == 0:
                     log(f"  {n}/{len(todo)}")
     return n
+
+
+def find_stem(client: httpx.Client, case_id: str, decision_date: str | None = None) -> dict | None:
+    """Locate one ruling in the mirror by case number (and decision date if known)."""
+    ch, rest = case_id.split("_", 1)
+    num, yr = rest.split("/")
+    if decision_date:  # usual file name: chamber code = chamber digits, zero-padded
+        stem = f"CH_BGer_{int(re.match(r'\d+', ch).group()):03d}_{ch}-{num}-{yr}_{decision_date}"
+        try:
+            client.head(f"{BASE}/CH_BGer/{stem}.json", timeout=30).raise_for_status()
+            return {"case_id": case_id, "decision_date": decision_date, "stem": stem}
+        except httpx.HTTPError:
+            pass
+    html = _get(client, f"{BASE}/CH_BGer/", "listing.html", max_age_h=12)
+    pat = re.compile(r'href="(CH_BGer_\d{3}_' + re.escape(f"{ch}-{num}-{yr}") + r'_(\d{4}-\d{2}-\d{2}))\.json"')
+    hits = [(dd, stem) for stem, dd in pat.findall(html) if not decision_date or dd == decision_date]
+    if not hits:
+        return None
+    dd, stem = max(hits)
+    return {"case_id": case_id, "decision_date": dd, "stem": stem}
+
+
+def fetch_one(case_id: str, decision_date: str | None = None) -> dict | None:
+    """Full text + metadata for one ruling from the mirror, or None if it is not there (yet)."""
+    with httpx.Client(headers={"User-Agent": UA}, follow_redirects=True) as client:
+        it = find_stem(client, case_id, decision_date)
+        if not it:
+            return None
+        row = _fetch_one(client, it)
+        pub = first_seen(client).get(case_id) if (_cache() / "first_seen.json").exists() else None
+        row["publication_date"] = pub or (date.fromisoformat(it["decision_date"]) + timedelta(days=DEFAULT_LAG_DAYS)).isoformat()
+        return row
