@@ -208,6 +208,28 @@ def rulings(
     return out
 
 
+@app.get("/api/dashboard/featured")
+def featured_judgment(case_id: str = Query(default="", max_length=80)):
+    """Return a scored judgment for the dashboard, preferring the current case."""
+    with get_store().tx() as conn:
+        row = conn.execute(
+            """
+            SELECT r.case_id, COALESCE(NULLIF(r.subject, ''), r.legal_field) AS title,
+                   r.decision_date, t.score, s.summary_de, s.summary_fr, s.status AS summary_status
+            FROM triage t
+            JOIN rulings r USING (case_id)
+            LEFT JOIN summaries s USING (case_id)
+            WHERE t.score IS NOT NULL
+            ORDER BY (r.case_id = ?) DESC,
+                     (COALESCE(s.summary_de, '') <> '' OR COALESCE(s.summary_fr, '') <> '') DESC,
+                     t.score DESC, r.decision_date DESC, r.case_id
+            LIMIT 1
+            """,
+            (case_id,),
+        ).fetchone()
+    return {"judgment": dict(row) if row else None}
+
+
 @app.get("/api/rulings/{chamber}/{rest:path}")
 def ruling(chamber: str, rest: str):
     cid = f"{chamber}/{rest}"
