@@ -36,7 +36,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 | Summarise | `summarise.py` | Per language: Suva style guide + DE/FR legal glossary + the 3 most similar human summaries (BM25) as examples. Length follows the tier. Rulings longer than the context budget are condensed into key holdings first. |
 | Verify | `verify.py` | Every cited consideration and article must exist in the ruling; the stated outcome must match the dispositive. One automatic correction round on failure; remaining issues are flagged in the UI. |
 | Learn | `feedback.py` | Approved summaries become new style examples; relevance overrides with a note become hints in the triage prompt; thresholds, keywords, style notes and prompts are editable in the UI. |
-| Serve | `api.py`, `src/frontend/` | FastAPI JSON API and a React UI (German, neumorphic design). |
+| Serve | `api.py`, `src/frontend/` | FastAPI JSON API and a React UI (English interface, neumorphic design; summaries and rulings stay in German and French). |
 | Evaluate | `evaluate.py` | Backtest (recall, precision, F2, recall@30, best cutoff) and leave-one-out summary evaluation (ROUGE-L, length ratio, citation accuracy, LLM-as-judge rubric). |
 
 ### Target architecture (mandatory)
@@ -56,7 +56,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 
 ## 3. Methodology: how a ruling is classified
 
-Every number on screen can be traced back to its parts: the ruling page shows the breakdown below, and *Relevanz & Stil* lets lawyers change the weights.
+Every number on screen can be traced back to its parts: the ruling page shows the breakdown below, and *Relevance & style* lets lawyers change the weights.
 
 **Step 1: pre-filter (rules, must lose nothing).** A ruling goes on if it is from chamber 8C (accident insurance), names Suva as a party, falls in the accident-insurance legal field, cites a UVG/UVV (LAA/OLAA) article, or comes from a neighbouring chamber (9C, 4A, 2C, 1C, 6B) with a weighted keyword score ≥ 6. In the backtest it keeps 621 of 3,934 rulings and all 58 of Suva's, so it never decides what is relevant, only what the model reads. Rejected rulings keep at most 20 points.
 
@@ -68,7 +68,7 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 **Step 5: score and tier.** Score = 0.65 × model + 0.25 × rules + 0.10 × similarity. *High* ≥ 64, *moderate* ≥ 45, otherwise *low*. Example 8C_516/2025: 0.65 × 82 + 0.25 × 100 + 0.10 × 100 = 88.5, high.
 
-**Confidence and edge cases.** Confidence = 100 × (½ agreement + ½ margin). Agreement = 1 − |model − rules| / 100 (0.4 if the model gave no answer). Margin = distance to the nearest cutoff, full at 12 points. A ruling is flagged *Grenzfall* when it is within 3 points of a cutoff, when model and rules differ by ≥ 50 points, when there is no model answer, when the pre-filter rejected it despite Suva or UVG signals, when a lawyer re-tiered it, or when confidence is below 40. In Q2 that is 38 of the 119 high and moderate rulings. The triage list filters on it so lawyers read the uncertain cases first.
+**Confidence and edge cases.** Confidence = 100 × (½ agreement + ½ margin). Agreement = 1 − |model − rules| / 100 (0.4 if the model gave no answer). Margin = distance to the nearest cutoff, full at 12 points. A ruling is flagged as an *edge case* when it is within 3 points of a cutoff, when model and rules differ by ≥ 50 points, when there is no model answer, when the pre-filter rejected it despite Suva or UVG signals, when a lawyer re-tiered it, or when confidence is below 40. In Q2 that is 38 of the 119 high and moderate rulings. The triage list filters on it so lawyers read the uncertain cases first.
 
 **Adjustable weights, honestly.** Sliders change the three weights and both cutoffs. Before anything is saved, the page recomputes recall, precision and F2 on Suva's Q4 2025 + Q1 2026 list and the Q2 tier counts, without new model calls. We do not auto-tune: a grid search overfits with ~30 positives per quarter (section 6).
 
@@ -82,7 +82,7 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 | Summary v2 | word targets from Suva medians, varied FR openings | DE citations only 1.9 / 5 |
 | Summary v3 | shortening round, cited considerations and BGE required | DE citations 2.6, holding 4.75; FR holding 5.0 |
 
-**Lawyers in the loop, four eyes.** Each person enters their name. Every edit, approval, re-tiering and review is logged with who, when, what changed and a comment (why). A second lawyer can agree or disagree independently. A ruling counts as *geprüft* (✓) after one person and *doppelt geprüft* (✓✓) after two different people agree with no objection. Any objection marks it *umstritten*. Approved summaries become style examples; re-tierings with a reason become hints in the triage prompt.
+**Lawyers in the loop, four eyes.** Each person enters their name. Every edit, approval, re-tiering and review is logged with who, when, what changed and a comment (why). A second lawyer can agree or disagree independently. A ruling counts as *checked* (✓) after one person and *double-checked* (✓✓) after two different people agree with no objection. Any objection marks it *disputed*. Approved summaries become style examples; re-tierings with a reason become hints in the triage prompt.
 
 **Were all rulings retrieved?** We crawled 6,030 Federal Supreme Court rulings decided October 2025 to June 2026 from entscheidsuche.ch (the open-data mirror of bger.ch, with bger.ch as fallback). 58 of the 60 entries on Suva's list are in this set. The 2 missing are not Federal Supreme Court rulings (a cantonal decision and an incomplete number). The KPI page shows the counts per month.
 
