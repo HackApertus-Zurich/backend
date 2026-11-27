@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): recall 0.88, F2 0.70 at the chosen cutoff (all 58 kept by the pre-filter); summaries: `TBD` (see section 5).
+**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: `TBD` (see section 5).
 
 ## 2. Architecture
 
@@ -74,11 +74,13 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 | Setting | Recall | Precision | F2 |
 | --- | --- | --- | --- |
 | Pre-filter (621 of 3,934 kept) | 1.000 | 0.093 | 0.340 |
-| Tier "high" | 0.741 | 0.448 | 0.655 |
-| Tiers "high" + "moderate" | 0.948 | 0.275 | 0.637 |
-| Best cutoff (score ≥ 64) | 0.879 | 0.381 | 0.697 |
+| **Tier "high" (score ≥ 64, submitted setting)** | **0.862** | 0.376 | **0.685** |
+| Tiers "high" + "moderate" (score ≥ 45) | 0.983 | 0.268 | 0.640 |
+| Best cutoff in hindsight (score ≥ 69) | 0.845 | 0.422 | 0.704 |
 
-58 of Suva's 60 listed rulings fall in the window by decision date; Apertus v1.5 70B, run v2.
+58 of Suva's 60 listed rulings fall in the window by decision date; Apertus v1.5 70B, rubric v3. The earlier rubric (v2) reached recall 0.741 / F2 0.655 for the high tier; adding a guidance-value sub-score, counting IV rulings on invalidity and evidence, and exempting Suva's own opposition rulings from the procedural penalty raised recall by 12 points at the same F2.
+
+**Did we overfit?** We grid-searched the score weights and cutoff (`python -m urteilsradar tune`). In-sample, the best setting reaches F2 0.712, but fitting on one quarter and testing on the other gives only F2 0.60 to 0.66, and the fitted weights differ strongly between folds. With about 30 positives per quarter that is overfitting, so we keep the fixed default weights (0.65 model, 0.25 features, 0.10 similarity) and cutoff 64.
 
 **Summaries.** Leave-one-out on Suva rulings we could crawl: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
