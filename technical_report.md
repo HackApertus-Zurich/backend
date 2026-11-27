@@ -11,7 +11,7 @@ numbers say.
 
 ## 1. Summary
 
-Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings published in a quarter, scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
+Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
 **Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): recall `TBD`, F2 `TBD` at the chosen cutoff; summaries: `TBD` (see section 5).
 
@@ -84,7 +84,7 @@ bger.ch / entscheidsuche.ch ─► Crawler ─► Pre-filter ─► Triage (Aper
 
 ## 6. Limitations
 
-- Suva's list is dated by when Suva wrote the summary, not by publication, so a few labelled rulings fall outside the crawled window; we report them separately.
+- Suva files rulings by quarter of the decision date, and many are published weeks later; a crawl run right after a quarter ends can miss late publications, so the crawl should be repeated about 6 weeks after the quarter.
 - Relevance is learned from 60 positives; topics Suva has not yet summarised are covered only by the rubric and keywords.
 - Summaries are drafts for lawyers to approve, not final legal advice; the verifier checks citations and outcome, not every legal nuance.
 - Italian rulings are summarised in German and French; the source language is not translated first.

@@ -58,8 +58,8 @@ export default function Triage({ status, notify }) {
     <div className="stack">
       <div className="row spread">
         <div>
-          <h2>Neue Bundesgerichtsurteile – {w.label}</h2>
-          <div className="muted">Nach Relevanz für die Suva sortiert. Jede Einstufung ist begründet und mit Zitaten aus dem Urteil belegt.</div>
+          <h2>Bundesgerichtsurteile – {w.label}</h2>
+          <div className="muted">Entschieden im gewählten Quartal, nach Relevanz für die Suva sortiert. Jede Einstufung ist begründet und mit Zitaten aus dem Urteil belegt.</div>
         </div>
         <div className="tabs">
           {Object.entries(WINDOWS).map(([k, v]) => (
