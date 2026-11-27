@@ -1,0 +1,297 @@
+{
+  "date": "2026-11-27",
+  "aggregate": {
+    "de": {
+      "n": 8,
+      "rouge_l": 0.116,
+      "len_ratio": 1.25,
+      "citations_ok": 1.0,
+      "judge_avg": {
+        "facts": 4.12,
+        "holding": 4.12,
+        "citations": 1.88,
+        "style": 3.25,
+        "terminology": 4.0
+      }
+    },
+    "fr": {
+      "n": 8,
+      "rouge_l": 0.168,
+      "len_ratio": 1.71,
+      "citations_ok": 1.0,
+      "judge_avg": {
+        "facts": 4.5,
+        "holding": 5.0,
+        "citations": 3.0,
+        "style": 3.88,
+        "terminology": 4.62
+      }
+    }
+  },
+  "items": [
+    {
+      "case_id": "8C_129/2025",
+      "de": {
+        "rouge_l": 0.06,
+        "len_ratio": 0.65,
+        "citations_ok": true,
+        "pred": "Die A.________ SA, eine im Gebäudereinigungsgewerbe tätige Unternehmung, wurde von der CNA mit Wirkung ab 1. Januar 2022 der obligatorischen Versicherung unterstellt. Das Bundesgericht bestätigt diesen Entscheid. Es erwägt, dass die CNA gemäss Art. 66 Abs. 1 lit. b UVG und Art. 73 lit. b UVV für Unternehmen zuständig ist, die den Gebäudereinigungsdienst anbieten. Die Rechtsprechung stuft Reinigungsunternehmen unabhängig von der Unterscheidung zwischen Innen- und Aussenreinigung als zum Baugewerbe gehörend ein. Die CCT im Reinigungssektor bestätigt zudem die umfassende Anwendung auf alle Reinigungsdienstleistungen. Die Vorbringen der A.________ SA, insbesondere bezüglich veränderter Geschäftstätigkeit, unterschiedlicher Lohnniveaus oder Wettbewerbsverzerrungen gegenüber anderen Branchen, vermögen die gesetzliche Unterstellung nicht zu entkräften. Das Bundesgericht weist die Beschwerde ab und bestätigt die Rechtmässigkeit der obligatorischen Versicherung bei der CNA.",
+        "ref": "Die Reinigung von Wohnungen und Büros fällt unter Art. 73 lit. b OLAA, und dieser Artikel steht im Einklang mit dem Gesetz. Es gibt keine Unterscheidung zwischen Reinigungsunternehmen, die innerhalb oder ausserhalb von Gebäuden tätig sind, da diese Tätigkeiten miteinander verbunden wären. Es ist nicht ausschlaggebend, ob ein Unternehmen eine Endreinigung (im Falle eines Umzugs) oder nur wöchentliche Reinigungsarbeiten durchführt, ebenso wenig wie die Frage, welche Reinigungsmittel verwendet werden oder ob das Unternehmen die vom Kunden zur Verfügung gestellten Reinigungsmittel verwendet oder nicht. Denn im umgekehrten Fall müsste das Unternehmen, das sein Angebot regelmässig der Kundennachfrage anpasst, mehrmals den Versicherer wechseln, was der Rechtsprechung des Bundesgerichts zuwiderliefe, wonach nach Möglichkeit eine dauerhafte Unterstellung gewährleistet sein sollte. Der Lohnunterschied nach dem GAV zwischen der Baureinigung und der Unterhaltsreinigung ist für die Unterstellung unter die Suva nicht relevant. Der Vergleich mit dem Reinigungsdienst im Rahmen des Betriebes eines Hotels ist falsch, da es sich bei diesem Dienst um ein Zubehörteil handelt. Auch wenn sich die Beschwerdeführerin als Lösung gegen Schwarzarbeit darstellt, übt sie in der Praxis eine Tätigkeit der professionellen Reinigung aus. Des Weiteren ist es möglich, die Prämien risikobezogen festzulegen.",
+        "judge": {
+          "facts": 4,
+          "holding": 4,
+          "citations": 2,
+          "style": 3,
+          "terminology": 4,
+          "comment": "Die KI fasst die wesentlichen Punkte korrekt zusammen, verzichtet jedoch auf juristisch präzise Details wie die GAV-Relevanz und die Unterscheidung zwischen End- und Unterhaltsreinigung."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.116,
+        "len_ratio": 0.82,
+        "citations_ok": true,
+        "pred": "L'assurance-accidents doit procéder à l'affiliation obligatoire d'une entreprise de nettoyage dès lors que celle-ci entre dans la catégorie des entreprises de l'industrie du bâtiment, d'installations et de pose de conduites au sens de l'\nart. 66 al. 1 let. b LAA\net de l'\nart. 73 let. b OLAA\n. Le fait que l'entreprise propose des services de conciergerie ou des nettoyages d'appartements privés ne constitue pas une exception à cette règle, la jurisprudence constante assimilant les entreprises de nettoyage à des entreprises de construction sans distinction selon qu'elles interviennent à l'intérieur ou à l'extérieur des bâtiments. Le Tribunal fédéral a confirmé que le Tribunal administratif fédéral n'avait pas à revoir l'opportunité de cette classification légale, ni à tenir compte de faits postérieurs à la décision sur opposition, ceux-ci devant faire l'objet d'une nouvelle décision administrative. Les arguments de la recourante relatifs à l'égalité de traitement, à la concurrence ou à la répercussion des primes sur les salaires ne permettent pas de déroger à l'assujettissement obligatoire prévu par la loi, les primes étant fixées en fonction du risque propre à la branche d'activité conformément à l'\nart. 92 LAA\n. Le recours est rejeté.",
+        "ref": "Le nettoyage des appartements et des bureaux tombe sous l'art. 73 let. b OLAA et cet article est conforme à la loi. On ne distingue pas les entreprises de nettoyage selon qu'elles intervenaient à l'extérieur ou à l'intérieur de bâtiments, tant ces activités étaient liées entre elles. Le fait de savoir si une entreprise effectue des nettoyages finaux (en cas de déménagement) ou uniquement des travaux de nettoyage hebdomadaires n'est pas déterminant, pas plus que la question de savoir quels produits de nettoyage sont employés ou si l'entreprise utilise ou n'utilise pas les produits de nettoyage mis à disposition par les clients. En effet, dans le cas inverse, l'entreprise qui adapte régulièrement son offre à la demande des clients devrait changer plusieurs fois d'assureur, ce qui serait contraire à la jurisprudence du Tribunal fédéral selon laquelle des assujettissements durables devraient être garantis dans la mesure du possible. La différence de salaire selon la CCT entre les activités de nettoyage spécifique ou de chantier et les nettoyages d'entretien n’est pas en quoi cette différence serait pertinente en matière d'assujettissement à la Suva. La comparaison avec le service de nettoyage dans le cadre de l'exploitation d'un hôtel est faussée dès lors que, ce service est accessoire. Même si la recourante se présente comme une solution contre le travail au noir, elle exerce concrètement une activité de nettoyage professionnel. Il reste possible de fixer es primes en fonction du risque.",
+        "judge": {
+          "facts": 4,
+          "holding": 5,
+          "citations": 3,
+          "style": 4,
+          "terminology": 5,
+          "comment": "Die KI-Zusammenfassung trifft den Kern der rechtlichen Schlussfolgerung, bleibt aber etwas kürzer und weniger detailliert in der Begründung als die juristische Referenz."
+        }
+      }
+    },
+    {
+      "case_id": "8C_177/2025",
+      "de": {
+        "rouge_l": 0.103,
+        "len_ratio": 1.38,
+        "citations_ok": true,
+        "pred": "Die Suva verneinte die Leistungspflicht für eine am 14. Juli 2022 bei einem Boxtraining erlittene Ruptur der sagittalen Banden des rechten Ring- und Mittelfingers, da weder ein Unfall noch eine unfallähnliche Körperschädigung vorliege und die Verletzung nicht unter die in Art. 6 Abs. 2 UVG abschliessend aufgezählten Listenverletzungen falle. Das kantonale Gericht bejahte hingegen eine Leistungspflicht gestützt auf Art. 6 Abs. 2 lit. g UVG (Bandläsion), da die sagittalen Bänder anatomisch als Ligamente zu qualifizieren seien und die Läsion nicht vorwiegend auf Abnützung oder Erkrankung zurückzuführen sei. Das Bundesgericht hob diesen Entscheid auf und wies die Sache an die Suva zurück. Es hielt fest, dass die Frage der anatomischen Zuordnung der sagittalen Bänder medizinisch ungenügend abgeklärt sei und eine abschliessende Beurteilung der Leistungspflicht ohne unabhängige medizinische Expertise nicht möglich sei. Die Suva habe daher eine zusätzliche medizinische Untersuchung im Sinne von Art. 44 ATSG anzuordnen und gestützt darauf neu zu verfügen. Die Gerichtskosten wurden dem Versicherten auferlegt.",
+        "ref": "Die Liste der unfallähnlichen Körperschädigungen in Art. 6 Abs. 2 UVG ist abschliessend. Deshalb stellt sich die Frage, ob die Sagittalbänder Bänder beziehungsweise Sehnen sind oder nicht. Die unbegründete Beurteilung des Suvaarztes wird durch die von den ersten Richtern zitierte ärztliche Doktrin in Zweifel gezogen. Es ist aber aufgrund der Aktenlage nicht möglich, die hier strittige Frage zu entscheiden, da diese ärztlichen Einschätzungen für die Entscheidung im Einzelfall nicht ausreichen. Die Sache wird daher an die Suva zurückverwiesen, damit diese eine ergänzende Abklärung durch einen unabhängigen Arzt nach dem Verfahren des Art. 44 ATSG anordnet.\n\nDie Beschwerde der Suva wird teilweise gutgeheissen und die Sache zur weiteren Abklärung und neuen Entscheidung an diese zurückgewiesen.",
+        "judge": {
+          "facts": 4,
+          "holding": 4,
+          "citations": 2,
+          "style": 3,
+          "terminology": 4,
+          "comment": "Die KI fasst die wesentlichen Punkte korrekt zusammen, weicht aber in Details (z. B. Datum, Kostenverlegung) von der Referenz ab und verzichtet auf juristische Nuancen wie die unbegründete Beurteilung des Suvaarztes."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.243,
+        "len_ratio": 1.9,
+        "citations_ok": true,
+        "pred": "La CNA conteste l'arrêt cantonal qui a reconnu une lésion corporelle assimilée à un accident au sens de l'\nart. 6 al. 2 let\n. g LAA concernant une rupture des bandelettes sagittales radiales de l'annulaire et du majeur droits survenue lors d'un entraînement de boxe. La cour cantonale avait estimé que ces bandelettes constituaient anatomiquement un ligament et que la lésion n'était pas due de manière prépondérante à l'usure ou à une maladie. Le Tribunal fédéral admet partiellement le recours. Il retient que l'avis du médecin de la CNA, selon lequel la lésion ne correspond pas à un diagnostic de la liste, n'est pas motivé et est remis en cause par la doctrine médicale citée par les premiers juges. En l'absence de constatations médicales suffisantes pour départager les avis divergents, il n'est pas possible de trancher la question de savoir si la lésion constitue un ligament ou un tendon au sens de la liste exhaustive de l'\nart. 6 al. 2 LAA\n. La cause est renvoyée à la CNA pour qu'elle ordonne une expertise médicale indépendante selon l'\nart. 44 LPGA\navant de rendre une nouvelle décision. Le Tribunal fédéral rejette en revanche l'argumentation subsidiaire de l'intimé concernant la réalisation des conditions de l'accident au sens de l'\nart. 4 LPGA\n, faute de motivation suffisante. Les frais judiciaires sont mis à la charge de l'intimé, qui succombe sur la question du renvoi, tandis qu'aucune indemnité de dépens n'est allouée à la CNA.",
+        "ref": "La liste des lésions corporelles assimilées à un accident, énumérées à l'art. 6 al. 2 LAA, est exhaustive. Alors est à trancher la question si les bandelettes sagittales sont ou non des ligaments, respectivement des tendons. L’avis non motivé du médecin Suva est mis en doute par la doctrine médicale citée par les premiers juges et il n'est pas possible en l'état de départager ces avis médicaux, lesquels - pris individuellement - ne sont d'ailleurs pas suffisants pour trancher la question litigieuse en l'espèce. La cause sera donc renvoyée à la recourante afin qu'elle ordonne une instruction complémentaire par un médecin indépendant selon la procédure de l'art. 44 LPGA.\n\nLe recours de la Suva est partiellement admis et la cause renvoyée à celle-ci pour instruction complémentaire et nouvelle décision.",
+        "judge": {
+          "facts": 5,
+          "holding": 5,
+          "citations": 4,
+          "style": 4,
+          "terminology": 5,
+          "comment": "Die KI-Zusammenfassung entspricht der juristischen Referenz in allen wesentlichen Punkten, ist präzise formuliert und verwendet korrekte Fachterminologie."
+        }
+      }
+    },
+    {
+      "case_id": "8C_179/2025",
+      "de": {
+        "rouge_l": 0.137,
+        "len_ratio": 0.83,
+        "citations_ok": true,
+        "pred": "Der Versicherte erlitt am 14. Januar 2017 einen Unfall mit einer Diskushernie L5/S1 und wurde im Januar 2017 operiert. Nach verschiedenen ärztlichen Einschätzungen, zuletzt durch den Suva-Arzt Dr. H.________ im Juli 2023, verneinte die Suva eine weitere Leistungspflicht über den 31. Oktober 2019 hinaus, da der medizinische Endzustand erreicht sei und eine volle Arbeitsfähigkeit in der angestammten Tätigkeit als Informaticien bestehe. Das kantonale Gericht bestätigte diesen Entscheid.\n\nDas Bundesgericht wies die Beschwerde des Versicherten ab. Es hielt fest, dass die Suva zu Recht auf die Einschätzungen der versicherungsinternen Ärzte abgestellt hatte, wonach der Zustand stabil war und keine weiteren medizinischen Massnahmen eine wesentliche Verbesserung erwarten liessen. Die Kritik des Versicherten an der medizinischen Beurteilung, insbesondere bezüglich einer angeblichen Verschlechterung der Wirbelsäulenproblematik und eines Zusammenhangs zwischen Rückenbeschwerden und Knieproblemen, überzeugte das Bundesgericht nicht. Die kantonalen Instanzen hatten zu Recht auf die Berichte der Wirbelsäulenspezialisten abgestellt, welche keine Indikation für eine weitere Operation sahen. Auch die Frage der Arbeitsfähigkeit wurde korrekt beurteilt: Der Versicherte war in seiner zuletzt ausgeübten Tätigkeit als Informaticien voll arbeitsfähig, wobei die früher ausgeübten körperlich belastenden Tätigkeiten nicht mehr zum Profil gehörten. Eine Invalidenrente oder eine Erwerbseinbusse waren daher nicht ausgewiesen. Eine weitere Begutachtung erachtete das Bundesgericht als nicht erforderlich.",
+        "ref": "Der Versicherte, arbeitslos, nachdem er als Projektmanager und Informatiker gearbeitet hatte, stürzte. Ein MRI der Lendenwirbelsäule zeigte eine Diskarthrose und einen Bandscheibenvorfall. Der Versicherte musste sich einer Wirbelsäulenoperation unterziehen. Fast drei Jahre später meldete der Versicherte der Suva ein Knieproblem. Diese stellte das Taggeld ein. Während des Beschwerdeverfahrens meldete der Versicherte einen Riss des rechten Meniskusrisses, den die Suva nicht übernahm (Einspracheentscheid rechtskräftig). Nach Rücküberweisung durch das Gericht stellte der Suvaarzt fest, dass der natürliche Kausalzusammenhang zwischen der Verletzung des rechten Knies und dem Sturz höchstens möglich sei. Die Suva bestätigte das Ende des Anspruchs auf Leistungen und das kantonale Gericht wies die Beschwerde des Versicherten ab.\n\nDas Gericht wiederholt die Rechtsprechung zu Art. 19 Abs. 1 UVG. An den Feststellungen des Suvaarztes besteht kein Zweifel und unter diesen Umständen keinen Grund, dem Wunsch des Versicherten nach einem medizinischen Gutachten stattzugeben. Die letzte Tätigkeit, die er vor seinem Unfall ausübte, war die des Informatikers und Projektmanagers, also eine Tätigkeit, die im Wesentlichen geistig und sitzend war und keine Zwangshaltungen oder das Tragen schwerer Lasten beinhaltete. Die schwereren Tätigkeiten, die der Versicherte als mit seinen Funktionseinschränkungen nicht mehr vereinbar ansieht, übte er zwar im Rahmen seiner beruflichen Laufbahn, aber vor seiner Tätigkeit als Informatiker aus. Da er in der zuletzt vor seinem Unfall ausgeübten Tätigkeit als Informatiker über die volle Arbeitsfähigkeit verfügte, hat das kantonale Gericht zu Recht eine Erwerbsunfähigkeit im Sinne von Art. 7 ATSG verneint.\n\nDie Beschwerde des Versicherten wird abgewiesen.",
+        "judge": {
+          "facts": 4,
+          "holding": 4,
+          "citations": 2,
+          "style": 3,
+          "terminology": 4,
+          "comment": "Die KI-Zusammenfassung erfasst die wesentlichen Fakten und das Ergebnis, enthält aber weniger juristische Präzision und Kontext als die Referenz des Suva-Juristen."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.251,
+        "len_ratio": 1.53,
+        "citations_ok": true,
+        "pred": "L'assuré a glissé sur un passage à niveau le 14 janvier 2017, entraînant une hernie discale L5/S1 traitée chirurgicalement en janvier 2017. Après un séjour à la CRR et plusieurs avis médicaux, la Suva a mis fin aux indemnités journalières au 31 octobre 2019, estimant l'état stabilisé. L'assuré a également subi une déchirure méniscale au genou droit en mai 2019, dont la Suva a refusé la prise en charge, décision confirmée sur opposition puis annulée par la juridiction cantonale qui a ordonné un complément d'instruction. La Suva a alors sollicité l'avis de son médecin d'arrondissement, le docteur H.________, qui a conclu, dans un rapport du 12 juillet 2023, qu'un lien de causalité naturelle entre l'atteinte au genou et l'accident de 2017 n'était que possible. La juridiction cantonale a confirmé la décision de la Suva mettant un terme aux prestations au 31 octobre 2019, estimant l'état de santé stabilisé et l'activité d'informaticien de gestion exigible compte tenu des limitations fonctionnelles.\n\nLe recourant conteste cette appréciation, soutenant que son état de santé se dégrade au niveau du rachis et que ses limitations fonctionnelles rendent impossible la reprise de son ancienne activité. Il critique l'avis du docteur H.________, estimant que ce médecin n'a pas tenu compte de l'évolution radiologique et des douleurs persistantes, et reproche aux juges cantonaux de s'être appuyés sur des avis médicaux antérieurs à l'IRM de juillet 2021 et de ne pas avoir suffisamment analysé les répercussions de ses troubles dorsaux sur son genou. Il argue également que l'activité d'informaticien de gestion impliquait des contraintes physiques (déplacements, port de charges, mouvements de torsion) incompatibles avec les limitations retenues.\n\nLe Tribunal fédéral rejette le recours. Il rappelle que l'amélioration attendue du traitement doit être sensible pour justifier la clôture du cas selon l'\nart. 19 al. 1 LAA\n. Il observe que les spécialistes du rachis consultés après l'avis du docteur C.________ en 2018 n'ont pas préconisé de nouvelle intervention et ont conclu à une stabilisation de l'état de santé. S'agissant de l'atteinte au genou, le docteur H.________ a expliqué de manière convaincante pourquoi un lien de causalité naturelle avec l'accident de 2017 n'était que possible, notamment en raison de l'absence de plaintes au genou en 2017 et de l'intervalle libre de deux ans avant l'apparition des symptômes. Le recourant n'apporte aucun élément médical permettant de remettre en cause ces constatations. Enfin, concernant l'exigibilité de l'activité d'informaticien de gestion, les limitations fonctionnelles retenues (pas de port de charges supérieures à 10 kg, pas de flexion/rotation du tronc, alternance des positions) sont compatibles avec une activité sédentaire et intellectuelle telle que celle exercée en dernier lieu avant l'accident. La juridiction cantonale n'a donc pas violé le droit fédéral en niant une incapacité de gain au sens de l'\nart. 7 LPGA\n.",
+        "ref": "L’assuré, au chômage après avoir travaillé comme chef de projet et informaticien de gestion, est tombé. Une IRM de la colonne lombaire a montré une discarthrose et une hernie discale. L'assuré a subi une opération au rachis. Presque trois ans après l’assuré a annoncé un problème à un genou à la Suva. Celle-ci a mis fin aux indemnités journalières. Pendent la procédure de recours l’assuré a annoncé une déchirure du ménisque droit que la Suva a refusé de prendre en charge (décision sur opposition entrée en force). Après renvoi par le tribunal le médecin Suva a indiqué que le lien de causalité naturelle entre l'atteinte au genou droit et la chute n'était que tout au plus possible. La Suva a confirmé la fin du droit aux prestations et la juridiction cantonale rejeté le recours formé par l'assuré.\n\nLe tribunal fédéral répète la jurisprudence concernant l'art. 19 al. 1 LAA. Il n’y a pas de doutes à l'égard des constatations du médecin Suva et dans ces conditions pas lieu de faire droit à la demande de l’assuré de mettre en oeuvre une expertise médicale. Or la dernière activité exercée avant son accident était celle d'informaticien de gestion et chef de projet, soit une activité essentiellement intellectuelle et sédentaire, n'impliquant pas des postures contraignantes, ni le port de charges lourdes. Les activités plus lourdes que l’assuré estime ne plus être compatibles avec ses limitations fonctionnelles ont certes été exercées par ce dernier dans le cadre de son parcours professionnel mais avant celle d'informaticien de gestion. Dès lors qu'il disposait d'une pleine capacité de travail dans l'activité d'informaticien de gestion exercée en dernier lieu avant son accident, c'est à juste titre que la juridiction cantonale a nié une incapacité de gain au sens de l'art. 7 LPGA.\n\nLe recours de l’assuré est rejeté.",
+        "judge": {
+          "facts": 4,
+          "holding": 5,
+          "citations": 2,
+          "style": 4,
+          "terminology": 4,
+          "comment": "Die KI-Zusammenfassung erfasst die wesentlichen Fakten und das Ergebnis, bleibt jedoch etwas weniger präzise in der juristischen Terminologie und den Verweisen als die Referenz des Suva-Juristen."
+        }
+      }
+    },
+    {
+      "case_id": "8C_185/2025",
+      "de": {
+        "rouge_l": 0.08,
+        "len_ratio": 1.23,
+        "citations_ok": true,
+        "pred": "Die IV-Stelle des Kantons St. Gallen hob mit Verfügung vom 22. August 2024 die Hilflosenentschädigung und den Intensivpflegezuschlag für A.________ rückwirkend per 1. Mai 2021 auf und forderte die seither ausbezahlten Leistungen zurück. Das kantonale Gericht bestätigte in der Folge einen über diesen Zeitpunkt hinausgehenden Anspruch auf eine Entschädigung für eine Hilflosigkeit mittleren Grades sowie einen grundsätzlichen Anspruch auf einen Intensivpflegezuschlag und wies die Sache zur Festsetzung letzteren an die IV-Stelle zurück. Die IV-Stelle erhob Beschwerde in öffentlich-rechtlichen Angelegenheiten.\n\nDas Bundesgericht trat auf die Beschwerde ein, da die IV-Stelle bei einer Bestätigung des kantonalen Entscheids gezwungen wäre, eine ihres Erachtens rechtswidrige leistungszusprechende Verfügung zu erlassen, die sie später nicht mehr anfechten könnte (E. 1.2). In der Sache kam das Bundesgericht zum Schluss, dass bereits ab 1. Mai 2021 kein Anspruch auf eine Hilflosenentschädigung mehr bestand. Zwar benötigte der Beschwerdegegner keine direkte Dritthilfe mehr beim Essen und Verrichten der Notdurft, doch war die indirekte Hilfe beim Wäschewechsel aufgrund von Stuhlschmieren nicht als erheblich im Sinne von Art. 37 Abs. 2 IVV zu werten. Eine dauernde persönliche Überwachung wurde verneint, da der nächtliche Bereitschaftsdienst der Mutter keine solche Überwachung im Rechtssinn darstellte (E. 5).\n\nDa der Beschwerdegegner bzw. seine Vertretung die Verbesserung des Gesundheitszustandes nicht gemeldet hatte, war die rückwirkende Aufhebung der Leistungen gestützt auf Art. 88bis Abs. 2 lit. b IVV rechtens (E. 6). Der Rückforderungsanspruch war zudem nicht verwirkt, da die IV-Stelle erst mit dem Vorbescheid vom 21. Mai 2024 Kenntnis von der Unrechtmässigkeit erlangte (E. 7). Das Bundesgericht hiess die Beschwerde gut, hob den kantonalen Entscheid auf und bestätigte die Verfügung vom 22. August 2024 (E. 8).",
+        "ref": "In casu ist beim Verrichten der Notdurft ist eine direkte Dritthilfe nicht notwendig. Es kommt aber zu regelmässigem Stuhlschmieren (etwa jede zweite Nacht), weshalb sowohl die Unter- als auch die Bettwäsche überdurchschnittlich oft gewaschen werden müssen. Damit hält sich der Mehraufwand für das überdurchschnittliche Waschen der verschmutzten Wäsche in Grenzen; die dafür erforderliche (indirekte) Dritthilfe kann deshalb nicht als erheblich gewertet werden. Damit braucht nicht geprüft zu werden, ob es dem Beschwerdegegner aus Schadenminderungsgründen zuzumuten wäre, den Aufwand für das Waschen der verschmutzten Wäsche durch das Tragen von Windeln oder anderen Inkontinenzprodukten in Grenzen zu halten. Eine erhebliche Dritthilfebedürftigkeit in der Lebensverrichtung «Verrichten der Notdurft» wird verneint.\n\nEine dauernde persönliche Überwachung im Sinne setzt nicht voraus, dass die betreuende Person ausschliesslich an die überwachte Person gebunden ist; «dauernd» hat in diesem Zusammenhang nicht die Bedeutung von «rund um die Uhr», sondern ist als Gegensatz zu «vorübergehend» zu verstehen. Der Aufwand muss eine gewisse Intensität erreichen. Der Versicherte benötigt tagsüber keine dauernde Überwachung. Seine Mutter muss jedoch jede Nacht mehrmals aufstehen, weil das Pulsoxymeter einen Alarm auslöse. Daraus ergibt sich nicht die Notwendigkeit einer dauernden persönlichen Überwachung, sondern die Notwendigkeit eines Bereitschaftsdienstes. Wenn auch zu anerkennen ist, dass die Aufrechterhaltung dieses Bereitschaftsdienstes einen nicht zu unterschätzenden Aufwand mit sich bringt, handelt es sich nicht um eine dauernde persönliche Überwachung.",
+        "judge": {
+          "facts": 4,
+          "holding": 3,
+          "citations": 2,
+          "style": 3,
+          "terminology": 4,
+          "comment": "Die KI fasst die wesentlichen Punkte korrekt zusammen, weicht aber in Details und juristischer Präzision von der Referenz ab."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.11,
+        "len_ratio": 1.8,
+        "citations_ok": true,
+        "pred": "L'IV-Stelle du canton de Saint-Gall a supprimé avec effet rétroactif au 1er mai 2021 l'allocation pour impotent et l'intensifpflegezuschlag versés à A.________, né en 2011, et a exigé la restitution des prestations indûment perçues. Le Tribunal cantonal des assurances du canton de Saint-Gall a admis le recours de l'assuré et renvoyé la cause à l'office AI pour fixer le montant de l'intensifpflegezuschlag, tout en confirmant le droit à une allocation pour impotent de degré moyen et en annulant la demande de restitution. L'IV-Stelle a déféré cette décision au Tribunal fédéral.\n\nSur la recevabilité, le Tribunal fédéral a admis qu'un arrêt cantonal contraignant l'assureur à rendre une décision qu'il estime contraire au droit et qu'il ne pourra plus contester par la suite constitue un préjudice irréparable au sens de l'art. 93 al. 1 let. a LTF, de sorte que le recours est recevable (consid. 1.2).\n\nSur le fond, le Tribunal fédéral a examiné si l'assuré présentait encore une impotence moyenne au-delà du 1er mai 2021. Il a constaté que l'assuré n'était plus régulièrement et de manière importante dépendant de l'aide d'autrui pour les actes ordinaires de la vie « se vêtir/se dévêtir », « se lever/s'asseoir/se coucher », « faire sa toilette » et « se déplacer ». S'agissant de l'acte « aller aux toilettes », la simple nécessité de laver plus fréquemment la literie et les vêtements en raison d'un léger problème de contrôle des selles ne constituait pas une aide directe ou indirecte suffisante pour admettre une impotence dans cet acte. Quant à la surveillance personnelle, le fait que la mère doive se lever la nuit lorsque le pulsoximètre alerte ne remplissait pas les critères d'une surveillance personnelle permanente au sens de l'art. 37 al. 2 let. b IVV, mais relevait d'un service de piquet. Ainsi, l'assuré n'était plus dépendant d'une aide régulière et importante dans au moins deux actes ordinaires de la vie, ni ne nécessitait une surveillance personnelle permanente, ce qui excluait une impotence moyenne (consid. 5).\n\nLe Tribunal fédéral a également confirmé la suppression rétroactive des prestations. Il a retenu que l'assuré et ses représentants avaient violé leur obligation de renseigner en ne signalant pas spontanément l'amélioration de l'état de santé, malgré des rapports médicaux disponibles. Par conséquent, l'office AI était fondé à réviser la décision avec effet rétroactif en application de l'art. 88bis al. 2 let. b IVV, les conditions de la restitution étant remplies et les délais de péremption respectés (consid. 6 et 7).\n\nEn définitive, le Tribunal fédéral a admis le recours de l'IV-Stelle, annulé l'arrêt cantonal et confirmé la décision du 22 août 2024 supprimant l'allocation pour impotent et l'intensifpflegezuschlag avec effet rétroactif au 1er mai 2021 et ordonnant la restitution des prestations versées à tort.",
+        "ref": "En cas de besoin, l’aide directe d’une tierce personne n’est pas nécessaire pour aller aux toilettes. Cependant, il y a un gribouillage fécal régulier (environ une nuit sur deux), de sorte que le sous-linge et le linge de lit doivent être lavés plus souvent que la moyenne. Ainsi, le surcroît de travail nécessaire pour laver le linge souillé au-dessus de la moyenne est limité ; l’aide (indirecte) nécessaire à cet effet ne peut donc pas être considérée comme significative. Il n’est donc pas nécessaire d’examiner si, pour des raisons de réduction du dommage, il serait raisonnable d’attendre de l’intimé qu’il limite le volume de lavage du linge souillé par le port de couches ou d’autres produits d’incontinence. Il n’est pas admis qu’il a fortement besoin d’aide d’autrui pour le geste commun « aller aux toilettes ».\n\nUne surveillance personnelle permanente au sens de l’encadrement ne suppose pas que la personne soit liée exclusivement à la personne surveillée; dans ce contexte, la notion «en permanence» ne signifie pas «24 heures sur 24», mais doit être comprise comme une contradiction avec le terme «temporairement». Celui-ci doit atteindre une certaine intensité. L’assuré n’a pas besoin d’une surveillance permanente pendant la journée. Toutefois, sa mère doit se lever plusieurs fois par nuit car le poulsoxymètre déclenche une alarme. Il ne faut pas une surveillance personnelle permanente, mais un service de garde. Bien qu’il faille reconnaître que le maintien de ce temps de garde implique un effort non négligeable, il ne s’agit pas d’une surveillance personnelle permanente.",
+        "judge": {
+          "facts": 4,
+          "holding": 5,
+          "citations": 2,
+          "style": 3,
+          "terminology": 4,
+          "comment": "Die KI fasst die wesentlichen Punkte korrekt zusammen, weicht aber in Details und juristischer Präzision von der Referenz ab."
+        }
+      }
+    },
+    {
+      "case_id": "8C_223/2025",
+      "de": {
+        "rouge_l": 0.122,
+        "len_ratio": 0.79,
+        "citations_ok": true,
+        "pred": "Der Versicherte, Architekt HES, erlitt 2012 einen Unfall und erhielt 2016 eine Invalidenrente bei einem Invaliditätsgrad von 17 %. Im Rahmen eines Revisionsverfahrens machte er geltend, ohne Unfall hätte er 2022 ein Einkommen von CHF 110'000.- erzielt, gestützt auf eine entsprechende Bestätigung seines früheren Arbeitgebers. Die Suva verneinte eine rentenrelevante Veränderung, da kein konkreter Nachweis für eine solche Lohnentwicklung vorliege. Das kantonale Gericht bestätigte diesen Entscheid.\n\nDas Bundesgericht wies die Beschwerde des Versicherten ab. Es hielt fest, dass die Suva nach Vorliegen der Bestätigung zu Recht weitere Abklärungen beim Arbeitgeber vorgenommen hatte. Die telefonischen Auskünfte des Arbeitgebers relativierten die Möglichkeit einer Lohnsteigerung auf CHF 110'000.- erheblich, da eine solche nicht mit überwiegender Wahrscheinlichkeit erstellt sei. Zudem hatte der Versicherte seine Masterstudien abgebrochen, was gegen eine hypothetische Karriereentwicklung spreche. Da keine weiteren Indizien für eine konkrete Lohnentwicklung vorlagen und der Arbeitgeber die telefonischen Notizen nicht beanstandete, war die Bestimmung des Valideneinkommens auf CHF 82'234.- durch die Suva nicht zu beanstanden. Eine Verletzung der Untersuchungspflicht oder des rechtlichen Gehörs lag nicht vor.",
+        "ref": "Ein Architekt FH, der 2012 einen Unfall erlitt, erhielt eine Rente, die auf einem Valideneinkommen von CHF 78'000.- basiert. Im Jahr 2022 beantragt er eine Revision und macht ein hypothetisches Einkommen von CHF 110'000.- geltend, gestützt auf eine Arbeitgeberbestätigung, die eine mögliche berufliche Entwicklung in Aussicht stellt. Die Suva lehnte die Revision ab, was vom Cour de justice des Kantons Genf bestätigt wurde.\n\nDas Bundesgericht erinnert daran, dass das Valideneinkommen nach dem Beweisgrad der überwiegenden Wahrscheinlichkeit zu bestimmen ist, gestützt auf den konkreten Lohn sowie allfällige Entwicklungsperspektiven, sofern diese auf konkreten Anhaltspunkten beruhen; blosse Aufstiegsmöglichkeiten genügen nicht (E. 3.3). Zudem sind im Revisionsverfahren sämtliche bis zum Revisionszeitpunkt eingetretenen Umstände zu berücksichtigen, um Rückschlüsse auf die hypothetische berufliche und lohnmässige Entwicklung ohne Gesundheitsschaden zu ziehen (E. 3.4).\n\nIm vorliegenden Fall wurden die ursprünglichen Angaben des Arbeitgebers durch die ergänzende Abklärung der Suva relativiert, insbesondere durch nachträgliche Kontakte, welche den unsicheren und hypothetischen Charakter einer solchen Entwicklung, die von zahlreichen Faktoren abhängt, aufzeigten. Zudem hat der Versicherte das geplante Masterstudium aus gesundheitlich unabhängigen Gründen nicht abgeschlossen. Eine Erhöhung auf CHF 110'000.- erscheint daher nicht überwiegend wahrscheinlich (E. 6.2 und 6.3).\n\nDas Valideneinkommen wird gestützt auf die statistische Entwicklung (CHF 82'234.- im Jahr 2022) bestätigt, und die Revision der Rente wird abgelehnt. Die Beschwerde des Versicherten wird abgewiesen.",
+        "judge": {
+          "facts": 4,
+          "holding": 4,
+          "citations": 2,
+          "style": 3,
+          "terminology": 4,
+          "comment": "Die KI-Zusammenfassung trifft die wesentlichen Punkte, bleibt aber weniger präzise in der juristischen Terminologie und verzichtet auf die explizite Nennung der Beweisregel und der statistischen Berechnung."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.131,
+        "len_ratio": 1.11,
+        "citations_ok": true,
+        "pred": "L'assuré, architecte HES, a requis la révision de sa rente d'invalidité de 17 % allouée en 2016, en se prévalant d'une attestation de son employeur indiquant qu'il aurait perçu un salaire annuel de 110'000 fr. sans l'accident de 2012. L'assureur-accidents a refusé d'augmenter la rente, estimant que l'évolution salariale alléguée n'était pas établie au degré de la vraisemblance prépondérante. La juridiction cantonale a confirmé ce refus, considérant que l'assuré n'avait pas terminé son Master en architecture pour des raisons indépendantes de son état de santé et que l'employeur avait fortement relativisé la probabilité d'une telle progression salariale lors d'entretiens téléphoniques. Le recourant soutenait que l'assureur aurait dû entendre le second signataire de l'attestation de salaire pour clarifier les divergences apparues entre celle-ci et les déclarations ultérieures de l'employeur.\n\nLe Tribunal fédéral a rejeté le recours. Il a rappelé que l'assureur avait procédé à l'administration de nouvelles preuves après avoir eu des doutes sur l'évolution salariale, en demandant des renseignements supplémentaires à l'employeur. Les juges fédéraux ont constaté que les informations recueillies par téléphone, communiquées à l'entreprise pour vérification, n'avaient pas été contestées et que l'employeur avait expressément indiqué que l'évolution salariale alléguée ne constituait qu'une possibilité parmi d'autres, dépendant de facteurs autres que les seuls acquis académiques. Dans ces circonstances, la juridiction cantonale était fondée à confirmer le revenu sans invalidité fixé à 82'234 fr. en 2022, sans qu'il soit nécessaire d'entendre à nouveau l'employeur. Le cas différait de celui ayant donné lieu à l'arrêt 9C_434/2023, où l'assureur avait écarté d'emblée les indications de l'employeur sans instruction complémentaire. Partant, la décision de ne pas réviser la rente d'invalidité était conforme au droit fédéral.",
+        "ref": "Un architecte HES, victime d’un accident en 2012, s’est vu allouer une rente fondée sur un revenu sans invalidité de CHF 78'000.-. En 2022, il demande une révision, invoquant un revenu hypothétique de CHF 110'000.-, appuyé par une attestation de son employeur évoquant une possible progression. La Suva a refusé la révision, ce qui a été confirmé par la Cour de justice de Genève.\n\nLe Tribunal fédéral rappelle que le revenu sans invalidité doit être établi selon la vraisemblance prépondérante, sur la base du salaire concret et d’éventuelles perspectives d’évolution, pour autant qu’elles reposent sur des indices concrets. De simples possibilités d’avancement ne suffisent pas (consid. 3.3). Par ailleurs, il convient de prendre en considération l’ensemble des circonstances survenues jusqu’au moment de la révision, ce qui permet de faire des déductions (supplémentaires) quant à l'évolution professionnelle et salariale hypothétique sans atteinte à la santé. (consid. 3.4).\n\nEn l’espèce, les déclarations initiales de l’employeur ont été relativisées à la suite de l’instruction complémentaire menée par la SUVA, notamment par des prises de contact ultérieures mettant en évidence le caractère incertain et hypothétique d’une telle progression, dépendante de nombreux facteurs. En outre, l’assuré n’a pas achevé le Master envisagé, indépendamment de son état de santé. Une telle augmentation salariale n’apparaît donc pas suffisamment vraisemblable (consid. 6.2 et 6.3).\n\nLe revenu sans invalidité est confirmé sur la base de l’évolution statistique (CHF 82'234.- en 2022) et la révision de la rente est refusée. Le recours de l’assuré est rejeté.",
+        "judge": {
+          "facts": 5,
+          "holding": 5,
+          "citations": 4,
+          "style": 4,
+          "terminology": 5,
+          "comment": "Die KI-Zusammenfassung trifft den Kern der Entscheidung, bleibt jedoch etwas weniger präzise in der juristischen Würdigung der Beweiswürdigung und der Abgrenzung zum Vergleichsfall."
+        }
+      }
+    },
+    {
+      "case_id": "8C_224/2025",
+      "de": {
+        "rouge_l": 0.16,
+        "len_ratio": 2.78,
+        "citations_ok": true,
+        "pred": "Der Versicherte erlitt am 11. Oktober 2022 bei Malerarbeiten auf einer Leiter eine Hüftdistorsion, wobei er erst etwa zehn Minuten später Beschwerden verspürte. Die Suva verneinte eine Leistungspflicht mangels Unfallbegriffs sowie mangels Listenverletzung nach Art. 6 Abs. 2 UVG und hielt daran im Einspracheverfahren fest. Das Sozialversicherungsgericht des Kantons Zürich bestätigte diesen Entscheid. Das Bundesgericht wies die Beschwerde des Versicherten ab.\n\nDas Bundesgericht hielt fest, dass an die Beweiswürdigung versicherungsinterner ärztlicher Berichte strenge Anforderungen zu stellen sind und ergänzende Abklärungen nur bei geringen Zweifeln an deren Zuverlässigkeit nötig sind. Der Versicherte brachte vor, der Bericht seiner Physiotherapeutin vom 5. September 2023 hätte Zweifel am Suva-Gutachten wecken müssen. Das Bundesgericht verwarf dies, da die Physiotherapeutin erst zehn Monate nach dem Ereignis behandelte, keine vollständige Aktenkenntnis bestand und ihre Diagnose eines potenziellen Muskelfaserrisses weder zeitlich noch lokal mit dem Ereignis korrelierte. Zudem hatte der untersuchende Orthopäde bereits am 14. November 2022 keine Druckdolenz über der rechten Hüfte festgestellt und die Schmerzen über der linken Hüfte lokalisiert. Da keine geringen Zweifel an der Aktenbeurteilung des Suva-Orthopäden bestanden, durfte die Vorinstanz darauf abstellen. Mangels Listenverletzung und Unfallbegriffs verneinte das Bundesgericht eine Leistungspflicht der Unfallversicherung zu Recht.",
+        "ref": "Zehn Minuten nach einer Verschiebung des Beckens verspürte der Versicherte Beschwerden im Bereich der Hüfte. Mangels eines Unfalls und einer unfallähnlichen Körperschädigung verneinte die Suva gestützt auf eine suvaärztliche Aktenbeurteilung eine Leistungspflicht.\n\nUnbestrittenermassen ist der Unfallbegriff gemäss Art. 4 ATSG nicht erfüllt. Wenn die behandelnde Physiotherapeutin rund zehn Monate nach dem Ereignis einen «potenziellen Muskelfaserriss» beschreibt, weckt dies keine Zweifel an der suvaärztlichen Beurteilung. Eine Listenverletzung ist zu verneinen.",
+        "judge": {
+          "facts": 4,
+          "holding": 5,
+          "citations": 3,
+          "style": 4,
+          "terminology": 5,
+          "comment": "Die KI-Zusammenfassung trifft den Kern der Entscheidung, enthält jedoch mehr Details als die juristische Referenz, die sich auf die wesentlichen Punkte konzentriert."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.133,
+        "len_ratio": 3.73,
+        "citations_ok": true,
+        "pred": "L’assuré a subi une contusion à la hanche gauche le 11 octobre 2022 en manipulant un seau de plâtre sur une échelle. Il a ressenti des douleurs environ dix minutes plus tard. Les examens ont révélé un impingement fémoro-acétabulaire du type pincette avec lésion du labrum et atteinte cartilagineuse, ainsi qu’une lombalgie. L’assureur-accidents a refusé toute prestation, estimant que l’événement ne constituait pas un accident et que les lésions constatées étaient d’origine dégénérative ou maladive. Le Tribunal fédéral a confirmé ce refus.\n\nLe Tribunal fédéral a rappelé que l’absence d’un facteur extérieur extraordinaire exclut la notion d’accident au sens de l’art. 4 LPGA. S’agissant des lésions corporelles assimilées à un accident selon l’art. 6 al. 2 LAA, l’assureur peut se libérer de son obligation s’il prouve, au degré de la vraisemblance prépondérante, que la lésion est due de manière prépondérante (plus de 50 %) à l’usure ou à une maladie. En l’espèce, l’instance précédente a retenu, sur la base de l’appréciation médicale interne de la Suva, que l’impingement et les atteintes associées étaient d’origine maladive ou dégénérative. Le Tribunal fédéral a confirmé cette appréciation, soulignant que l’assuré n’avait ressenti les douleurs qu’après un délai de dix minutes et que les premiers examens orthopédiques ne faisaient pas état de lésions traumatiques aiguës, mais de troubles préexistants aux deux hanches.\n\nLe recourant soutenait que le rapport de sa physiothérapeute, qui évoquait un potentiel déchirement musculaire, aurait dû susciter des doutes sur la fiabilité de l’avis du médecin de la Suva. Le Tribunal fédéral a rejeté ce grief. Il a observé que la physiothérapeute n’était pas médecin spécialiste et qu’elle n’avait commencé à traiter l’assuré qu’une dizaine de mois après l’événement, sans disposer des antécédents complets. De plus, le premier orthopède consulté avait localisé les douleurs sur la hanche gauche et mentionné des troubles préexistants aux deux hanches, ce qui affaiblissait la thèse d’une lésion aiguë récente. Le Tribunal fédéral a ainsi confirmé qu’il n’existait pas de doutes minimes justifiant de s’écarter de l’appréciation médicale interne de l’assureur.\n\nEn conclusion, l’absence de lien de causalité naturelle entre l’événement du 11 octobre 2022 et les lésions constatées, ainsi que l’absence de lésion figurant dans la liste de l’art. 6 al. 2 LAA, conduisent au rejet du recours.",
+        "ref": "Dix minutes après un déplacement du bassin, l’assuré ressent des douleurs au niveau de la hanche. En l’absence d’accident et de lésion corporelle assimilée à un accident, la Suva, sur la base de l’appréciation du dossier du médecin de la Suva, a nié une obligation d’allouer des prestations.\n\nIl est incontestable que la notion d’accident au sens de l’art. 4 LPGA n’est pas remplie. Si la physiothérapeute traitant décrit, environ dix mois après l’événement, une «déchirure musculaire potentielle», cela ne soulève aucun doute concernant l’appréciation médicale de la Suva. Il y a lieu de nier une lésion de la liste.",
+        "judge": {
+          "facts": 5,
+          "holding": 5,
+          "citations": 4,
+          "style": 4,
+          "terminology": 5,
+          "comment": "Die KI-Zusammenfassung übertrifft die Referenz in Tiefe, Präzision und juristischer Terminologie, bleibt aber im Kern mit der Suva-Interpretation konsistent."
+        }
+      }
+    },
+    {
+      "case_id": "8C_275/2025",
+      "de": {
+        "rouge_l": 0.171,
+        "len_ratio": 1.5,
+        "citations_ok": true,
+        "pred": "Der Versicherte A.________ stürzte am 7. November 2023 von einem Stuhl und verletzte sich am linken oberen Sprunggelenk sowie an der Lendenwirbelsäule. Die Suva übernahm zunächst die Heilbehandlung und richtete Taggelder aus, stellte diese jedoch mit Verfügung vom 10. April 2024 per 14. April 2024 ein, da sie von der Heilung der Unfallfolgen innert sechs Wochen ausging und eine richtunggebende Verschlimmerung des erheblichen Vorzustandes ausschloss. Die Einsprache und die Beschwerde an das Sozialversicherungsgericht des Kantons Zürich blieben erfolglos.\n\nDas Bundesgericht wies die Beschwerde in öffentlich-rechtlichen Angelegenheiten ab. Es bestätigte die vorinstanzliche Beweiswürdigung, wonach die medizinischen Aktenlage und die versicherungsmedizinische Kurzbeurteilung des Suva-Orthopäden Dr. med. B.________ den Schluss zulassen, dass keine unfallbedingte richtunggebende Verschlimmerung des Vorzustandes eingetreten ist und die Unfallfolgen spätestens nach drei Monaten abgeheilt waren. Der Versicherte vermag keine fachärztlichen Berichte vorzulegen, die diese Einschätzung in Frage zu stellen vermöchten. Da die Leistungseinstellung rechtmässig erfolgte, besteht kein Anspruch auf weitere Leistungen der Unfallversicherung. Die Beschwerde wurde im vereinfachten Verfahren als offensichtlich unbegründet abgewiesen.",
+        "ref": "Der Versicherte erlitt eine Distorsion des linken oberen Sprunggelenks und eine Kontusion der Lendenwirbelsäule. Nach rund fünf Monaten stellte die Suva sämtliche Versicherungsleistungen ein, was das kantonale Gericht bestätigte.\n\nDer Suvaarzt ging von einer nicht richtunggebenden Verschlimmerung eines Vorzustandes im Bereich des Sprunggelenks aus. Soweit der Versicherte den Standpunkt vertritt, die suvaärztliche Kurzbeurteilung schliesse die Möglichkeit einer richtungsweisenden Verschlimmerung nicht aus, zeigt er nicht auf und ist nicht ersichtlich, weshalb die Vorinstanz Bundesrecht verletzt haben soll, indem sie die gegenteilige Einschätzung des Suvaarztes als überwiegend wahrscheinlich erachtet hat. Die geltend gemachte Hypothese einer richtunggebenden Verschlimmerung findet in den medizinischen Akten keine Grundlage. Die Beschwerde wird als offensichtlich unbegründet abgewiesen.",
+        "judge": {
+          "facts": 5,
+          "holding": 5,
+          "citations": 2,
+          "style": 4,
+          "terminology": 4,
+          "comment": "Die KI-Zusammenfassung trifft den Kern der Entscheidung, enthält jedoch mehr Details zum Unfallhergang und zur Verfahrensgeschichte als die juristische Referenz."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.134,
+        "len_ratio": 2.21,
+        "citations_ok": true,
+        "pred": "La Suva a mis fin aux prestations d'assurance le 14 avril 2024, estimant que les troubles persistants au niveau du pied gauche étaient dus à un état antérieur et guérissaient dans un délai de trois mois après l'accident du 7 novembre 2023. Le Tribunal cantonal zurichois a confirmé cette décision sur opposition. Le recourant conteste ce point de vue, soutenant que l'accident a provoqué une aggravation durable de son état préexistant.\n\nLe Tribunal fédéral rappelle que l'assureur-accidents doit prendre en charge les suites d'un accident aussi longtemps que le statu quo sine vel ante n'est pas rétabli. En l'espèce, le recourant présentait un antécédent significatif au niveau du pied gauche, avec des traumatismes remontant à l'enfance et une intervention chirurgicale en 2016. Le médecin-conseil de la Suva a retenu, sur la base des radiographies et des antécédents, que les lésions subies le 7 novembre 2023 étaient des contusions et des distorsions guérissant dans un délai de trois mois, sans modification structurelle durable. Le recourant ne produit aucun avis médical divergent qui remettrait en cause cette appréciation, se contentant d'émettre des hypothèses non étayées par des éléments objectifs. Les premiers juges ont ainsi correctement appliqué le droit en confirmant la fin des prestations au 14 avril 2024 (consid. 4.2).\n\nLa conclusion selon laquelle l'accident n'a pas entraîné de lésion structurelle nouvelle ou d'aggravation durable de l'état antérieur est conforme à la jurisprudence (consid. 4.1 et 4.2). Les griefs du recourant reposent sur une lecture personnelle du dossier et ne démontrent aucune violation du droit fédéral par l'instance précédente.\n\nLa décision attaquée est confirmée et le recours rejeté. Les frais judiciaires sont mis à la charge du recourant (consid. 6).",
+        "ref": "L’assuré a subi une distorsion de l’articulation tibio-tarsienne gauche et une contusion de la colonne lombaire. La Suva a suspendu toutes les prestations d’assurance après cinq mois environ, ce qui a été confirmé par le Tribunal cantonal.\n\nLe médecin de la Suva a évoqué une aggravation non déterminante d’un état préexistant au niveau de la cheville. Dans la mesure où l’assuré soutient que la brève appréciation médicale de la Suva n’exclut pas la possibilité d’une aggravation déterminante, il ne mentionne pas et n’apparaît pas pourquoi l’instance inférieure aurait enfreint le droit fédéral en estimant au degré de vraisemblance prépondérante l’appréciation contraire du médecin de la Suva. L’hypothèse d’une aggravation déterminante ne trouve aucune base dans le dossier médical. Le recours est rejeté comme manifestement non fondé.",
+        "judge": {
+          "facts": 5,
+          "holding": 5,
+          "citations": 4,
+          "style": 4,
+          "terminology": 5,
+          "comment": "Die KI-Zusammenfassung entspricht der Referenz in Inhalt, Präzision und juristischer Terminologie, übertrifft sie jedoch in der Einbindung von Verweisen auf die Erwägungen."
+        }
+      }
+    },
+    {
+      "case_id": "8C_311/2025",
+      "de": {
+        "rouge_l": 0.095,
+        "len_ratio": 0.81,
+        "citations_ok": true,
+        "pred": "Die Versicherte erlitt im Juni 2014 einen Verkehrsunfall mit mehreren Kollisionen auf der Autobahn, bei dem ihr Fahrzeug um die eigene Achse drehte und sie aus dem Auto befreit werden musste. Nach anfänglicher Behandlung und einer vorübergehenden Arbeitsunfähigkeit entwickelte sie psychische Beschwerden. Der Unfallversicherer stellte die Leistungen per 31. Dezember 2014 ein, da kein adäquater Kausalzusammenhang zwischen dem Unfall und den persistierenden psychischen Beschwerden bestehe. Das kantonale Gericht bestätigte diesen Entscheid nach Einholung einer gerichtlichen psychiatrischen Expertise. Das Bundesgericht wies die Beschwerde der Versicherten ab.\n\nDas Bundesgericht bestätigte die Qualifikation des Unfalls als mittelschwer im engeren Sinne. Es verneinte die adäquate Kausalität der psychischen Beschwerden, da keines der massgeblichen Kriterien erfüllt war. Insbesondere fehlte es an einer ungewöhnlich langen Dauer der ärztlichen Behandlung, an körperlichen Dauerschmerzen von besonderer Intensität, an erheblichen Komplikationen oder an einer langanhaltenden Arbeitsunfähigkeit aufgrund somatischer Verletzungen. Der Umstand, dass die Versicherte nach dem Unfall vorübergehend arbeitsunfähig war, genügte nicht für die Annahme einer langdauernden Arbeitsunfähigkeit im Sinne des Kriteriums. Das Bundesgericht befand, die Vorinstanz habe den Sachverhalt korrekt gewürdigt und das Recht korrekt angewendet, weshalb die Einstellung der Leistungen per 31. Dezember 2014 rechtens sei.",
+        "ref": "Der Fahrer eines gestohlenen Audi RS5 mit zu hoher Geschwindigkeit (zwischen 100 und 180km/h) versuchte, zwischen den zwei Spuren einer Autobahnausfahrt hindurchzufahren, bremste und verlor die Herrschaft über das Fahrzeug, welches gegen einen Suzuki Swift, welcher sich zu hinterst auf der linken Spur befand, stiess und danach heftig gegen das Heck des Citroën C3 der Beschwerdeführerin zu hinterst auf der rechten Spur. Der Wagen der Beschwerdeführerin wurde gegen den vorausfahrenden Lieferwagen geschleudert, der seinerseits gegen das Heck des vorausfahrenden Fahrzeugs geschleudert wurde. In diesem Zusammenhang wurde das Auto der Beschwerdeführerin angehoben und machte eine halbe Drehung und kam auf der rechten Spur zum Stillstand; die Beschwerdeführerin, die in ihrem Fahrzeug gefangen war, musste befreit werden. Bei Fehler schwerer Verletzungen erlitten bestand Grund zu der Annahme, dass die beim Unfall einwirkenden Kräfte von geringer bis mittlerer Bedeutung waren. Eine grosse Geschwindigkeitsdifferenz allein erlaubt es nicht, die durch den Unfall verursachten Kräfte einzuschätzen, und man kann sich auch auf die Schwere der erlittenen Verletzungen (in diesem Fall leichtes Schädel-Hirn-Trauma und kraniozervikales Beschleunigungstrauma) stützen, um sie zu beurteilen. Der Unfall wird als mittelschwer im eigentlichen Sinn eingestuft.\n\nIndem das Gericht die Kriterien der ungewöhnlich langen Dauer der medizinischen Behandlung, des anhaltenden körperlichen Schmerzes, des Vorliegens von während des Heilungsprozesses aufgetretenen Schwierigkeiten und schwerwiegenden Komplikationen verneint und das Kriterium der besonders dramatischen Begleitumstände oder des besonders beeindruckenden Charakters des Unfalls offen lässt, verneint es einen adäquate Kausalzusammenhang.",
+        "judge": {
+          "facts": 4,
+          "holding": 4,
+          "citations": 0,
+          "style": 3,
+          "terminology": 3,
+          "comment": "Die KI-Zusammenfassung erfasst die wesentlichen Fakten und das Ergebnis, verzichtet jedoch auf juristische Präzision und Details der Kriterienprüfung."
+        }
+      },
+      "fr": {
+        "rouge_l": 0.224,
+        "len_ratio": 0.57,
+        "citations_ok": true,
+        "pred": "Assurée victime d’un accident de la circulation en juin 2014, A.________ a contesté la décision de la Suva mettant fin aux prestations au 31 décembre 2014. Le Tribunal fédéral a confirmé l’arrêt cantonal rejetant son recours. Les juges ont retenu que l’accident devait être qualifié de gravité moyenne au sens strict, compte tenu des forces en jeu et de l’absence de lésions physiques graves. Examinant les critères de causalité adéquate en cas de troubles psychiques, ils ont nié que l’un d’eux fût réalisé, en particulier ceux de la durée anormalement longue du traitement médical, des douleurs physiques persistantes, des difficultés ou complications importantes, ainsi que du degré et de la durée de l’incapacité de travail due aux lésions physiques. Le critère des circonstances concomitantes particulièrement dramatiques ou du caractère particulièrement impressionnant de l’accident pouvait rester indécis, son éventuelle admission ne suffisant pas à admettre un lien de causalité adéquate. En conséquence, la Suva était fondée à cesser ses prestations au 31 décembre 2014. Le recours a été rejeté.",
+        "ref": "Le conducteur d'une Audi RS5 volée à une vitesse trop élevée (entre 100 et 180 km/h) a tenté de forcer le passage par le centre des voies de présélection de sortie d’une autoroute, effectué un freinage, et perdu la maîtrise de son véhicule, lequel est venu percuter une Suzuki Swift, qui se trouvait en dernière position sur la voie de présélection gauche, et dans un deuxième temps a heurté violemment l'arrière de la Citroën C3 de la recourante, qui se trouvait en dernière position sur la voie de présélection droite. La voiture de la recourante avait été propulsée contre la voiture de livraison qui la précédait, laquelle avait été propulsée, à son tour, contre l'arrière du véhicule qui la devançait. Dans ce contexte, la voiture de la recourante avait été soulevée et avait fait un demi-tour sur elle-même, pour se retrouver à contresens sur sa voie de circulation initiale; prisonnière de son véhicule, la recourante avait dû être désincarcérée. Eu égard à l'absence de traumatismes graves subis, il y avait cependant lieu de retenir que les forces mises en jeu au moment de l'accident étaient d'importance faible à moyenne. Une large fourchette de vitesse ne permet pas à elle seule d'estimer les forces générées par l'accident et on peut aussi se fonder sur la gravité des lésions subies (en l'espèce traumatisme crânio-cérébral léger et traumatisme d'accélération crânio-cervical) pour les apprécier. L’accident est considéré d’être de gravité moyenne au sens strict.\n\nEn niant les critères de la durée anormalement longue du traitement médical, des douleurs physiques persistantes, de l'existence de difficultés apparues au cours de la guérison et de complications importantes et en laissant indécis le critère des circonstances concomitantes particulièrement dramatiques ou du caractère particulièrement impressionnant de l'accident le tribunal fédéral nie un rapport de causalité adéquate.",
+        "judge": {
+          "facts": 4,
+          "holding": 5,
+          "citations": 1,
+          "style": 4,
+          "terminology": 4,
+          "comment": "Die KI fasst die wesentlichen Punkte korrekt zusammen, verzichtet jedoch auf die detaillierte Schilderung des Unfallhergangs und der Fahrzeugkollisionen, die in der juristischen Referenz präzise wiedergegeben werden."
+        }
+      }
+    }
+  ]
+}
