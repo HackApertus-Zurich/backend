@@ -156,7 +156,7 @@ def fetch_one(case_id: str, decision_date: str | None = None, url: str | None = 
     """Fetch a single ruling by case number (+ decision date) or URL ("add a ruling" in the UI)."""
     store = store or get_store()
     parsed = caseids.from_docid(url) if url else None
-    case_id = caseids.normalize(case_id) if case_id else (parsed[0] if parsed else None)
+    case_id = caseids.normalize(case_id.strip().upper()) if case_id else (parsed[0] if parsed else None)
     decision_date = decision_date or (parsed[1] if parsed else None)
     if not case_id and not url:
         raise ValueError("Need a case number (e.g. 8C_123/2025) or a bger.ch URL.")
@@ -197,7 +197,10 @@ def fetch_one(case_id: str, decision_date: str | None = None, url: str | None = 
 def import_text(text: str, case_id: str | None = None, store: Store | None = None, **meta) -> dict:
     """Store a ruling given as plain text (upload / paste in the UI, or files from another machine)."""
     store = store or get_store()
-    cid = case_id or caseids.normalize(text[:3000])
+    # one canonical case number (8C_123/2025) whatever the user typed: "8c 0123/2025" must not create a second record
+    cid = caseids.normalize(case_id.strip().upper()) if case_id else caseids.normalize(text[:3000])
+    if case_id and not cid:
+        raise ValueError(f"'{case_id}' is not a case number like 8C_123/2025.")
     if not cid:
         raise ValueError("No case number found; please give one, e.g. 8C_123/2025.")
     m = re.search(r"Urteil vom (\d{1,2})\. (\w+) (\d{4})|Arrêt du (\d{1,2}) (\w+) (\d{4})", text[:3000])

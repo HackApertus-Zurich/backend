@@ -96,6 +96,11 @@ def cmd_daily(a):
     print(json.dumps({k: (len(v) if isinstance(v, list) and k != "window" else v) for k, v in r.items()}, ensure_ascii=False))
 
 
+def cmd_check_data(a):
+    from . import daily
+    print(json.dumps(daily.integrity(), ensure_ascii=False, indent=1))
+
+
 def cmd_rejudge(a):
     print(json.dumps(evaluate.rejudge(a.path), ensure_ascii=False, indent=1))
 
@@ -146,6 +151,8 @@ def main(argv=None):
     sp.add_argument("--n", type=int, default=5); sp.add_argument("--no-judge", action="store_true"); sp.set_defaults(f=cmd_eval_summaries)
     sp = sub.add_parser("daily", help="fetch new rulings, score them, summarise the highly relevant ones (run once a day)")
     sp.set_defaults(f=cmd_daily)
+    sp = sub.add_parser("check-data", help="check that every ruling is stored once (no duplicates, no orphans)")
+    sp.set_defaults(f=cmd_check_data)
     sp = sub.add_parser("rejudge", help="judge existing summaries (outputs/summary_eval.json) with the current rubric")
     sp.add_argument("--path", default=None); sp.set_defaults(f=cmd_rejudge)
     sp = sub.add_parser("serve", help="start the web app")

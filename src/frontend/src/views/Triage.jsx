@@ -60,7 +60,7 @@ function DailyBar({ status, notify, onDone }) {
         <b>Daily update</b>{' '}
         <span className="muted">
           {running ? 'running now: fetching new rulings, scoring and summarising…'
-            : last ? <>last run {fmt(last.finished)}: <b>{last.new.length}</b> new rulings, <b className="tier-high">{last.high.length}</b> highly relevant, {last.moderate.length} moderate, {last.summarised.length} summarised{last.error ? ` · error: ${last.error}` : ''}</>
+            : last ? <>last run {fmt(last.finished)}: <b>{last.new.length}</b> new rulings, <b className="tier-high">{last.high.length}</b> highly relevant, {last.moderate.length} moderate, {last.summarised.length} summarised{last.integrity_ok === true ? ' · no duplicates' : last.integrity_ok === false ? ' · ⚠ duplicate check failed' : ''}{last.error ? ` · error: ${last.error}` : ''}</>
             : 'not run yet'}
         </span>
         <div className="faint">{d.enabled ? `Runs automatically every day at ${d.at} (Zurich) and checks rulings decided in the last ${d.lookback_days} days, because the court publishes them weeks later. Next run: ${fmt(d.next_run)}.` : 'Automatic daily run is switched off (DAILY_UPDATE=0).'}</div>

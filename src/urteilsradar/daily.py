@@ -69,6 +69,9 @@ def update(store: Store | None = None, today: date | None = None, summarise_tier
                 done = summarise.run(todo, store=store, log=log)
                 run["summarised"] = sorted(d["case_id"] for d in done)
         log(f"  {len(run['high'])} highly relevant, {len(run['moderate'])} moderate, {len(run['summarised'])} summarised")
+        chk = integrity(store)
+        run["integrity_ok"] = chk["ok"]
+        log("  duplicate check: " + ("ok, every ruling stored once" if chk["ok"] else f"PROBLEM {chk}"))
     except Exception as e:  # noqa: BLE001  a failed day must not kill the scheduler
         run["error"] = str(e)
         log(f"ERROR: {e}")
@@ -76,6 +79,28 @@ def update(store: Store | None = None, today: date | None = None, summarise_tier
     runs = (store.kv_get("daily_runs", []) or [])[-29:] + [run]
     store.kv_set("daily_runs", runs)
     return run
+
+
+def integrity(store: Store | None = None) -> dict:
+    """Duplicate check: one row per canonical case number in every table, nothing orphaned, no ruling stored twice."""
+    import re
+    from collections import defaultdict
+    from .caseids import normalize
+    store = store or get_store()
+    ids = [r["case_id"] for r in store.all("rulings", cols="case_id")]
+    groups = defaultdict(list)
+    for c in ids:
+        groups[normalize(c) or c].append(c)
+    dup_ids = [v for v in groups.values() if len(v) > 1]
+    noncanonical = [c for c in ids if normalize(c) != c]
+    with store.tx() as con:
+        texts = con.execute("SELECT substr(text, 1, 3000), COUNT(*), GROUP_CONCAT(case_id) FROM rulings "
+                            "WHERE text IS NOT NULL AND length(text) > 500 GROUP BY 1 HAVING COUNT(*) > 1").fetchall()
+        orphans = {t: con.execute(f"SELECT COUNT(*) FROM {t} WHERE case_id NOT IN (SELECT case_id FROM rulings)").fetchone()[0]
+                   for t in ("triage", "summaries")}
+    return {"rulings": len(ids), "duplicate_case_numbers": dup_ids, "noncanonical": noncanonical[:20],
+            "same_text": [r[2].split(",") for r in texts], "orphans": orphans,
+            "ok": not dup_ids and not noncanonical and not texts and not any(orphans.values())}
 
 
 def new_ids(store: Store | None = None) -> set[str]:
