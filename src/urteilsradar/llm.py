@@ -45,7 +45,8 @@ def chat(
     key = hashlib.sha256(json.dumps([model, messages, temperature, max_tokens], ensure_ascii=False).encode()).hexdigest()
     store = get_store()
     if use_cache:
-        row = store.conn.execute("SELECT response FROM llm_cache WHERE key=?", (key,)).fetchone()
+        with store.tx() as c:
+            row = c.execute("SELECT response FROM llm_cache WHERE key=?", (key,)).fetchone()
         if row:
             return row[0]
 

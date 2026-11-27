@@ -111,15 +111,19 @@ class Store:
             c.execute(sql, list(row.values()))
 
     def get(self, table: str, case_id: str) -> dict | None:
-        r = self.conn.execute(f"SELECT * FROM {table} WHERE case_id=?", (case_id,)).fetchone()
+        with _lock:
+            r = self.conn.execute(f"SELECT * FROM {table} WHERE case_id=?", (case_id,)).fetchone()
         return _decode(dict(r)) if r else None
 
     def all(self, table: str, where: str = "", params: Iterable = ()) -> list[dict]:
         sql = f"SELECT * FROM {table}" + (f" WHERE {where}" if where else "")
-        return [_decode(dict(r)) for r in self.conn.execute(sql, tuple(params)).fetchall()]
+        with _lock:
+            rows = self.conn.execute(sql, tuple(params)).fetchall()
+        return [_decode(dict(r)) for r in rows]
 
     def kv_get(self, key: str, default: Any = None) -> Any:
-        r = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+        with _lock:
+            r = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
         return json.loads(r[0]) if r else default
 
     def kv_set(self, key: str, value: Any) -> None:
