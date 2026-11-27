@@ -13,16 +13,19 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): recall `TBD`, F2 `TBD` at the chosen cutoff; summaries: `TBD` (see section 5).
+**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): recall 0.88, F2 0.70 at the chosen cutoff (all 58 kept by the pre-filter); summaries: `TBD` (see section 5).
 
 ## 2. Architecture
 
 ```
-bger.ch / entscheidsuche.ch ─► Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Apertus) ─► Verify
-                                   │            │              │                       │                     │
-                                   └────────────┴──────────────┴───────────── SQLite store ◄─────────────────┘
-                                                                                   ▲
-                                                             FastAPI + React UI (lawyer edits, approvals, overrides)
+entscheidsuche.ch / bger.ch
+   │
+   ▼
+Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Apertus) ─► Verify
+   │           │               │                        │                     │
+   └───────────┴───────────────┴────────► SQLite ◄──────┴─────────────────────┘
+                                             ▲
+                     FastAPI + React UI (edits, approvals, relevance overrides)
 ```
 
 | Stage | Module (`src/urteilsradar/`) | What it does |
@@ -70,10 +73,12 @@ bger.ch / entscheidsuche.ch ─► Crawler ─► Pre-filter ─► Triage (Aper
 
 | Setting | Recall | Precision | F2 |
 | --- | --- | --- | --- |
-| Pre-filter | TBD | TBD | TBD |
-| Tier "high" | TBD | TBD | TBD |
-| Tiers "high" + "moderate" | TBD | TBD | TBD |
-| Best cutoff (score ≥ TBD) | TBD | TBD | TBD |
+| Pre-filter (621 of 3,934 kept) | 1.000 | 0.093 | 0.340 |
+| Tier "high" | 0.741 | 0.448 | 0.655 |
+| Tiers "high" + "moderate" | 0.948 | 0.275 | 0.637 |
+| Best cutoff (score ≥ 64) | 0.879 | 0.381 | 0.697 |
+
+58 of Suva's 60 listed rulings fall in the window by decision date; Apertus v1.5 70B, run v2.
 
 **Summaries.** Leave-one-out on Suva rulings we could crawl: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
