@@ -69,7 +69,7 @@ def backtest(start: str = "2025-10-01", end: str = "2026-03-31", store: Store | 
 
 SCORE_COLUMNS = ["case_id", "decision_date", "publication_date", "chamber", "legal_field", "rule_score", "llm_score",
                  "llm_overall", "topic_fit", "guidance", "similarity", "score", "tier", "effective_tier", "passed_prefilter",
-                 "suva_positive", "suva_quarter"]
+                 "passed_prefilter_narrow", "suva_positive", "suva_quarter"]
 
 
 def scores_csv(start: str, end: str, path: Path | None = None, store: Store | None = None) -> Path:
@@ -93,7 +93,8 @@ def scores_csv(start: str, end: str, path: Path | None = None, store: Store | No
             "rule_score": f.get("feature_score"), "llm_score": t.get("llm_score"), "llm_overall": f.get("llm_overall"),
             "topic_fit": f.get("topic_fit"), "guidance": f.get("guidance"), "similarity": f.get("sim_score"),
             "score": t.get("score"), "tier": t.get("tier"), "effective_tier": effective_tier(t) if t else "",
-            "passed_prefilter": t.get("prefilter_pass"), "suva_positive": int(r["case_id"] in pos),
+            "passed_prefilter": t.get("prefilter_pass"),
+            "passed_prefilter_narrow": int(bool(f.get("gate_narrow"))) if "gate_narrow" in f else "", "suva_positive": int(r["case_id"] in pos),
             "suva_quarter": pos.get(r["case_id"], ""),
         })
     rows.sort(key=lambda x: -(x["score"] or 0))
