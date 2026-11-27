@@ -71,6 +71,15 @@ def cmd_backtest(a):
     print(json.dumps({k: v for k, v in r.items() if k != "gold_not_in_crawl"}, indent=2, ensure_ascii=False))
 
 
+def cmd_tune(a):
+    r = evaluate.tune(a.start, a.end, apply=a.apply)
+    print(json.dumps(r, indent=2, ensure_ascii=False))
+
+
+def cmd_rescore(a):
+    print(f"rescored {triage.rescore()} rulings")
+
+
 def cmd_eval_summaries(a):
     r = evaluate.eval_summaries(a.n, use_judge=not a.no_judge)
     print(json.dumps(r["aggregate"], indent=2))
@@ -109,6 +118,9 @@ def main(argv=None):
     sp.add_argument("--list-only", action="store_true"); sp.add_argument("--no-llm", action="store_true"); sp.set_defaults(f=cmd_run)
     sp = sub.add_parser("backtest", help="recall / F2 against Suva's Q4 2025 + Q1 2026 list"); window(sp, BACKTEST)
     sp.add_argument("--skip-triage", action="store_true"); sp.add_argument("--no-llm", action="store_true"); sp.set_defaults(f=cmd_backtest)
+    sp = sub.add_parser("tune", help="grid-search weights and cutoff for F2 on the backtest (no LLM calls)"); window(sp, BACKTEST)
+    sp.add_argument("--apply", action="store_true", help="store the best weights/thresholds and rescore"); sp.set_defaults(f=cmd_tune)
+    sub.add_parser("rescore", help="recompute scores/tiers from stored components").set_defaults(f=cmd_rescore)
     sp = sub.add_parser("eval-summaries", help="compare our summaries with Suva's (leave-one-out)")
     sp.add_argument("--n", type=int, default=5); sp.add_argument("--no-judge", action="store_true"); sp.set_defaults(f=cmd_eval_summaries)
     sp = sub.add_parser("serve", help="start the web app")

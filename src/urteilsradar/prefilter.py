@@ -64,6 +64,9 @@ def features(ruling: dict, store: Store | None = None) -> dict:
     inadmissible = bool(re.search(r"nicht eingetreten|n'est pas entré en matière|irrecevable|non si entra|inammissibile", disp)) \
         and not re.search(r"abgewiesen|gutgeheissen|rejet|admis|respint|accolt", disp)
     procedural = inadmissible or bool(re.search(r"prozessvoraussetzung|condition de recevabilit", head, re.I))
+    # Admissibility of the insurer's own objection procedure (Einsprache / opposition) matters to Suva
+    if procedural and re.search(r"einsprache|opposition", (head + " " + text[:8000]).lower()):
+        procedural = False
     return {
         "chamber": ch,
         "suva_party": suva_party,

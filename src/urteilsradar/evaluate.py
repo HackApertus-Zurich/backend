@@ -142,3 +142,63 @@ def eval_summaries(n: int = 5, store: Store | None = None, use_judge: bool = Tru
     (out / "summary_eval.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     store.kv_set("last_summary_eval", {"date": result["date"], "aggregate": agg})
     return result
+
+
+def tune(start: str = "2025-10-01", end: str = "2026-03-31", split: str = "2026-01-01", store: Store | None = None,
+         apply: bool = False) -> dict:
+    """Grid-search score weights and the 'high' cutoff for F2 on the backtest window, without new LLM calls.
+
+    Validates across quarters: fit on the first part (before `split`), test on the second, and the reverse.
+    """
+    from .triage import DEFAULT_WEIGHTS, combine, rescore
+
+    store = store or get_store()
+    gold_all = positive_ids(store)
+    rulings = {r["case_id"]: r for r in store.rulings_between(start, end)}
+    rows = [t for t in store.all("triage") if t["case_id"] in rulings]
+
+    def parts(t):
+        f = t.get("features") or {}
+        return t.get("llm_score"), f.get("feature_score") or 0.0, f.get("sim_score") or 0.0, bool(t.get("prefilter_pass"))
+
+    def evaluate_on(subset, w, cut):
+        gold = gold_all & {t["case_id"] for t in subset}
+        pred = {t["case_id"] for t in subset if combine(*parts(t), w) >= cut}
+        return metrics(pred, gold)
+
+    grid = []
+    for wl in (0.4, 0.5, 0.6, 0.65, 0.7, 0.8, 0.9):
+        for ws in (0.0, 0.1, 0.2, 0.3):
+            wf = round(1 - wl - ws, 2)
+            if wf < 0:
+                continue
+            grid.append({"llm": wl, "features": wf, "similarity": ws})
+    cuts = range(40, 91, 2)
+
+    def best(subset):
+        b = None
+        for w in grid:
+            for c in cuts:
+                m = evaluate_on(subset, w, c)
+                if b is None or m["f2"] > b["f2"]:
+                    b = {**m, "weights": w, "cutoff": c}
+        return b
+
+    q_a = [t for t in rows if (rulings[t["case_id"]].get("decision_date") or "") < split]
+    q_b = [t for t in rows if (rulings[t["case_id"]].get("decision_date") or "") >= split]
+    overall = best(rows)
+    fit_a, fit_b = best(q_a), best(q_b)
+    result = {
+        "overall": overall,
+        "default_weights": {"weights": DEFAULT_WEIGHTS, **evaluate_on(rows, DEFAULT_WEIGHTS, 64)},
+        "fit_first_test_second": {"fit": fit_a, "test": evaluate_on(q_b, fit_a["weights"], fit_a["cutoff"])} if q_a and q_b else None,
+        "fit_second_test_first": {"fit": fit_b, "test": evaluate_on(q_a, fit_b["weights"], fit_b["cutoff"])} if q_a and q_b else None,
+    }
+    if apply:
+        store.kv_set("weights", overall["weights"])
+        store.kv_set("thresholds", {"high": float(overall["cutoff"]), "moderate": float(min(45, overall["cutoff"] - 10))})
+        result["rescored"] = rescore(store)
+    out = settings.outputs_dir
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"tune_{start}_{end}.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    return result

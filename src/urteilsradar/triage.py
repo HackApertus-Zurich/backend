@@ -11,7 +11,7 @@ from .prefilter import feature_score, features, passes
 from .store import Store, get_store, now
 from .textutil import split_ruling, truncate_middle
 
-DEFAULT_THRESHOLDS = {"high": 70.0, "moderate": 45.0}
+DEFAULT_THRESHOLDS = {"high": 64.0, "moderate": 45.0}  # high=64: F2-optimal cutoff in the Q4 2025/Q1 2026 backtest
 DEFAULT_WEIGHTS = {"llm": 0.65, "features": 0.25, "similarity": 0.10}
 
 
@@ -82,6 +82,11 @@ def llm_judge(ruling: dict, f: dict, store: Store | None = None) -> dict:
         data["score"] = float(data["score"]) if data.get("score") is not None else None
     except (TypeError, ValueError):
         data["score"] = None  # unparsable: fall back to features instead of scoring 0
+    for k in ("topic_fit", "guidance"):
+        try:
+            data[k] = float(data[k]) if data.get(k) is not None else None
+        except (TypeError, ValueError):
+            data[k] = None
     # keep only quotes that really appear in the ruling
     text_norm = re.sub(r"\s+", " ", ruling.get("text") or "")
     good = []
@@ -91,6 +96,27 @@ def llm_judge(ruling: dict, f: dict, store: Store | None = None) -> dict:
             good.append({"passage": p, "consideration": str(q.get("consideration", ""))})
     data["quotes"] = good
     return data
+
+
+def combine(llm_score, fs: float, sim: float, ok: bool, w: dict) -> float:
+    if not ok:
+        return min(fs, 20.0)
+    if llm_score is None:
+        return 0.85 * fs + 0.15 * sim
+    return w["llm"] * llm_score + w["features"] * fs + w["similarity"] * sim
+
+
+def rescore(store: Store | None = None) -> int:
+    """Recompute final scores and tiers from stored components (after new weights/thresholds; no LLM calls)."""
+    store = store or get_store()
+    w, th = weights(store), thresholds(store)
+    n = 0
+    for row in store.all("triage"):
+        f = row.get("features") or {}
+        final = combine(row.get("llm_score"), f.get("feature_score") or 0.0, f.get("sim_score") or 0.0, bool(row.get("prefilter_pass")), w)
+        store.upsert("triage", {"case_id": row["case_id"], "score": round(final, 1), "tier": tier_for(final, th)})
+        n += 1
+    return n
 
 
 def score_ruling(ruling: dict, store: Store | None = None, use_llm: bool = True) -> dict:
@@ -105,10 +131,10 @@ def score_ruling(ruling: dict, store: Store | None = None, use_llm: bool = True)
     w = weights(store)
     judged = llm_judge(ruling, f, store) if (ok and use_llm) else {}
     llm_score = judged.get("score") if judged else None
-    if llm_score is None:
-        final = (0.85 * fs + 0.15 * sim) if ok else min(fs, 20.0)
-    else:
-        final = w["llm"] * llm_score + w["features"] * fs + w["similarity"] * sim
+    if llm_score is not None and judged.get("topic_fit") is not None and judged.get("guidance") is not None:
+        # spread the scores: overall judgement, fit to Suva's work and guidance value, equally weighted
+        llm_score = (llm_score + judged["topic_fit"] + judged["guidance"]) / 3
+    final = combine(llm_score, fs, sim, ok, w)
     th = thresholds(store)
     reason = judged.get("reason_de") or (
         "Vorfilter: kein Bezug zur Unfallversicherung erkannt." if not ok else f"Merkmale: {', '.join(f['top_keywords'][:5])}."
@@ -120,7 +146,8 @@ def score_ruling(ruling: dict, store: Store | None = None, use_llm: bool = True)
         "reason": reason,
         "quotes": judged.get("quotes", []),
         "topics": judged.get("topics") or f["top_keywords"][:4],
-        "features": {**f, "feature_score": round(fs, 1), "reason_fr": judged.get("reason_fr", "")},
+        "features": {**f, "feature_score": round(fs, 1), "sim_score": round(sim, 1), "reason_fr": judged.get("reason_fr", ""),
+                     "llm_overall": judged.get("score"), "topic_fit": judged.get("topic_fit"), "guidance": judged.get("guidance")},
         "llm_score": llm_score,
         "prefilter_pass": int(ok),
         "model": settings.triage_model if judged else "rules",
