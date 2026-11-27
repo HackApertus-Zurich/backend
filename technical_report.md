@@ -125,7 +125,7 @@ Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, â
 
 ## License
 
-Creative Commons Attribution 4.0 (CC-BY-4.0). All HackApertus projects are open-sourced.
+Creative Commons Attribution 4.0 (CC-BY-4.0). All HackApertus projects are open-sourced. The code in this repository is under the Apache License 2.0 (see `LICENSE`).
 
 ## References
 
