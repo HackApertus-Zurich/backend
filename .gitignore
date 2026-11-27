@@ -25,3 +25,6 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+# Crawled judgements (re-create with src/crawler/bger.py)
+data/
