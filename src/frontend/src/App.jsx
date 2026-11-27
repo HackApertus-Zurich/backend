@@ -35,7 +35,7 @@ export default function App() {
   let view
   if (route.startsWith('/r/')) view = <Detail caseId={decodeURIComponent(route.slice(3))} notify={notify} />
   else if (route === '/add') view = <AddRuling notify={notify} />
-  else if (route === '/settings') view = <Settings notify={notify} />
+  else if (route === '/settings') view = <Settings status={status} notify={notify} />
   else if (route === '/eval') view = <Evaluation status={status} notify={notify} />
   else view = <Triage status={status} notify={notify} />
 

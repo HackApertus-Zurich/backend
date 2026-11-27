@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { api } from '../api.js'
+import React, { useEffect, useRef, useState } from 'react'
+import { api, getUser } from '../api.js'
 import { History } from '../explain.jsx'
 
 const PROMPT_LABEL = {
@@ -69,7 +69,108 @@ function WeightsCard({ s, notify, reload }) {
   )
 }
 
-export default function Settings({ notify }) {
+
+const zfmt = (ts, opt = { dateStyle: 'medium', timeStyle: 'short' }) => (ts ? new Date(ts.endsWith('Z') || ts.includes('+') ? ts : ts + 'Z').toLocaleString('en-GB', { ...opt, timeZone: 'Europe/Zurich' }) : '–')
+const PRESETS = [7, 30, 60]
+
+/** When and how far the app checks the court for newly published rulings. Saved in the database, no restart needed. */
+function DailyCard({ status, notify, reload }) {
+  const [d, setD] = useState(null)
+  const [c, setC] = useState(null)
+  const [custom, setCustom] = useState('')
+  const running = status?.jobs?.daily?.running
+  const load = () => api.get('/api/daily').then((x) => {
+    setD(x); setC(x.settings)
+    setCustom(x.settings.lookback_mode === 'days' && !PRESETS.includes(x.settings.lookback_days) ? String(x.settings.lookback_days) : '')
+  }).catch((e) => notify(e.message))
+  useEffect(() => { load() }, [])
+  const was = useRef(false)
+  useEffect(() => { if (was.current && !running) { load(); reload() } was.current = !!running }, [running])
+  if (!d || !c) return null
+  const set = (k, v) => setC({ ...c, [k]: v })
+  const since = c.lookback_mode === 'since_last'
+  const pick = (n) => { setCustom(''); setC({ ...c, lookback_mode: n ? 'days' : 'since_last', lookback_days: n || c.lookback_days }) }
+  const tier = (t, on) => set('summarise_tiers', on ? [...new Set([...c.summarise_tiers, t])] : c.summarise_tiers.filter((x) => x !== t))
+  const dirty = JSON.stringify(c) !== JSON.stringify(d.settings)
+  const save = async () => {
+    try { const r = await api.put('/api/daily/settings', { ...c, user: getUser() }); setD(r); setC(r.settings); notify('Daily update settings saved'); reload() }
+    catch (e) { notify(e.message) }
+  }
+  const run = () => api.post('/api/jobs/daily', { user: getUser() }).then(() => notify('Checking the court for new rulings…')).catch((e) => notify(e.message))
+  const lookedAt = (r) => r.since ? `published since ${r.since.split('-').reverse().join('.')}` : `decided ${r.window?.[0]} – ${r.window?.[1]}`
+  return (
+    <>
+      <div className="card stack" style={{ gridColumn: '1 / -1' }}>
+        <div className="row spread" style={{ alignItems: 'flex-start' }}>
+          <div>
+            <h3>Daily update</h3>
+            <div className="muted" style={{ maxWidth: 720 }}>Every day the app checks the Federal Supreme Court for newly published rulings, scores them and summarises the relevant ones. Already stored rulings are never fetched twice.</div>
+          </div>
+          <label className="check"><input type="checkbox" checked={c.enabled} onChange={(e) => set('enabled', e.target.checked)} /> Automatic daily check on</label>
+        </div>
+        <div className="grid daily-g">
+          <div className="inset stack">
+            <label className="field cap" htmlFor="daily-at">Run every day at</label>
+            <div className="row"><input id="daily-at" type="time" value={c.at} onChange={(e) => set('at', e.target.value)} disabled={!c.enabled} /><span className="muted">Zurich time</span></div>
+            <div className="faint">{c.enabled ? <>Next run: {zfmt(d.next_run, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</> : 'Switched off: only “Check now” runs it.'}</div>
+          </div>
+          <div className="inset stack span2">
+            <span className="field cap">Look back</span>
+            <div className="row wrap" role="radiogroup" aria-label="Look back">
+              <button type="button" role="radio" aria-checked={since} className={`btn ${since ? 'primary' : ''}`} onClick={() => pick(0)}>Since last run (1 day)</button>
+              {PRESETS.map((n) => { const on = !since && !custom && c.lookback_days === n; return <button key={n} type="button" role="radio" aria-checked={on} className={`btn ${on ? 'primary' : ''}`} onClick={() => pick(n)}>{n} days</button> })}
+              <label className="row muted" style={{ gap: 8 }}>Custom
+                <input type="number" min="1" max="365" style={{ width: 70 }} value={custom} placeholder="–"
+                  onChange={(e) => { setCustom(e.target.value); const n = parseInt(e.target.value, 10); if (n > 0) setC({ ...c, lookback_mode: 'days', lookback_days: n }) }} /> days
+              </label>
+            </div>
+            <div className="faint">Counted by <b>publication date</b>, not decision date: a ruling decided in September but published yesterday is still caught.{since ? ' If the server was off, the next run automatically catches up to the last successful run.' : ''} {since ? `Next run looks at rulings published since ${d.next_since.split("-").reverse().join(".")}.` : `Each run looks at rulings published in the ${c.lookback_days} days before it.`}</div>
+          </div>
+          <div className="inset stack" role="group" aria-labelledby="daily-sum">
+            <span id="daily-sum" className="field cap">Summarise automatically</span>
+            <label className="check"><input type="checkbox" checked={c.summarise_tiers.includes('high')} onChange={(e) => tier('high', e.target.checked)} /> Highly relevant</label>
+            <label className="check"><input type="checkbox" checked={c.summarise_tiers.includes('moderate')} onChange={(e) => tier('moderate', e.target.checked)} /> Moderate</label>
+          </div>
+          <div className="inset stack">
+            <label className="field cap" htmlFor="daily-new">Mark as new for</label>
+            <div className="row"><input id="daily-new" type="number" min="1" max="60" style={{ width: 70 }} value={c.new_for_days} onChange={(e) => set('new_for_days', parseInt(e.target.value, 10) || 1)} /> days <span className="newtag">NEW</span></div>
+          </div>
+          <div className="inset stack">
+            <span className="field cap">Data check</span>
+            <div>After every run: {d.last_run?.integrity_ok === false ? <b className="tier-high">duplicates found</b> : <b className="ok">no duplicates</b>}</div>
+            <div className="faint">{status?.rulings?.toLocaleString('en-GB')} rulings, each stored once</div>
+          </div>
+        </div>
+        <div className="row spread wrap">
+          <span className="faint">{running ? 'Running now: fetching new rulings, scoring and summarising…' : dirty ? 'Unsaved changes' : ''}</span>
+          <div className="row">
+            <button className="btn" disabled={running} onClick={run}>{running ? 'Checking…' : 'Check for new rulings now'}</button>
+            <button className="btn primary" disabled={!dirty} onClick={save}>Save settings</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="card stack" style={{ gridColumn: '1 / -1' }}>
+        <h3>Recent runs</h3>
+        {d.runs.length ? (
+          <table className="mini">
+            <thead><tr><th>Run</th><th>Looked at</th><th className="num">New</th><th className="num">Highly relevant</th><th className="num">Moderate</th><th className="num">Summarised</th><th>Status</th></tr></thead>
+            <tbody>{d.runs.map((r) => (
+              <tr key={r.started}>
+                <td>{zfmt(r.started)}{r.trigger === 'manual' ? ` (manual${r.user ? ', ' + r.user : ''})` : ''}</td>
+                <td>{lookedAt(r)}</td>
+                <td className="num">{r.new.length}</td><td className="num tier-high"><b>{r.high.length}</b></td><td className="num">{r.moderate.length}</td><td className="num">{r.summarised.length}</td>
+                <td>{r.error ? <span className="tier-high">error: {r.error}</span> : !r.finished ? 'running' : r.integrity_ok === false ? <span className="tier-high">duplicate check failed</span> : <span className="ok">ok · no duplicates</span>}</td>
+              </tr>))}
+            </tbody>
+          </table>
+        ) : <div className="faint">No runs yet.</div>}
+      </div>
+    </>
+  )
+}
+
+export default function Settings({ status, notify }) {
   const [s, setS] = useState(null)
   const [prompt, setPrompt] = useState('triage_system.md')
   const [kw, setKw] = useState('')
@@ -100,6 +201,7 @@ export default function Settings({ notify }) {
       <h2>Adjust relevance and style</h2>
       <div className="muted">Suva's lawyers decide what counts as relevant and how summaries read. Every approval and correction feeds back automatically.</div>
       <div className="grid g2" style={{ marginTop: 18 }}>
+        <DailyCard status={status} notify={notify} reload={load} />
         <WeightsCard s={s} notify={notify} reload={load} />
         <div className="card stack">
           <h3>Redefine relevance</h3>

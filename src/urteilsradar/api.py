@@ -11,13 +11,14 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import crawler, evaluate, examples, explain, export, feedback, llm, prompts, summarise, triage
+from . import crawler, daily, evaluate, examples, explain, export, feedback, llm, prompts, summarise, triage
 from .config import REPO_ROOT, settings
 from .store import get_store
 
 app = FastAPI(title="Urteilsradar", version="0.1.0")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 _jobs: dict[str, dict] = {}
+_jobs_lock = threading.Lock()
 
 
 @app.on_event("startup")
@@ -26,13 +27,15 @@ def _startup():
     if not s.all("examples"):
         examples.load_examples(s)
         examples.load_positives(s)
+    daily.start_scheduler(lambda fn: _bg("daily", fn))
 
 
 def _bg(name: str, fn, *args, **kw):
-    if _jobs.get(name, {}).get("running"):
-        raise HTTPException(409, f"{name} is already running")
     log: list[str] = []
-    _jobs[name] = {"running": True, "log": log}
+    with _jobs_lock:
+        if _jobs.get(name, {}).get("running"):
+            raise HTTPException(409, f"{name} is already running")
+        _jobs[name] = {"running": True, "log": log}
 
     def go():
         try:
@@ -56,7 +59,7 @@ def status():
     return {
         "model": settings.llm_name, "triage_model": settings.triage_model, "mock": settings.llm_mock,
         **counts,
-        "jobs": {k: {"running": v["running"], "log": v["log"][-12:]} for k, v in _jobs.items()},
+        "jobs": {k: {"running": v["running"], "log": v["log"][-12:]} for k, v in _jobs.copy().items()},
         "backtest": s.kv_get("last_backtest"), "summary_eval": s.kv_get("last_summary_eval"),
     }
 
@@ -185,6 +188,7 @@ def rulings(
     positives = examples.positive_ids(s)
     th = triage.thresholds(s)
     rv = explain.reviews(s)
+    fresh = daily.new_ids(s)
     out = []
     for r in rows:
         conf = explain.confidence(r, th) if r["effective_tier"] else {"value": None, "edge": False}
@@ -199,6 +203,7 @@ def rulings(
             "confidence": conf["value"], "edge": conf["edge"],
             "verified_by": len(set((rv.get(r["case_id"]) or {}).get("approved_by", [])) | set((rv.get(r["case_id"]) or {}).get("agree", []))),
             "disputed": bool((rv.get(r["case_id"]) or {}).get("disputed")),
+            "is_new": r["case_id"] in fresh,
         })
     return out
 
@@ -337,7 +342,43 @@ class Window(BaseModel):
 
 @app.post("/api/jobs/crawl")
 def job_crawl(w: Window):
-    return _bg("crawl", crawler.crawl, w.start, w.end)
+    return _bg("crawl", daily._crawl, w.start, w.end, get_store())
+
+
+class DailyRun(BaseModel):
+    user: str | None = None
+    lookback_days: int | None = None
+
+
+@app.post("/api/jobs/daily")
+def job_daily(b: DailyRun | None = None):
+    b = b or DailyRun()
+    return _bg("daily", daily.update, trigger="manual", user=(b.user or "").strip(), lookback_days=b.lookback_days)
+
+
+class DailySettings(BaseModel):
+    enabled: bool | None = None
+    at: str | None = None
+    lookback_mode: str | None = None
+    lookback_days: int | None = None
+    summarise_tiers: list[str] | None = None
+    new_for_days: int | None = None
+    user: str | None = None
+
+
+@app.put("/api/daily/settings")
+def put_daily_settings(b: DailySettings):
+    body = {k: v for k, v in b.model_dump().items() if v is not None and k != "user"}
+    try:
+        cfg = daily.save_config(body, b.user or "", get_store())
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "settings": cfg, **daily.info(get_store())}
+
+
+@app.get("/api/daily")
+def daily_info():
+    return daily.info(get_store())
 
 
 @app.post("/api/jobs/triage")
