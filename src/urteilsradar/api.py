@@ -5,7 +5,7 @@ import threading
 from pathlib import Path
 
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -61,6 +61,41 @@ def status():
 @app.get("/api/health")
 def health():
     return llm.health()
+
+
+@app.get("/api/search")
+def search(q: str = Query(min_length=2, max_length=160)):
+    """Search all locally available judgment text, summaries and catalog metadata."""
+    query = q.strip().casefold()
+    if len(query) < 2:
+        return []
+    terms = list(dict.fromkeys(query.split()))
+    conditions = " AND ".join("instr(haystack, ?) > 0" for _ in terms)
+    with get_store().tx() as conn:
+        conn.create_function("unicode_fold", 1, str.casefold, deterministic=True)
+        matches = conn.execute(
+            f"""
+            SELECT case_id, title, decision_date
+            FROM (
+                SELECT r.case_id, COALESCE(NULLIF(r.subject, ''), r.legal_field) AS title,
+                       r.decision_date,
+                       unicode_fold(r.case_id || ' ' || COALESCE(r.subject, '') || ' ' ||
+                           COALESCE(r.legal_field, '') || ' ' || COALESCE(r.text, '') || ' ' ||
+                           COALESCE(s.summary_de, '') || ' ' || COALESCE(s.summary_fr, '') || ' ' ||
+                           COALESCE(e.text_de, '') || ' ' || COALESCE(e.text_fr, '')) AS haystack
+                FROM rulings r
+                LEFT JOIN summaries s USING (case_id)
+                LEFT JOIN examples e USING (case_id)
+            )
+            WHERE {conditions}
+            ORDER BY (unicode_fold(case_id) = ?) DESC,
+                     (instr(unicode_fold(case_id), ?) = 1) DESC,
+                     decision_date DESC, case_id
+            LIMIT 12
+            """,
+            (*terms, query, query),
+        ).fetchall()
+    return [dict(row) for row in matches]
 
 
 @app.get("/api/rulings")
