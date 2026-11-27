@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import { History } from '../explain.jsx'
 
 const PROMPT_LABEL = {
   'triage_system.md': 'Relevanzkriterien (Systemanweisung)',
@@ -7,6 +8,65 @@ const PROMPT_LABEL = {
   'style_de.md': 'Stilrichtlinien Deutsch',
   'style_fr.md': 'Lignes directrices français',
   'glossary.tsv': 'Glossar DE ⇄ FR (Tab-getrennt)',
+}
+
+
+const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`)
+
+/** Explainable weighting: move a slider, see what it does to recall/F2 on Suva's list before saving. */
+function WeightsCard({ s, notify, reload }) {
+  const [w, setW] = useState(s.weights)
+  const [th, setTh] = useState(s.thresholds)
+  const [p, setP] = useState(null)
+  const [base, setBase] = useState(null)
+  useEffect(() => { api.post('/api/preview', { weights: s.weights, thresholds: s.thresholds }).then(setBase) }, [])
+  useEffect(() => {
+    const t = setTimeout(() => api.post('/api/preview', { weights: w, thresholds: th }).then(setP).catch(() => {}), 200)
+    return () => clearTimeout(t)
+  }, [w, th])
+  const total = w.llm + w.features + w.similarity
+  const norm = (k, v) => setW({ ...w, [k]: Math.round(v * 100) / 100 })
+  const save = async () => {
+    const n = { llm: +(w.llm / total).toFixed(3), features: +(w.features / total).toFixed(3), similarity: +(w.similarity / total).toFixed(3) }
+    try { const r = await api.put('/api/settings', { weights: n, thresholds: th }); notify(`Gewichte gespeichert · ${r.retiered} Urteile neu berechnet`); reload() }
+    catch (e) { notify(e.message) }
+  }
+  const reset = () => { setW({ llm: 0.65, features: 0.25, similarity: 0.1 }); setTh({ high: 64, moderate: 45 }) }
+  const M = ({ k, label }) => {
+    const a = p?.backtest?.[k], b = base?.backtest?.[k]
+    const d = (x, y) => (x == null || y == null || Math.abs(x - y) < 0.0005 ? '' : x > y ? ' ▲' : ' ▼')
+    return a ? (
+      <tr><td>{label}</td><td className="num">{pct(a.recall)}{d(a.recall, b?.recall)}</td><td className="num">{pct(a.precision)}{d(a.precision, b?.precision)}</td>
+        <td className="num">{a.f2.toFixed(2)}{d(a.f2, b?.f2)}</td><td className="num">{a.tp}/{a.gold} · {a.predicted}</td></tr>
+    ) : null
+  }
+  return (
+    <div className="card stack" style={{ gridColumn: '1 / -1' }}>
+      <h3>Gewichtung des Scores</h3>
+      <div className="faint">Score = Modell × w₁ + Regeln × w₂ + Ähnlichkeit × w₃ (Gewichte werden auf 100 % normiert). Die Vorschau rechnet sofort auf Suvas Liste Q4 2025 + Q1 2026 nach, ohne neue Modellaufrufe.</div>
+      <div className="grid g3">
+        {[['llm', 'Apertus-Urteil'], ['features', 'Regeln'], ['similarity', 'Ähnlichkeit zu Suva-Beispielen']].map(([k, l]) => (
+          <label key={k} className="field">{l}: <b>{Math.round((w[k] / total) * 100)} %</b>
+            <input type="range" min="0" max="1" step="0.05" value={w[k]} onChange={(e) => norm(k, Number(e.target.value))} />
+          </label>
+        ))}
+      </div>
+      <div className="grid g2">
+        <label className="field">Schwelle «hoch»: <b>{th.high}</b>
+          <input type="range" min="40" max="95" value={th.high} onChange={(e) => setTh({ ...th, high: Number(e.target.value) })} />
+        </label>
+        <label className="field">Schwelle «mittel»: <b>{th.moderate}</b>
+          <input type="range" min="10" max="80" value={th.moderate} onChange={(e) => setTh({ ...th, moderate: Number(e.target.value) })} />
+        </label>
+      </div>
+      <table className="mini">
+        <thead><tr><th>Vorschau (Backtest)</th><th className="num">Recall</th><th className="num">Precision</th><th className="num">F2</th><th className="num">gefunden · markiert</th></tr></thead>
+        <tbody><M k="tier_high" label="Stufe «hoch»" /><M k="tier_high_or_moderate" label="«hoch» + «mittel»" /></tbody>
+      </table>
+      {p?.q2 && <div className="faint">Q2 2026 mit diesen Werten: {p.q2.high} hoch · {p.q2.moderate} mittel · {p.q2.low} gering (aktuell {base?.q2?.high} / {base?.q2?.moderate} / {base?.q2?.low}).</div>}
+      <div className="row"><button className="btn primary" onClick={save}>Gewichte übernehmen</button><button className="btn" onClick={reset}>Standard (65/25/10, 64/45)</button></div>
+    </div>
+  )
 }
 
 export default function Settings({ notify }) {
@@ -25,7 +85,6 @@ export default function Settings({ notify }) {
   const save = async (part) => {
     const body = {}
     if (part === 'relevance') {
-      body.thresholds = { high: Number(s.thresholds.high), moderate: Number(s.thresholds.moderate) }
       body.custom_keywords = Object.fromEntries(kw.split('\n').map((l) => l.split(':')).filter((p) => p[0]?.trim())
         .map(([k, v]) => [k.trim().toLowerCase(), Number(v ?? 2) || 2]))
       body.relevance_notes = s.relevance_notes
@@ -41,16 +100,9 @@ export default function Settings({ notify }) {
       <h2>Relevanz und Stil anpassen</h2>
       <div className="muted">Was als relevant gilt und wie Zusammenfassungen klingen, bestimmen die Juristinnen und Juristen der Suva. Jede Freigabe und Korrektur fliesst automatisch zurück.</div>
       <div className="grid g2" style={{ marginTop: 18 }}>
+        <WeightsCard s={s} notify={notify} reload={load} />
         <div className="card stack">
           <h3>Relevanz neu definieren</h3>
-          <div className="grid g2">
-            <label className="field">Schwelle «hoch relevant»: {s.thresholds.high}
-              <input type="range" min="40" max="95" value={s.thresholds.high} onChange={(e) => set('thresholds', { ...s.thresholds, high: Number(e.target.value) })} />
-            </label>
-            <label className="field">Schwelle «mittel»: {s.thresholds.moderate}
-              <input type="range" min="10" max="80" value={s.thresholds.moderate} onChange={(e) => set('thresholds', { ...s.thresholds, moderate: Number(e.target.value) })} />
-            </label>
-          </div>
           <label className="field">Zusätzliche Stichworte (eines pro Zeile, «Wort: Gewicht 1–3»)
             <textarea style={{ minHeight: 110 }} placeholder={'schleudertrauma: 3\nmilitärversicherung: 2'} value={kw} onChange={(e) => setKw(e.target.value)} />
           </label>
@@ -85,20 +137,8 @@ export default function Settings({ notify }) {
         <div><button className="btn" onClick={() => save('prompt')}>Anweisung speichern</button></div>
       </div>
 
-      <div className="card" style={{ marginTop: 22 }}>
-        <h3>Was das System gelernt hat</h3>
-        {s.history.length === 0 ? <div className="faint">Noch keine Änderungen.</div> : (
-          <table className="table">
-            <tbody>
-              {s.history.map((h) => (
-                <tr key={h.id} className="r"><td className="faint">{h.ts?.replace('T', ' ').slice(0, 16)}</td><td>{{
-                  summary_edit: 'Zusammenfassung bearbeitet', summary_approve: 'Zusammenfassung freigegeben',
-                  relevance_override: 'Einstufung korrigiert', settings: 'Einstellungen geändert',
-                }[h.kind] || h.kind}</td><td className="case">{h.case_id || ''}</td><td className="faint">{h.detail}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      <div style={{ marginTop: 22 }}>
+        <History items={s.history} title="Verlauf: wer hat wann was geändert" withCase />
       </div>
     </div>
   )

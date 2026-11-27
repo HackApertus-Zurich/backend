@@ -1,10 +1,13 @@
 """Bonus: lawyers redefine relevance, customise summaries, and the system learns from every change."""
 from __future__ import annotations
 
+import json
+
 from .store import Store, get_store, now
 
 
-def save_summary(case_id: str, summary_de: str | None, summary_fr: str | None, approve: bool, store: Store | None = None) -> dict:
+def save_summary(case_id: str, summary_de: str | None, summary_fr: str | None, approve: bool, store: Store | None = None,
+                 user: str = "", comment: str = "") -> dict:
     store = store or get_store()
     prev = store.get("summaries", case_id) or {"case_id": case_id}
     row = {"case_id": case_id, "updated_at": now()}
@@ -32,11 +35,12 @@ def save_summary(case_id: str, summary_de: str | None, summary_fr: str | None, a
             "url": ruling.get("url") or "",
             "source": "feedback",
         })
-    store.log("summary_edit" if changed else "summary_approve", case_id, {"changed": changed, "approved": approve})
+    store.log("summary_edit" if changed else "summary_approve", case_id,
+              {"changed": changed, "approved": approve, "user": user, "comment": comment})
     return cur
 
 
-def override_relevance(case_id: str, tier: str | None, note: str = "", store: Store | None = None) -> dict:
+def override_relevance(case_id: str, tier: str | None, note: str = "", store: Store | None = None, user: str = "") -> dict:
     store = store or get_store()
     if tier not in (None, "", "high", "moderate", "low"):
         raise ValueError("tier must be high, moderate or low")
@@ -47,11 +51,35 @@ def override_relevance(case_id: str, tier: str | None, note: str = "", store: St
         notes = store.kv_get("relevance_notes", []) or []
         notes.append(f"{case_id} ({topics}) ist für die Suva '{tier}': {note}")
         store.kv_set("relevance_notes", notes[-50:])
-    store.log("relevance_override", case_id, {"tier": tier, "note": note})
+    prev = (store.get("triage", case_id) or {}).get("tier")
+    store.log("relevance_override", case_id, {"tier": tier, "note": note, "comment": note, "user": user, "model_tier": prev})
     return store.get("triage", case_id)
 
 
-def history(store: Store | None = None, limit: int = 100) -> list[dict]:
+def review(case_id: str, user: str, verdict: str, comment: str = "", tier: str | None = None, store: Store | None = None) -> dict:
+    """Second-lawyer review (four-eyes): an independent agree/disagree on tier and summary, with a comment."""
     store = store or get_store()
-    rows = store.conn.execute("SELECT * FROM feedback_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
-    return [dict(r) for r in rows]
+    if not (user or "").strip():
+        raise ValueError("Name der prüfenden Person fehlt")
+    if verdict not in ("agree", "disagree"):
+        raise ValueError("verdict must be agree or disagree")
+    store.log("review", case_id, {"user": user.strip(), "verdict": verdict, "comment": comment, "tier": tier})
+    return {"ok": True}
+
+
+def history(store: Store | None = None, limit: int = 100, case_id: str | None = None) -> list[dict]:
+    store = store or get_store()
+    with store.tx() as c:
+        if case_id:
+            rows = c.execute("SELECT * FROM feedback_log WHERE case_id = ? ORDER BY id DESC LIMIT ?", (case_id, limit)).fetchall()
+        else:
+            rows = c.execute("SELECT * FROM feedback_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        try:
+            d["detail"] = json.loads(d.get("detail") or "{}")
+        except ValueError:
+            pass
+        out.append(d)
+    return out

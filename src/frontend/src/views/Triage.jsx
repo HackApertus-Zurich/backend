@@ -1,6 +1,7 @@
 import React, { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { api, WINDOWS, fmtDate } from '../api.js'
 import { ScoreBar, TierChip } from '../components.jsx'
+import { VerifiedBadge } from '../explain.jsx'
 
 const COLS = [
   ['case_id', 'Urteil'], ['decision_date', 'Entscheid'], ['publication_date', 'Publiziert'],
@@ -20,13 +21,19 @@ const Row = memo(function Row({ r }) {
       </td>
       <td className="c-dec">{fmtDate(r.decision_date)}</td>
       <td className="c-pub">{fmtDate(r.publication_date)}</td>
-      <td className="c-score"><ScoreBar score={r.score} tier={r.tier} /></td>
+      <td className="c-score"><ScoreBar score={r.score} tier={r.tier} />
+        <div className="row" style={{ gap: 6, marginTop: 4 }}>
+          <span className={`conf sm ${r.confidence >= 70 ? 'conf-high' : r.confidence >= 45 ? 'conf-mid' : 'conf-low'}`} title="Konfidenz">K {r.confidence}</span>
+          {r.edge && r.tier !== 'low' && <span className="conf sm conf-low" title="Grenzfall: knapp an der Schwelle oder Modell und Regeln uneinig">Grenzfall</span>}
+        </div>
+      </td>
       <td className="c-tier"><TierChip tier={r.tier} override={r.override} /></td>
       <td className="c-reason">
         <div className="reason">{r.reason}</div>
         <div>{(r.topics || []).slice(0, 4).map((t) => <span key={t} className="tag">{t}</span>)}</div>
       </td>
       <td className="c-sum">
+        <VerifiedBadge n={r.verified_by} disputed={r.disputed} compact />{' '}
         {r.summary_status === 'approved' ? <span className="badge-ok">✓ freigegeben</span>
           : r.summary_status ? <span className={r.verified ? 'badge-ok' : 'badge-warn'}>{r.verified ? 'Entwurf · geprüft' : 'Entwurf · prüfen'}</span>
           : <span className="faint">auf Klick</span>}
@@ -42,6 +49,8 @@ export default function Triage({ status, notify }) {
   const more = useRef(null)
   const [tier, setTier] = useState('all')
   const [q, setQ] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const [sort, setSort] = useState(['score', -1])
   const w = WINDOWS[win]
 
@@ -59,13 +68,19 @@ export default function Triage({ status, notify }) {
   useEffect(() => { if (running) { const t = setInterval(load, 4000); return () => clearInterval(t) } }, [running, win])
 
   const counts = useMemo(() => {
-    const c = { high: 0, moderate: 0, low: 0 }
-    ;(rows || []).forEach((r) => (c[r.tier] = (c[r.tier] || 0) + 1))
+    const c = { high: 0, moderate: 0, low: 0, edge: 0, verified: 0 }
+    ;(rows || []).forEach((r) => {
+      c[r.tier] = (c[r.tier] || 0) + 1
+      if (r.edge && r.tier !== 'low') c.edge++
+      if (r.verified_by > 0) c.verified++
+    })
     return c
   }, [rows])
 
   const view = useMemo(() => {
-    let v = (rows || []).filter((r) => tier === 'all' || r.tier === tier)
+    let v = (rows || []).filter((r) => tier === 'all' || (tier === 'edge' ? r.edge && r.tier !== 'low' : tier === 'verified' ? r.verified_by > 0 : r.tier === tier))
+    if (from) v = v.filter((r) => (r.decision_date || '') >= from)
+    if (to) v = v.filter((r) => (r.decision_date || '') <= to)
     if (dq) {
       const terms = dq.toLowerCase().split(/\s+/).filter(Boolean)
       v = v.filter((r) => terms.every((t) => r._q.includes(t)))
@@ -78,10 +93,10 @@ export default function Triage({ status, notify }) {
       if (y == null) return -1
       return (x > y ? 1 : x < y ? -1 : 0) * dir
     })
-  }, [rows, tier, dq, sort])
+  }, [rows, tier, dq, sort, from, to])
 
   // render the list in pages of 60 and add more as the user scrolls
-  useEffect(() => setLimit(PAGE), [win, tier, dq, sort])
+  useEffect(() => setLimit(PAGE), [win, tier, dq, sort, from, to])
   useEffect(() => {
     const el = more.current
     if (!el) return
@@ -112,8 +127,9 @@ export default function Triage({ status, notify }) {
         </div>
       </div>
 
-      <div className="grid g4" style={{ marginTop: 18 }}>
-        {[['all', 'Alle Urteile', rows?.length || 0], ['high', 'Hoch relevant', counts.high], ['moderate', 'Mittel', counts.moderate], ['low', 'Gering', counts.low]].map(([k, l, n]) => (
+      <div className="grid g6" style={{ marginTop: 18 }}>
+        {[['all', 'Alle Urteile', rows?.length || 0], ['high', 'Hoch relevant', counts.high], ['moderate', 'Mittel', counts.moderate], ['low', 'Gering', counts.low],
+          ['edge', 'Grenzfälle prüfen', counts.edge], ['verified', 'Von Jurist/in geprüft', counts.verified]].map(([k, l, n]) => (
           <div key={k} className={`stat ${tier === k ? 'active' : ''}`} onClick={() => setTier(k)}>
             <div className={`n ${k !== 'all' ? 'tier-' + k : ''}`}>{n}</div>
             <div className="l">{l}</div>
@@ -125,6 +141,9 @@ export default function Triage({ status, notify }) {
         <div className="row spread">
           <div className="row search-row">
             <input type="search" className="search" placeholder="Suchen: Urteil, Thema, Stichwort…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <label className="datef" title="Entscheiddatum von">von <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+            <label className="datef" title="Entscheiddatum bis">bis <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+            {(from || to) && <button className="btn sm" onClick={() => { setFrom(''); setTo('') }}>×</button>}
             <select className="mobile-sort" value={sort.join(':')} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort([k, +d]) }}>
               <option value="score:-1">Score ↓</option>
               <option value="decision_date:-1">Entscheid ↓</option>

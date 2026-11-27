@@ -22,3 +22,8 @@ export const WINDOWS = {
 }
 export const TIER_LABEL = { high: 'Hoch relevant', moderate: 'Mittel', low: 'Gering' }
 export const fmtDate = (d) => (d ? d.split('-').reverse().join('.') : '–')
+
+// Who is working: stored per browser, sent with every edit, approval, override and review (audit log).
+export const getUser = () => { try { return localStorage.getItem('user') || '' } catch { return '' } }
+export const setUser = (u) => { try { localStorage.setItem('user', u) } catch {} }
+export const fmtTs = (ts) => { if (!ts) return '–'; const d = new Date(ts.endsWith('Z') || ts.includes('+') ? ts : ts + 'Z'); return isNaN(d) ? ts : d.toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }) }

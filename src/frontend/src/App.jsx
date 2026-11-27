@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { api } from './api.js'
+import { api, getUser, setUser } from './api.js'
 import { Toast } from './components.jsx'
 import Triage from './views/Triage.jsx'
 import Detail from './views/Detail.jsx'
@@ -18,6 +18,7 @@ function useHash() {
 }
 
 export default function App() {
+  const [who, setWho] = useState(getUser())
   const hash = useHash()
   const [status, setStatus] = useState(null)
   const [toast, setToast] = useState('')
@@ -53,6 +54,10 @@ export default function App() {
         <span className="faint meta">
           {status ? `${status.model}${status.mock ? ' · Offline-Modus' : ''} · ${status.rulings} Urteile · ${status.summaries} Zusammenfassungen` : 'verbinde…'}
         </span>
+        <label className="who" title="Ihr Name erscheint im Verlauf bei jeder Änderung, Freigabe und Prüfung">
+          <span className="faint">Name</span>
+          <input value={who} placeholder="z.B. A. Muster" onChange={(e) => { setWho(e.target.value); setUser(e.target.value) }} />
+        </label>
         <nav className="nav">
           {nav.map(([h, l]) => (
             <a key={h} href={h} className={`btn ${(h === '#/' ? route === '/' || route === '' : hash.startsWith(h)) ? 'active' : ''}`}>{l}</a>

@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import crawler, evaluate, examples, export, feedback, llm, prompts, summarise, triage
+from . import crawler, evaluate, examples, explain, export, feedback, llm, prompts, summarise, triage
 from .config import REPO_ROOT, settings
 from .store import get_store
 
@@ -68,6 +68,8 @@ def rulings(start: str | None = None, end: str | None = None):
     s = get_store()
     summ = {x["case_id"]: x for x in s.all("summaries", cols="case_id, status, verified")}
     positives = examples.positive_ids(s)
+    th = triage.thresholds(s)
+    rv = explain.reviews(s)
     out = []
     for r in export.ranked(s, start, end, light=True):
         sm = summ.get(r["case_id"]) or {}
@@ -78,6 +80,9 @@ def rulings(start: str | None = None, end: str | None = None):
             "reason": r.get("reason"), "topics": r.get("topics") or [], "suva_party": (r.get("features") or {}).get("suva_party"),
             "summary_status": sm.get("status") if sm else None, "verified": sm.get("verified") if sm else None,
             "is_known_positive": r["case_id"] in positives,
+            "confidence": (conf := explain.confidence(r, th))["value"], "edge": conf["edge"],
+            "verified_by": len(set((rv.get(r["case_id"]) or {}).get("approved_by", [])) | set((rv.get(r["case_id"]) or {}).get("agree", []))),
+            "disputed": bool((rv.get(r["case_id"]) or {}).get("disputed")),
         })
     return out
 
@@ -144,24 +149,67 @@ class SaveSummary(BaseModel):
     summary_de: str | None = None
     summary_fr: str | None = None
     approve: bool = False
+    user: str = ""
+    comment: str = ""
 
 
 @app.put("/api/summary/{chamber}/{rest:path}")
 def save_summary(chamber: str, rest: str, body: SaveSummary):
-    return feedback.save_summary(f"{chamber}/{rest}", body.summary_de, body.summary_fr, body.approve)
+    return feedback.save_summary(f"{chamber}/{rest}", body.summary_de, body.summary_fr, body.approve, user=body.user, comment=body.comment)
 
 
 class Override(BaseModel):
     tier: str | None = None
     note: str = ""
+    user: str = ""
 
 
 @app.put("/api/triage/{chamber}/{rest:path}")
 def override(chamber: str, rest: str, body: Override):
     try:
-        return feedback.override_relevance(f"{chamber}/{rest}", body.tier, body.note)
+        return feedback.override_relevance(f"{chamber}/{rest}", body.tier, body.note, user=body.user)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+class Review(BaseModel):
+    user: str
+    verdict: str
+    comment: str = ""
+    tier: str | None = None
+
+
+@app.post("/api/review/{chamber}/{rest:path}")
+def do_review(chamber: str, rest: str, body: Review):
+    try:
+        return feedback.review(f"{chamber}/{rest}", body.user, body.verdict, body.comment, body.tier)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/explain/{chamber}/{rest:path}")
+def do_explain(chamber: str, rest: str):
+    cid = f"{chamber}/{rest}"
+    s = get_store()
+    t = s.get("triage", cid)
+    if not t:
+        raise HTTPException(404, f"{cid} not scored")
+    return {**explain.breakdown(t, s), "review": explain.reviews(s, cid).get(cid), "history": feedback.history(s, 100, cid)}
+
+
+class Preview(BaseModel):
+    weights: dict | None = None
+    thresholds: dict | None = None
+
+
+@app.post("/api/preview")
+def do_preview(b: Preview):
+    return explain.preview(b.weights or {}, b.thresholds or {})
+
+
+@app.get("/api/kpi")
+def do_kpi(start: str = "2026-04-01", end: str = "2026-06-30"):
+    return explain.kpis(start, end)
 
 
 class Window(BaseModel):
@@ -249,7 +297,7 @@ def put_settings(b: SettingsBody):
     for name, text in (b.prompts or {}).items():
         if name in prompts.EDITABLE:
             prompts.save(name, text, s)
-    changed = triage.rescore_tiers(s) if b.thresholds else 0
+    changed = triage.rescore(s) if b.weights else triage.rescore_tiers(s) if b.thresholds else 0
     s.log("settings", None, {k: True for k, v in b.model_dump().items() if v is not None})
     return {"ok": True, "retiered": changed}
 

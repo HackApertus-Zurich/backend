@@ -161,3 +161,32 @@ mark { background: rgba(43, 111, 142, .18); color: inherit; border-radius: 4px; 
 .table td.c-reason { min-width: 280px; }
 @media (max-width: 900px) { .table td.c-reason { min-width: 0; } }
 @media (max-width: 560px) { .actions .admin { display: none; } }
+
+/* ---------- explainability, review, KPIs ---------- */
+.g6 { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 1100px) { .g6 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .g6 { grid-template-columns: repeat(2, 1fr); } }
+.conf { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 9px; box-shadow: var(--in-sm); white-space: nowrap; }
+.conf.sm { font-size: 11px; padding: 1px 7px; }
+.conf-high { color: #2f7d4f; } .conf-mid { color: var(--moderate); } .conf-low { color: var(--high); }
+.stackbar { display: flex; height: 12px; border-radius: 8px; overflow: hidden; box-shadow: var(--in-sm); }
+.stackbar span { display: block; height: 100%; }
+table.mini { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.mini td, table.mini th { padding: 6px 4px; border-bottom: 1px solid rgba(20,32,46,.07); text-align: left; }
+table.mini th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
+table.mini .num { text-align: right; white-space: nowrap; }
+table.mini tr.sum td { border-bottom: 0; font-size: 15px; }
+.dotc { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.edgebox { padding: 10px 12px; border-radius: 12px; box-shadow: var(--in-sm); color: #8a5a00; font-size: 14px; }
+.neg { color: var(--high); }
+.vbadge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 9px; box-shadow: var(--out-sm); white-space: nowrap; }
+.vbadge.single { color: #2f7d4f; } .vbadge.double { color: #fff; background: #2f7d4f; } .vbadge.disputed { color: var(--high); } .vbadge.none { color: var(--ink-3); box-shadow: var(--in-sm); }
+.timeline { position: relative; }
+.tl { display: flex; gap: 12px; padding: 8px 0; }
+.tl-dot { flex: 0 0 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(43,111,142,.12); }
+.tl-c { font-style: italic; color: var(--ink-2); margin-top: 2px; }
+.who { display: flex; align-items: center; gap: 8px; }
+.who input { width: 150px; padding: 7px 10px; }
+.datef { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.datef input { padding: 6px 8px; }
+@media (max-width: 900px) { .who { order: 3; } .datef { display: none; } }

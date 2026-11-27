@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { api, fmtDate } from '../api.js'
+import { api, fmtDate, getUser } from '../api.js'
 import { Check, Dial, Paragraphs, TierChip } from '../components.jsx'
+import { ConfidenceChip, History, ReviewPanel, ScoreExplain } from '../explain.jsx'
 
 function highlight(text, quotes) {
   if (!text) return []
@@ -40,6 +41,8 @@ export default function Detail({ caseId, notify }) {
   const [ovTier, setOvTier] = useState('')
   const [ovNote, setOvNote] = useState('')
   const [showText, setShowText] = useState(false)
+  const [x, setX] = useState(null)
+  const [comment, setComment] = useState('')
   const path = caseId.replace('/', '/')
 
   const load = () => api.get(`/api/rulings/${path}`).then((x) => {
@@ -49,7 +52,8 @@ export default function Detail({ caseId, notify }) {
     setOvTier(x.triage?.override_tier || '')
     setOvNote(x.triage?.override_note || '')
   }).catch((e) => notify(e.message))
-  useEffect(() => { load() }, [caseId])
+  const loadX = () => api.get(`/api/explain/${path}`).then(setX).catch(() => setX(null))
+  useEffect(() => { load(); loadX() }, [caseId])
 
   const t = d?.triage || {}
   const s = d?.summary
@@ -65,13 +69,13 @@ export default function Detail({ caseId, notify }) {
   const save = async (approve) => {
     setBusy('save')
     try {
-      await api.put(`/api/summary/${path}`, { summary_de: de, summary_fr: fr, approve })
-      setEdit(false); await load()
+      await api.put(`/api/summary/${path}`, { summary_de: de, summary_fr: fr, approve, user: getUser(), comment })
+      setEdit(false); setComment(''); await load(); loadX()
       notify(approve ? 'Freigegeben – dient ab jetzt als Stilbeispiel' : 'Gespeichert')
     } catch (e) { notify(e.message) } finally { setBusy('') }
   }
   const saveOverride = async () => {
-    try { await api.put(`/api/triage/${path}`, { tier: ovTier || null, note: ovNote }); await load(); notify('Einstufung gespeichert – fliesst in künftige Bewertungen ein') }
+    try { await api.put(`/api/triage/${path}`, { tier: ovTier || null, note: ovNote, user: getUser() }); await load(); loadX(); notify('Einstufung gespeichert – fliesst in künftige Bewertungen ein') }
     catch (e) { notify(e.message) }
   }
 
@@ -102,7 +106,8 @@ export default function Detail({ caseId, notify }) {
               <Dial score={t.score} tier={tier} />
               <div className="stack" style={{ marginTop: 0 }}>
                 <TierChip tier={tier} override={!!t.override_tier} />
-                <div className="faint">Modell {t.llm_score != null ? Math.round(t.llm_score) : '–'} · Merkmale {f.feature_score != null ? Math.round(f.feature_score) : '–'} · Ähnlichkeit {f.sim_score != null ? Math.round(f.sim_score) : '–'}</div>
+                <ConfidenceChip c={x?.confidence} />
+                <div className="faint">Modell {t.llm_score != null ? Math.round(t.llm_score) : '–'} · Regeln {f.feature_score != null ? Math.round(f.feature_score) : '–'} · Ähnlichkeit {f.sim_score != null ? Math.round(f.sim_score) : '–'}</div>
               </div>
             </div>
             <div className="row spread" style={{ marginTop: 16 }}>
@@ -127,6 +132,8 @@ export default function Detail({ caseId, notify }) {
             </dl>
           </div>
 
+          <ScoreExplain x={x} />
+
           <div className="card stack">
             <h3>Einstufung korrigieren</h3>
             <div className="faint">Ihre Korrektur und Begründung werden bei künftigen Bewertungen als Hinweis berücksichtigt.</div>
@@ -139,6 +146,9 @@ export default function Detail({ caseId, notify }) {
             <input placeholder="Begründung (z.B. 'Praxisänderung zu Art. 6 Abs. 2 UVG')" value={ovNote} onChange={(e) => setOvNote(e.target.value)} />
             <button className="btn" onClick={saveOverride}>Speichern</button>
           </div>
+
+          <ReviewPanel path={path} review={x?.review} tier={tier} onDone={loadX} notify={notify} />
+          <History items={x?.history} />
         </div>
 
         <div className="stack">
@@ -186,6 +196,7 @@ export default function Detail({ caseId, notify }) {
                     <button className="btn" disabled={!!busy} onClick={summarise}>Neu erstellen</button>
                   </div>
                   <div className="row">
+                    <input placeholder="Kommentar zur Änderung / Freigabe" value={comment} onChange={(e) => setComment(e.target.value)} style={{ minWidth: 220 }} />
                     {edit && <button className="btn" onClick={() => { setEdit(false); setDe(s.summary_de); setFr(s.summary_fr) }}>Abbrechen</button>}
                     {edit && <button className="btn" disabled={!!busy} onClick={() => save(false)}>Speichern</button>}
                     <button className="btn primary" disabled={!!busy} onClick={() => save(true)}>Freigeben</button>
