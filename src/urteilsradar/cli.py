@@ -112,6 +112,14 @@ def cmd_coverage(a):
         sys.exit(2)
 
 
+def cmd_drift(a):
+    from . import drift
+    r = drift.run(week=a.week, by=a.by)
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    if r["alerts"]:
+        sys.exit(2)
+
+
 def cmd_rejudge(a):
     print(json.dumps(evaluate.rejudge(a.path), ensure_ascii=False, indent=1))
 
@@ -170,6 +178,9 @@ def main(argv=None):
     sp.set_defaults(f=cmd_check_data)
     sp = sub.add_parser("coverage", help="compare stored rulings with the court's daily publication lists (exit 2 if < 99%)")
     sp.add_argument("lists", nargs="*"); sp.set_defaults(f=cmd_coverage)
+    sp = sub.add_parser("drift", help="weekly high-tier share per chamber vs its 8-week band; source format check (exit 2 on alert)")
+    sp.add_argument("--week", help="ISO week like 2026-W20 (default: latest)"); sp.add_argument("--by", default="publication_date",
+                    choices=["publication_date", "decision_date"]); sp.set_defaults(f=cmd_drift)
     sp = sub.add_parser("rejudge", help="judge existing summaries (outputs/summary_eval.json) with the current rubric")
     sp.add_argument("--path", default=None); sp.set_defaults(f=cmd_rejudge)
     sp = sub.add_parser("serve", help="start the web app")
