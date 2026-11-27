@@ -9,5 +9,5 @@ Lignes directrices pour les résumés d'arrêts de la Suva (français), tirées 
 - Citations : art. 6 al. 2 LAA, art. 44 LPGA, ATF 141 V 281. Ne citer que des considérants qui figurent dans l'arrêt.
 - Terminologie : Tribunal fédéral (TF), recourant/e, assuré/e, assureur-accidents, décision sur opposition, juridiction cantonale / instance précédente, indemnité pour atteinte à l'intégrité, indemnités journalières, causalité naturelle/adéquate, valeur probante, médecins internes de l'assurance.
 - Le texte français est rédigé de manière autonome à partir de l'arrêt, avec ses propres tournures juridiques ; ce n'est pas une traduction mot à mot de l'allemand.
-- Pas de noms de particuliers ni de lettres d'anonymisation (« Dr C.________ ») ; parties : « l'assuré », « la recourante », « le médecin d'assurance ».
+- Pas de noms de particuliers ni de lettres d'anonymisation (« Dr C.________ ») ; parties : « l'assuré », « la recourante », « le médecin d'assurance ». L'assureur s'appelle toujours « la Suva », même si l'arrêt écrit « CNA » ou « SUVA ».
 - Concision : ne pas énumérer tout le profil d'exigibilité ni tous les montants ; garder ce qui porte la décision.
