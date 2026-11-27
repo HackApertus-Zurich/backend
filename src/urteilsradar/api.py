@@ -227,9 +227,35 @@ def job_crawl(w: Window):
     return _bg("crawl", daily._crawl, w.start, w.end, get_store())
 
 
+class DailyRun(BaseModel):
+    user: str | None = None
+    lookback_days: int | None = None
+
+
 @app.post("/api/jobs/daily")
-def job_daily():
-    return _bg("daily", daily.update)
+def job_daily(b: DailyRun | None = None):
+    b = b or DailyRun()
+    return _bg("daily", daily.update, trigger="manual", user=(b.user or "").strip(), lookback_days=b.lookback_days)
+
+
+class DailySettings(BaseModel):
+    enabled: bool | None = None
+    at: str | None = None
+    lookback_mode: str | None = None
+    lookback_days: int | None = None
+    summarise_tiers: list[str] | None = None
+    new_for_days: int | None = None
+    user: str | None = None
+
+
+@app.put("/api/daily/settings")
+def put_daily_settings(b: DailySettings):
+    body = {k: v for k, v in b.model_dump().items() if v is not None and k != "user"}
+    try:
+        cfg = daily.save_config(body, b.user or "", get_store())
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "settings": cfg, **daily.info(get_store())}
 
 
 @app.get("/api/daily")

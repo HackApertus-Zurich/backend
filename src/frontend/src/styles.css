@@ -196,3 +196,14 @@ table.mini tr.sum td { border-bottom: 0; font-size: 15px; }
 @media (max-width: 600px) { .g7 { grid-template-columns: repeat(2, 1fr); } }
 .newtag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font: 700 10px/1.5 Inter, sans-serif; letter-spacing: .05em; color: #fff; background: var(--accent); vertical-align: middle; }
 .card.daily { gap: 14px; flex-wrap: wrap; }
+/* Daily update settings */
+.daily-g { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.daily-g .span2 { grid-column: span 2; }
+@media (max-width: 960px) { .daily-g { grid-template-columns: 1fr; } .daily-g .span2 { grid-column: auto; } }
+fieldset.inset { border: 0; margin: 0; }
+fieldset.inset legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; }
+.field.cap { text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+label.check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+label.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.row.wrap { flex-wrap: wrap; }
+.ok { color: var(--ok); }

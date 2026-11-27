@@ -1,5 +1,5 @@
 import React, { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { api, WINDOWS, fmtDate } from '../api.js'
+import { api, WINDOWS, fmtDate, getUser } from '../api.js'
 import { ScoreBar, TierChip } from '../components.jsx'
 import { VerifiedBadge } from '../explain.jsx'
 
@@ -53,7 +53,7 @@ function DailyBar({ status, notify, onDone }) {
   if (!d) return null
   const last = d.last_run
   const fmt = (ts) => (ts ? new Date(ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zurich' }) : '–')
-  const run = () => api.post('/api/jobs/daily').then(() => notify('Checking the court for new rulings…')).catch((e) => notify(e.message))
+  const run = () => api.post('/api/jobs/daily', { user: getUser() }).then(() => notify('Checking the court for new rulings…')).catch((e) => notify(e.message))
   return (
     <div className="card daily row spread" style={{ marginTop: 14 }}>
       <div>
@@ -63,7 +63,7 @@ function DailyBar({ status, notify, onDone }) {
             : last ? <>last run {fmt(last.finished)}: <b>{last.new.length}</b> new rulings, <b className="tier-high">{last.high.length}</b> highly relevant, {last.moderate.length} moderate, {last.summarised.length} summarised{last.integrity_ok === true ? ' · no duplicates' : last.integrity_ok === false ? ' · ⚠ duplicate check failed' : ''}{last.error ? ` · error: ${last.error}` : ''}</>
             : 'not run yet'}
         </span>
-        <div className="faint">{d.enabled ? `Runs automatically every day at ${d.at} (Zurich) and checks rulings decided in the last ${d.lookback_days} days, because the court publishes them weeks later. Next run: ${fmt(d.next_run)}.` : 'Automatic daily run is switched off (DAILY_UPDATE=0).'}</div>
+        <div className="faint">{d.enabled ? `Runs automatically every day at ${d.at} (Zurich) and looks at rulings ${d.lookback_mode === 'since_last' ? 'published since the last run' : `published in the last ${d.lookback_days} days`}. Next run: ${fmt(d.next_run)}.` : 'Automatic daily run is switched off.'} <a href="#/settings">Change</a></div>
       </div>
       <button className="btn primary" disabled={running} onClick={run}>{running ? 'Checking…' : 'Check for new rulings now'}</button>
     </div>
@@ -160,7 +160,7 @@ export default function Triage({ status, notify }) {
 
       <div className={`grid ${counts.new ? 'g7' : 'g6'}`} style={{ marginTop: 18 }}>
         {[['all', 'All rulings', rows?.length || 0], ['high', 'Highly relevant', counts.high], ['moderate', 'Moderate', counts.moderate], ['low', 'Low', counts.low],
-          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].concat(counts.new ? [['new', 'New (7 days)', counts.new]] : []).map(([k, l, n]) => (
+          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].concat(counts.new ? [['new', 'New', counts.new]] : []).map(([k, l, n]) => (
           <div key={k} className={`stat ${tier === k ? 'active' : ''}`} onClick={() => setTier(k)}>
             <div className={`n ${k !== 'all' ? 'tier-' + k : ''}`}>{n}</div>
             <div className="l">{l}</div>

@@ -110,7 +110,7 @@ export function VerifiedBadge({ n, disputed, compact }) {
 
 const KIND = {
   summary_edit: 'Summary edited', summary_approve: 'Summary approved', review: 'Review',
-  relevance_override: 'Tier changed', settings: 'Settings changed',
+  relevance_override: 'Tier changed', settings: 'Settings changed', daily_settings: 'Daily update settings changed',
 }
 
 /** Who did what, when and why. */
@@ -125,6 +125,18 @@ export function History({ items, title = 'History', withCase }) {
           let what = KIND[h.kind] || h.kind
           if (h.kind === 'review') what = d.verdict === 'agree' ? 'Confirmed' : 'Objection'
           if (h.kind === 'relevance_override') what = `Tier → ${TIER_LABEL[d.tier] || 'model'}`
+          if (h.kind === 'daily_settings') {
+            const c = d.changed || {}
+            const parts = []
+            if ('enabled' in c) parts.push(c.enabled ? 'switched on' : 'switched off')
+            if (c.at) parts.push(`time ${c.at}`)
+            if (c.lookback_mode === 'since_last') parts.push('look back: since last run')
+            else if (c.lookback_days) parts.push(`look back: ${c.lookback_days} days`)
+            else if (c.lookback_mode) parts.push('look back: fixed days')
+            if (c.summarise_tiers) parts.push(`summarise: ${c.summarise_tiers.map((t) => TIER_LABEL[t]).join(' + ') || 'none'}`)
+            if (c.new_for_days) parts.push(`NEW for ${c.new_for_days} days`)
+            what = `Daily update settings changed${parts.length ? ' · ' + parts.join(', ') : ''}`
+          }
           if (h.kind === 'summary_edit') what = `Edited (${Object.keys(d.changed || {}).join(', ').toUpperCase()})${d.approved ? ' and approved' : ''}`
           return (
             <div key={h.id} className="tl">

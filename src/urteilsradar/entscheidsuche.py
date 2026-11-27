@@ -135,8 +135,11 @@ def _fetch_one(client: httpx.Client, it: dict) -> dict:
     }
 
 
-def crawl(start: str, end: str, store: Store | None = None, fetch_text: bool = True, only=None, workers: int = 6, log=print) -> int:
-    """Load every ruling decided in [start, end] from entscheidsuche.ch into the store."""
+def crawl(start: str, end: str, store: Store | None = None, fetch_text: bool = True, only=None, workers: int = 6, log=print,
+          published_since: str | None = None) -> int:
+    """Load every ruling decided in [start, end] from entscheidsuche.ch into the store.
+
+    With published_since, only rulings published on or after that day (first daily index) are considered."""
     store = store or get_store()
     with httpx.Client(headers={"User-Agent": UA}, follow_redirects=True) as client:
         items = list_rulings(client, start, end)
@@ -145,14 +148,17 @@ def crawl(start: str, end: str, store: Store | None = None, fetch_text: bool = T
         todo = []
         for it in items:
             pub = seen.get(it["case_id"])
-            it["publication_date"] = pub or (date.fromisoformat(it["decision_date"]) + timedelta(days=DEFAULT_LAG_DAYS)).isoformat()
+            # not in any daily index yet: estimate, but never later than today (it is in the mirror, so it is out)
+            it["publication_date"] = pub or min(date.fromisoformat(it["decision_date"]) + timedelta(days=DEFAULT_LAG_DAYS), date.today()).isoformat()
+            if published_since and it["publication_date"] < published_since:
+                continue
             existing = store.get("rulings", it["case_id"])
             if existing and existing.get("text"):
                 if not existing.get("publication_date") or existing.get("source") == "entscheidsuche":
                     store.upsert("rulings", {"case_id": it["case_id"], "publication_date": it["publication_date"], "decision_date": it["decision_date"]})
                 continue
             todo.append(it)
-        log(f"  {len(todo)} to fetch ({len(items) - len(todo)} already stored)")
+        log(f"  {len(todo)} to fetch" + (f" (published since {published_since})" if published_since else f" ({len(items) - len(todo)} already stored)"))
 
         def work(it):
             row = {"case_id": it["case_id"], "decision_date": it["decision_date"], "publication_date": it["publication_date"],
