@@ -13,9 +13,21 @@ _MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", 
 _MONTHS_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 
 
-def ranked(store: Store, start: str | None = None, end: str | None = None) -> list[dict]:
-    tri = {t["case_id"]: t for t in store.all("triage")}
-    rulings = store.rulings_between(start, end) if start and end else store.all("rulings")
+LIGHT_COLS = "case_id, decision_date, publication_date, legal_field, subject, language, url"
+
+
+def ranked(store: Store, start: str | None = None, end: str | None = None, light: bool = False) -> list[dict]:
+    """Rulings with triage, best first. light=True skips the full text (for list views)."""
+    cols = LIGHT_COLS if light else "*"
+    rulings = store.rulings_between(start, end, cols=cols) if start and end else store.all("rulings", cols=cols)
+    if start and end:
+        ids = [r["case_id"] for r in rulings]
+        tri = {}
+        for i in range(0, len(ids), 900):  # SQLite parameter limit
+            chunk = ids[i : i + 900]
+            tri.update({t["case_id"]: t for t in store.all("triage", f"case_id IN ({','.join('?' * len(chunk))})", chunk)})
+    else:
+        tri = {t["case_id"]: t for t in store.all("triage")}
     rows = []
     for r in rulings:
         t = tri.get(r["case_id"])
@@ -27,7 +39,7 @@ def ranked(store: Store, start: str | None = None, end: str | None = None) -> li
 
 def hit_list(store: Store, start: str, end: str, include_moderate: bool = False) -> list[str]:
     keep = {"high", "moderate"} if include_moderate else {"high"}
-    return [r["case_id"] for r in ranked(store, start, end) if r["effective_tier"] in keep]
+    return [r["case_id"] for r in ranked(store, start, end, light=True) if r["effective_tier"] in keep]
 
 
 def title(case_id: str, decision_date: str | None, lang: str) -> str:

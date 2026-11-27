@@ -50,7 +50,7 @@ export default function App() {
           </span>
           Urteilsradar
         </a>
-        <span className="faint">
+        <span className="faint meta">
           {status ? `${status.model}${status.mock ? ' · Offline-Modus' : ''} · ${status.rulings} Urteile · ${status.summaries} Zusammenfassungen` : 'verbinde…'}
         </span>
         <nav className="nav">

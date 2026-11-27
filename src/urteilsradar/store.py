@@ -115,8 +115,8 @@ class Store:
             r = self.conn.execute(f"SELECT * FROM {table} WHERE case_id=?", (case_id,)).fetchone()
         return _decode(dict(r)) if r else None
 
-    def all(self, table: str, where: str = "", params: Iterable = ()) -> list[dict]:
-        sql = f"SELECT * FROM {table}" + (f" WHERE {where}" if where else "")
+    def all(self, table: str, where: str = "", params: Iterable = (), cols: str = "*") -> list[dict]:
+        sql = f"SELECT {cols} FROM {table}" + (f" WHERE {where}" if where else "")
         with _lock:
             rows = self.conn.execute(sql, tuple(params)).fetchall()
         return [_decode(dict(r)) for r in rows]
@@ -140,9 +140,9 @@ class Store:
                 (now(), kind, case_id, json.dumps(detail, ensure_ascii=False)),
             )
 
-    def rulings_between(self, start: str, end: str) -> list[dict]:
+    def rulings_between(self, start: str, end: str, cols: str = "*") -> list[dict]:
         col = settings.window_by if settings.window_by in ("decision_date", "publication_date") else "decision_date"
-        return self.all("rulings", f"{col} >= ? AND {col} <= ?", (start, end))
+        return self.all("rulings", f"{col} >= ? AND {col} <= ?", (start, end), cols=cols)
 
 
 JSON_COLS = {"quotes", "topics", "features", "cited", "checks"}

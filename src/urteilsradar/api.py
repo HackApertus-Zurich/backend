@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,6 +15,7 @@ from .config import REPO_ROOT, settings
 from .store import get_store
 
 app = FastAPI(title="Urteilsradar", version="0.1.0")
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 _jobs: dict[str, dict] = {}
 
 
@@ -64,9 +66,10 @@ def health():
 @app.get("/api/rulings")
 def rulings(start: str | None = None, end: str | None = None):
     s = get_store()
-    summ = {x["case_id"]: x for x in s.all("summaries")}
+    summ = {x["case_id"]: x for x in s.all("summaries", cols="case_id, status, verified")}
+    positives = examples.positive_ids(s)
     out = []
-    for r in export.ranked(s, start, end):
+    for r in export.ranked(s, start, end, light=True):
         sm = summ.get(r["case_id"]) or {}
         out.append({
             "case_id": r["case_id"], "decision_date": r.get("decision_date"), "publication_date": r.get("publication_date"),
@@ -74,7 +77,7 @@ def rulings(start: str | None = None, end: str | None = None):
             "score": r.get("score"), "tier": r["effective_tier"], "model_tier": r.get("tier"), "override": bool(r.get("override_tier")),
             "reason": r.get("reason"), "topics": r.get("topics") or [], "suva_party": (r.get("features") or {}).get("suva_party"),
             "summary_status": sm.get("status") if sm else None, "verified": sm.get("verified") if sm else None,
-            "is_known_positive": r["case_id"] in examples.positive_ids(s),
+            "is_known_positive": r["case_id"] in positives,
         })
     return out
 
@@ -180,7 +183,7 @@ def job_triage(w: Window):
 
 @app.post("/api/jobs/summarise")
 def job_summarise(w: Window):
-    ids = [r["case_id"] for r in export.ranked(get_store(), w.start, w.end) if r["effective_tier"] == "high"][: w.top]
+    ids = [r["case_id"] for r in export.ranked(get_store(), w.start, w.end, light=True) if r["effective_tier"] == "high"][: w.top]
     return _bg("summarise", summarise.run, ids)
 
 
@@ -254,7 +257,14 @@ def put_settings(b: SettingsBody):
 # ---------- frontend ----------
 DIST = REPO_ROOT / "src" / "frontend" / "dist"
 if DIST.exists():
-    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+    class _Immutable(StaticFiles):
+        """Vite assets carry a content hash in the file name, so browsers may cache them for good."""
+        async def get_response(self, path, scope):
+            r = await super().get_response(path, scope)
+            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return r
+
+    app.mount("/assets", _Immutable(directory=DIST / "assets"), name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):

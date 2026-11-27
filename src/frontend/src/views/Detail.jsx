@@ -95,7 +95,7 @@ export default function Detail({ caseId, notify }) {
         </div>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(300px, 380px) 1fr', marginTop: 18 }}>
+      <div className="grid detail-grid" style={{ marginTop: 18 }}>
         <div className="stack">
           <div className="card">
             <div className="row" style={{ gap: 18 }}>
