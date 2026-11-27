@@ -56,7 +56,7 @@ export function Check({ report, lang }) {
     <span className={bad ? 'badge-warn' : 'badge-ok'} title={JSON.stringify(report, null, 1)}>
       {bad
         ? `⚠ ${lang.toUpperCase()}: ${report.missing_considerations?.length ? 'Erwägung ' + report.missing_considerations.join(', ') + ' nicht im Urteil' : 'Ergebnis prüfen'}`
-        : `✓ ${lang.toUpperCase()}: ${report.cited_considerations?.length || 0} Zitate geprüft · ${report.words} Wörter`}
+        : `✓ ${lang.toUpperCase()}: ${(report.cited_considerations?.length || 0) + (report.cited_articles?.length || 0)} Fundstellen geprüft · ${report.words} Wörter`}
     </span>
   )
 }

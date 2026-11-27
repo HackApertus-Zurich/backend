@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: `TBD` (see section 5).
+**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: judge scores 4.3 to 5.0 of 5 for facts and holding, 3.5 to 4.0 for style (section 5).
 
 ## 2. Architecture
 
@@ -86,8 +86,12 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 
 | Language | n | ROUGE-L | Length ratio | Citations verified | Judge (facts / holding / style, 1–5) |
 | --- | --- | --- | --- | --- | --- |
-| DE | TBD | TBD | TBD | TBD | TBD |
-| FR | TBD | TBD | TBD | TBD | TBD |
+| DE | 8 | 0.121 | 1.49 | 100% | 4.25 / 4.75 / 3.50 |
+| FR | 8 | 0.187 | 1.72 | 100% | 4.38 / 5.00 / 4.00 |
+
+Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (which was held out of the examples). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Terminology scores 4.25 (DE) and 4.75 (FR); citation completeness 2.6 (DE) and 3.1 (FR), the weakest point, since Suva lawyers cite more considerations and BGE than our drafts. Our summaries are longer than Suva's (×1.5 DE, ×1.7 FR) even with word targets and a shortening round.
+
+**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 80 rated high (the hit list, sorted by score), 39 moderate; DE + FR summaries for the top 40 plus one added on demand.
 
 ## 6. Limitations
 
@@ -117,7 +121,7 @@ python -m urteilsradar eval-summaries --n 8
 python -m urteilsradar serve                # web app on http://localhost:8000
 ```
 
-Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/backtest_*.json`, `outputs/summary_eval.json`. Commit: `TBD`.
+Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/backtest_*.json`, `outputs/summary_eval.json`. Results in `outputs/` were produced at commit `ce9087e` (branch `fahim`).
 
 ## License
 
