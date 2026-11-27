@@ -32,7 +32,7 @@ pip install -r requirements.txt                        # pinned versions
 cd src && python -m urteilsradar smoke                 # < 1 min: database, API, hit list, cached re-score, model key
 python -m urteilsradar serve --port 8000               # API (unpacks the demo database on first start)
 # second terminal, from the repo root:
-cd src/web && npm ci && npm run dev -- --port 3000     # web app on http://localhost:3000 (proxies /api to :8000)
+cd src/web && npm ci && npm run dev -- --host localhost --port 3000   # web app on http://localhost:3000 (proxies /api to :8000)
 ```
 
 **Re-run the pipeline** (needs the key; inside Docker prefix with `docker compose exec urteilsradar`, otherwise run from `src/`):
