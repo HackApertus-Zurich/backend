@@ -121,6 +121,10 @@ export default function Evaluation({ status, notify }) {
           <p>{cov.total_rulings.toLocaleString('en-US')} Federal Supreme Court rulings decided between {fmtDate(cov.decided_from)} and {fmtDate(cov.decided_to)} (source: entscheidsuche.ch, the open-data mirror of the court; bger.ch as fallback). Of Suva's {cov.suva_listed} list entries, <b>{cov.suva_listed_found}</b> are in our data; the others are not Federal Supreme Court rulings{cov.suva_listed_missing.length ? ` (${cov.suva_listed_missing.join('; ')})` : ''}.</p>
           <div className="row" style={{ gap: 8 }}>
             {Object.entries(cov.per_month).map(([m, n]) => <span key={m} className="tag">Q2 · {m}: {n}</span>)}
+            {cov.court_lists && Object.entries(cov.court_lists.months).map(([m, v]) => (
+              <span key={'c' + m} className={`tag ${v.alert ? 'tier-low' : ''}`} title={v.missing.join(', ')}>
+                published {m}: {(v.coverage * 100).toFixed(1)}% of the court's list{v.alert ? ' ⚠ below 99%' : ''}
+              </span>))}
           </div>
         </div>
       )}

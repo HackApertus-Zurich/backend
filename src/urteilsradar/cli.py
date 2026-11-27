@@ -103,6 +103,15 @@ def cmd_check_data(a):
     print(json.dumps(daily.integrity(), ensure_ascii=False, indent=1))
 
 
+def cmd_coverage(a):
+    from . import coverage
+    r = coverage.check(paths=[Path(p) for p in a.lists] or None)
+    for m, v in r["months"].items():
+        print(f"{m}: {v['held']}/{v['listed']} = {v['coverage']:.1%}{'  ALERT' if v['alert'] else ''}")
+    if r["alert"]:
+        sys.exit(2)
+
+
 def cmd_rejudge(a):
     print(json.dumps(evaluate.rejudge(a.path), ensure_ascii=False, indent=1))
 
@@ -159,6 +168,8 @@ def main(argv=None):
     sp.set_defaults(f=cmd_daily)
     sp = sub.add_parser("check-data", help="check that every ruling is stored once (no duplicates, no orphans)")
     sp.set_defaults(f=cmd_check_data)
+    sp = sub.add_parser("coverage", help="compare stored rulings with the court's daily publication lists (exit 2 if < 99%)")
+    sp.add_argument("lists", nargs="*"); sp.set_defaults(f=cmd_coverage)
     sp = sub.add_parser("rejudge", help="judge existing summaries (outputs/summary_eval.json) with the current rubric")
     sp.add_argument("--path", default=None); sp.set_defaults(f=cmd_rejudge)
     sp = sub.add_parser("serve", help="start the web app")
