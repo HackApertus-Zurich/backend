@@ -1,4 +1,4 @@
-# Technical report — `project name`, `team name`
+# Technical report — `project name`, [placeholder]
 
 A deeper write-up than the README: what you built, how it works, and what the
 numbers say.
@@ -6,7 +6,7 @@ numbers say.
 - **Challenge partner:** Suva
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
-- **Team:** `team name` — `member`, `member`, `member`
+- **Team:** [placeholder] — `member`, `member`, `member`
 - **Demo:** `link to video`
 
 ## 1. Summary
