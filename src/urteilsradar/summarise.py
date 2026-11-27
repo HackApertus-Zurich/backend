@@ -137,11 +137,22 @@ def summarise(case_id: str, store: Store | None = None, langs=("de", "fr"), inst
 
 def run(case_ids: list[str], store: Store | None = None, log=print) -> list[dict]:
     store = store or get_store()
-    out = []
-    for i, cid in enumerate(case_ids, 1):
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(cid):
         try:
-            out.append(summarise(cid, store))
+            return cid, summarise(cid, store), None
+        except Exception as e:  # one failure must not stop the batch
+            return cid, None, e
+
+    out = []
+    workers = max(1, int(os.environ.get("SUMMARY_WORKERS", "6")))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, (cid, row, err) in enumerate(pool.map(one, case_ids), 1):
+            if err is not None:
+                log(f"  [{i}/{len(case_ids)}] {cid}: ERROR {err}")
+                continue
+            out.append(row)
             log(f"  [{i}/{len(case_ids)}] {cid}: done")
-        except Exception as e:
-            log(f"  [{i}/{len(case_ids)}] {cid}: ERROR {e}")
     return out
