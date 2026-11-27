@@ -32,6 +32,9 @@ class Settings:
     # Offline development: deterministic stand-in instead of the real model
     llm_mock: bool = field(default_factory=lambda: _env("LLM_MOCK", "0") in ("1", "true", "yes"))
 
+    # SQLite journal mode. WAL is fastest on a local disk; use DELETE on network shares (Azure Files).
+    sqlite_journal_mode: str = field(default_factory=lambda: (_env("SQLITE_JOURNAL_MODE") or "WAL").upper())
+
     data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", str(REPO_ROOT / "data"))))
     examples_dir: Path = field(default_factory=lambda: Path(_env("EXAMPLES_DIR", str(REPO_ROOT / "judgements"))))
     outputs_dir: Path = field(default_factory=lambda: Path(_env("OUTPUTS_DIR", str(REPO_ROOT / "outputs"))))

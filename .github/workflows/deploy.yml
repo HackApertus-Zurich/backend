@@ -1,0 +1,85 @@
+# Redeploys the Urteilsradar API to Azure Container Apps (Switzerland North) on every push to main.
+# 1. check: install dependencies, import the app and load Suva's examples into a throwaway DB (mock LLM).
+# 2. deploy: build the image in Azure Container Registry (tag = commit SHA), point the container app at it,
+#    then wait until /api/status answers.
+# Azure login is OIDC (federated credential for this repo's main branch): no password stored in GitHub.
+# The IDs below are identifiers, not secrets. See docs/DEPLOY_AZURE.md.
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  AZURE_CLIENT_ID: 0cefd11d-c285-4666-80ce-641c8563fed6
+  AZURE_TENANT_ID: 901b7fc9-2d4b-4a3a-892a-8597d7b8ce2c
+  AZURE_SUBSCRIPTION_ID: 0a8ed2ac-7759-4b60-bd17-7b1aaaa62fe7
+  RG: zuri-apertus-rg
+  ACR: zuriapertussnnbi
+  APP: urteilsradar-api
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Import app and load examples
+        env:
+          PYTHONPATH: src
+          LLM_MOCK: "1"
+          DAILY_UPDATE: "0"
+          DATA_DIR: ${{ runner.temp }}/data
+        run: |
+          python -m compileall -q src
+          python -c "import urteilsradar.api"
+          python -m urteilsradar init
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build image in Azure
+        run: |
+          TAG=$(git rev-parse --short HEAD)
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          az acr build -r "$ACR" -t "$APP:$TAG" -t "$APP:latest" .
+
+      - name: Update Container App
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update -n "$APP" -g "$RG" --image "$ACR.azurecr.io/$APP:$TAG" -o none
+
+      - name: Health check
+        run: |
+          URL=https://$(az containerapp show -n "$APP" -g "$RG" --query properties.configuration.ingress.fqdn -o tsv)
+          REV=$(az containerapp show -n "$APP" -g "$RG" --query properties.latestRevisionName -o tsv)
+          echo "revision $REV, image tag $TAG"
+          for i in $(seq 1 36); do
+            body=$(curl -s -m 15 "$URL/api/status") && echo "$body" | grep -q '"examples"' && { echo "$body" | head -c 300; echo; echo "Deployed: $URL"; exit 0; }
+            sleep 10
+          done
+          echo "::error::$URL/api/status did not answer after the update"; exit 1

@@ -87,7 +87,10 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
-        self.conn.execute("PRAGMA journal_mode=WAL")
+        mode = settings.sqlite_journal_mode
+        if mode not in ("WAL", "DELETE", "TRUNCATE", "PERSIST", "MEMORY"):
+            raise ValueError(f"SQLITE_JOURNAL_MODE={mode!r} is not a valid journal mode")
+        self.conn.execute(f"PRAGMA journal_mode={mode}")
         self.conn.executescript(SCHEMA)
 
     @contextmanager
