@@ -38,3 +38,4 @@ dist/
 data/urteilsradar.sqlite
 data/urteilsradar.sqlite-*
 data/*.part
+data_heldout/
