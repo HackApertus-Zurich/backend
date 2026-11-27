@@ -26,5 +26,6 @@ build/
 .idea/
 .vscode/
 
-# Crawled judgements (re-create with src/crawler/bger.py)
-data/
+# Crawled judgements are committed so the team shares one dataset;
+# only crawl logs are ignored (re-create data with docs/SETUP.md)
+data/*.log
