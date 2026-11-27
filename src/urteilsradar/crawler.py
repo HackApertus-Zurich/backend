@@ -24,7 +24,7 @@ from bs4 import BeautifulSoup
 from . import caseids
 from .config import settings
 from .store import Store, get_store, now
-from .textutil import guess_lang
+from .textutil import guess_lang, tidy
 
 UA = "Mozilla/5.0 (compatible; Urteilsradar/0.1; research prototype)"
 
@@ -109,7 +109,7 @@ def extract_text(html: str) -> str:
     text = node.get_text("\n")
     text = re.sub(r"[ \t\xa0]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)
-    return text.strip()
+    return tidy(text.strip())
 
 
 def crawl(start: str, end: str, store: Store | None = None, fetch_text: bool = True, only=None, log=print) -> int:

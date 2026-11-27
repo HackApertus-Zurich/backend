@@ -80,6 +80,16 @@ def cmd_rescore(a):
     print(f"rescored {triage.rescore()} rulings")
 
 
+def cmd_tidy(a):
+    from .textutil import tidy_summary
+    st = get_store(); n = 0
+    for row in st.all("summaries"):
+        new = {k: tidy_summary(row.get(k) or "") for k in ("summary_de", "summary_fr")}
+        if any(new[k] != (row.get(k) or "") for k in new):
+            st.upsert("summaries", {"case_id": row["case_id"], **new}); n += 1
+    print(f"tidied {n} summaries")
+
+
 def cmd_eval_summaries(a):
     r = evaluate.eval_summaries(a.n, use_judge=not a.no_judge)
     print(json.dumps(r["aggregate"], indent=2))
@@ -120,6 +130,7 @@ def main(argv=None):
     sp.add_argument("--skip-triage", action="store_true"); sp.add_argument("--no-llm", action="store_true"); sp.set_defaults(f=cmd_backtest)
     sp = sub.add_parser("tune", help="grid-search weights and cutoff for F2 on the backtest (no LLM calls)"); window(sp, BACKTEST)
     sp.add_argument("--apply", action="store_true", help="store the best weights/thresholds and rescore"); sp.set_defaults(f=cmd_tune)
+    sub.add_parser("tidy", help="re-join citations split across lines in stored summaries").set_defaults(f=cmd_tidy)
     sub.add_parser("rescore", help="recompute scores/tiers from stored components").set_defaults(f=cmd_rescore)
     sp = sub.add_parser("eval-summaries", help="compare our summaries with Suva's (leave-one-out)")
     sp.add_argument("--n", type=int, default=5); sp.add_argument("--no-judge", action="store_true"); sp.set_defaults(f=cmd_eval_summaries)

@@ -10,6 +10,29 @@ _STOP = {
 }
 
 
+_CITE_LINE = re.compile(r"(?<!\n)[ \t]*\n[ \t]*((?:Art\.|art\.|Abs\.|al\.|BGE|ATF|SR|RS|E\.|consid\.)[^\n]{0,80}?)[ \t]*\n(?!\n)[ \t]*")
+
+
+def tidy(text: str) -> str:
+    """Re-join citations that HTML extraction put on their own line ("im Sinne von\\nArt. 4 ATSG\\nvorliegt")."""
+    if not text:
+        return text
+    prev = None
+    while prev != text:
+        prev, text = text, _CITE_LINE.sub(r" \1 ", text)
+    text = re.sub(r"\(\s+", "(", text)
+    text = re.sub(r"\s+([),.;:])", r"\1", text)
+    text = re.sub(r"(l'|d'|qu'|l’|d’) +", r"\1", text)
+    return re.sub(r"[ \t]{2,}", " ", text)
+
+
+def tidy_summary(text: str) -> str:
+    """Summaries are paragraphs: no single line breaks inside a paragraph."""
+    text = tidy(text or "")
+    paras = [re.sub(r"\s*\n\s*", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
+    return "\n\n".join(p for p in paras if p)
+
+
 def guess_lang(text: str) -> str:
     words = re.findall(r"[a-zàâçéèêëîïôûùüÿñæœäöß]+", (text or "")[:6000].lower())
     scores = {lang: sum(w in stop for w in words) for lang, stop in _STOP.items()}

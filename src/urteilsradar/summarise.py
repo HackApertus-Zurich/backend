@@ -12,7 +12,7 @@ import re
 from . import llm, prompts, retrieval
 from .config import settings
 from .store import Store, get_store, now
-from .textutil import split_ruling, truncate_middle
+from .textutil import split_ruling, truncate_middle, tidy, tidy_summary
 from .verify import check
 
 LANG_NAME = {"de": "Deutsch", "fr": "français"}
@@ -92,12 +92,12 @@ def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instru
 
 def _clean(text: str) -> str:
     text = re.sub(r"^\s*(#+\s*)?(Zusammenfassung|Résumé)\s*:?\s*\n", "", text.strip(), flags=re.I)
-    return text.replace("ß", "ss").strip()
+    return tidy_summary(text.replace("ß", "ss")).strip()
 
 
 def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high", instruction: str = "") -> tuple[str, dict]:
     store = store or get_store()
-    source = truncate_middle(_notes(ruling, store), settings.llm_max_context_chars)
+    source = truncate_middle(tidy(_notes(ruling, store)), settings.llm_max_context_chars)
     msgs = [
         {"role": "system", "content": _system(lang, store)},
         {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction)},
