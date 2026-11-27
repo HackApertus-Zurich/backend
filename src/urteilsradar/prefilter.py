@@ -58,11 +58,19 @@ def features(ruling: dict, store: Store | None = None) -> dict:
     suva_party = bool(re.search(r"\bsuva\b|schweizerische unfallversicherungsanstalt|caisse nationale suisse d'assurance", text[:4000], re.I))
     uvg_articles = len(re.findall(r"Art\.\s*\d+[a-z]*\s*(?:Abs\.\s*\d+\s*)?(?:UVG|UVV|LAA|OLAA)\b", text))
     field_hit = bool(re.search(r"unfall|accident|infortun", head, re.I))
+    iv_field = bool(re.search(r"invalidenversicherung|assurance-invalidit|assicurazione per l'invalidit", head, re.I))
+    from .textutil import split_ruling
+    disp = split_ruling(text)["ruling"].lower()
+    inadmissible = bool(re.search(r"nicht eingetreten|n'est pas entré en matière|irrecevable|non si entra|inammissibile", disp)) \
+        and not re.search(r"abgewiesen|gutgeheissen|rejet|admis|respint|accolt", disp)
+    procedural = inadmissible or bool(re.search(r"prozessvoraussetzung|condition de recevabilit", head, re.I))
     return {
         "chamber": ch,
         "suva_party": suva_party,
         "uvg_articles": uvg_articles,
         "field_hit": field_hit,
+        "iv_field": iv_field,
+        "procedural": procedural,
         "keyword_score": kw_score,
         "negative_score": neg,
         "top_keywords": sorted(hits, key=lambda k: -hits[k] * kw[k])[:8],
@@ -74,6 +82,8 @@ def feature_score(f: dict) -> float:
     s = 0.0
     s += 30 if f["suva_party"] else 0
     s += 20 if f["field_hit"] else 0
+    s += 10 if f.get("iv_field") else 0
+    s -= 25 if f.get("procedural") else 0
     s += min(25, f["uvg_articles"] * 4)
     s += min(25, f["keyword_score"] * 0.6)
     s += 10 if f["chamber"] in CORE_CHAMBERS else 0

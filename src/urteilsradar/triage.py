@@ -63,20 +63,25 @@ def llm_judge(ruling: dict, f: dict, store: Store | None = None) -> dict:
     user = prompts.load("triage_user.md", store).format(
         meta=json.dumps(meta, ensure_ascii=False), text=_excerpt(ruling, min(settings.llm_max_context_chars, 24000))
     )
-    raw = llm.chat(
-        [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        model=settings.triage_model,
-        temperature=0.0,
-        max_tokens=700,
-        mock=_mock(ruling, f),
-    )
-    data = llm.parse_json(raw) or {}
+    msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    data = None
+    for attempt in range(2):
+        raw = llm.chat(
+            msgs if attempt == 0 else msgs + [{"role": "user", "content": "Antworte jetzt NUR mit dem JSON-Objekt, ohne weiteren Text."}],
+            model=settings.triage_model,
+            temperature=0.0,
+            max_tokens=900,
+            mock=_mock(ruling, f),
+        )
+        data = llm.parse_json(raw)
+        if isinstance(data, dict) and data.get("score") is not None:
+            break
     if not isinstance(data, dict):
         data = {}
     try:
-        data["score"] = float(data.get("score", 0))
+        data["score"] = float(data["score"]) if data.get("score") is not None else None
     except (TypeError, ValueError):
-        data["score"] = 0.0
+        data["score"] = None  # unparsable: fall back to features instead of scoring 0
     # keep only quotes that really appear in the ruling
     text_norm = re.sub(r"\s+", " ", ruling.get("text") or "")
     good = []
@@ -101,7 +106,7 @@ def score_ruling(ruling: dict, store: Store | None = None, use_llm: bool = True)
     judged = llm_judge(ruling, f, store) if (ok and use_llm) else {}
     llm_score = judged.get("score") if judged else None
     if llm_score is None:
-        final = fs if ok else min(fs, 20.0)
+        final = (0.85 * fs + 0.15 * sim) if ok else min(fs, 20.0)
     else:
         final = w["llm"] * llm_score + w["features"] * fs + w["similarity"] * sim
     th = thresholds(store)
