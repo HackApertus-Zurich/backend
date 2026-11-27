@@ -101,6 +101,21 @@ def ruling(chamber: str, rest: str):
             "suva_example": s.get("examples", cid)}
 
 
+@app.get("/api/audit/{chamber}/{rest:path}")
+def audit_record(chamber: str, rest: str):
+    """Download the audit record of one ruling (data hash, gate, scores, prompt + model versions, reviewer actions)."""
+    from fastapi.responses import JSONResponse
+
+    from . import audit
+
+    cid = f"{chamber}/{rest}"
+    rec = audit.record(cid, get_store())
+    if not rec:
+        raise HTTPException(404, f"{cid} not found")
+    fname = "audit_" + cid.replace("/", "_") + ".json"
+    return JSONResponse(rec, headers={"Content-Disposition": f'attachment; filename="{fname}"'})
+
+
 # ---------- actions ----------
 class AddRuling(BaseModel):
     case_id: str | None = None

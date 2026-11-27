@@ -95,6 +95,7 @@ export default function Detail({ caseId, notify }) {
         </div>
         <div className="row">
           {r.url && <a className="btn" href={r.url} target="_blank" rel="noreferrer">Original on bger.ch</a>}
+          <a className="btn" href={`/api/audit/${path}`} title="Data hash, gate, scores, prompt and model versions, reviewer actions">Download audit</a>
           {s && <a className="btn" href={`/api/export/summary/${path}`} target="_blank" rel="noreferrer">Export (Suva format)</a>}
         </div>
       </div>
