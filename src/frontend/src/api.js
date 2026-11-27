@@ -14,7 +14,10 @@ export const api = {
   post: (u, b) => req('POST', u, b || {}),
   put: (u, b) => req('PUT', u, b || {}),
 }
+const iso = (d) => d.toISOString().slice(0, 10)
+const daysAgo = (n) => iso(new Date(Date.now() - n * 864e5))
 export const WINDOWS = {
+  latest: { label: 'Latest (60 days)', start: daysAgo(60), end: iso(new Date()) },
   q2: { label: 'Q2 2026', start: '2026-04-01', end: '2026-06-30' },
   q1: { label: 'Q1 2026', start: '2026-01-01', end: '2026-03-31' },
   q4: { label: 'Q4 2025', start: '2025-10-01', end: '2025-12-31' },

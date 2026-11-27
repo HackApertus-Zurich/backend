@@ -15,7 +15,7 @@ const Row = memo(function Row({ r }) {
   return (
     <tr className="r" onClick={() => (window.location.hash = `#/r/${encodeURIComponent(r.case_id)}`)}>
       <td className="c-case">
-        <div className="case">{r.case_id}</div>
+        <div className="case">{r.case_id}{r.is_new && <span className="newtag" title="Arrived with a daily update in the last 7 days">NEW</span>}</div>
         <div className="faint">{r.legal_field || r.language?.toUpperCase() || ''}</div>
         {r.suva_party && <span className="tag">Suva is party</span>}
       </td>
@@ -41,6 +41,34 @@ const Row = memo(function Row({ r }) {
     </tr>
   )
 })
+
+/** Daily update: when it last ran, what it found, when it runs next, and a button to run it now. */
+function DailyBar({ status, notify, onDone }) {
+  const [d, setD] = useState(null)
+  const running = status?.jobs?.daily?.running
+  const load = () => api.get('/api/daily').then(setD).catch(() => {})
+  useEffect(() => { load() }, [])
+  const was = useRef(false)
+  useEffect(() => { if (was.current && !running) { load(); onDone() } was.current = !!running }, [running])
+  if (!d) return null
+  const last = d.last_run
+  const fmt = (ts) => (ts ? new Date(ts).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zurich' }) : '–')
+  const run = () => api.post('/api/jobs/daily').then(() => notify('Checking the court for new rulings…')).catch((e) => notify(e.message))
+  return (
+    <div className="card daily row spread" style={{ marginTop: 14 }}>
+      <div>
+        <b>Daily update</b>{' '}
+        <span className="muted">
+          {running ? 'running now: fetching new rulings, scoring and summarising…'
+            : last ? <>last run {fmt(last.finished)}: <b>{last.new.length}</b> new rulings, <b className="tier-high">{last.high.length}</b> highly relevant, {last.moderate.length} moderate, {last.summarised.length} summarised{last.error ? ` · error: ${last.error}` : ''}</>
+            : 'not run yet'}
+        </span>
+        <div className="faint">{d.enabled ? `Runs automatically every day at ${d.at} (Zurich) and checks rulings decided in the last ${d.lookback_days} days, because the court publishes them weeks later. Next run: ${fmt(d.next_run)}.` : 'Automatic daily run is switched off (DAILY_UPDATE=0).'}</div>
+      </div>
+      <button className="btn primary" disabled={running} onClick={run}>{running ? 'Checking…' : 'Check for new rulings now'}</button>
+    </div>
+  )
+}
 
 export default function Triage({ status, notify }) {
   const [win, setWin] = useState(() => localStorage.getItem('win') || 'q2')
@@ -68,17 +96,18 @@ export default function Triage({ status, notify }) {
   useEffect(() => { if (running) { const t = setInterval(load, 4000); return () => clearInterval(t) } }, [running, win])
 
   const counts = useMemo(() => {
-    const c = { high: 0, moderate: 0, low: 0, edge: 0, verified: 0 }
+    const c = { high: 0, moderate: 0, low: 0, edge: 0, verified: 0, new: 0 }
     ;(rows || []).forEach((r) => {
       c[r.tier] = (c[r.tier] || 0) + 1
       if (r.edge && r.tier !== 'low') c.edge++
       if (r.verified_by > 0) c.verified++
+      if (r.is_new) c.new++
     })
     return c
   }, [rows])
 
   const view = useMemo(() => {
-    let v = (rows || []).filter((r) => tier === 'all' || (tier === 'edge' ? r.edge && r.tier !== 'low' : tier === 'verified' ? r.verified_by > 0 : r.tier === tier))
+    let v = (rows || []).filter((r) => tier === 'all' || (tier === 'edge' ? r.edge && r.tier !== 'low' : tier === 'verified' ? r.verified_by > 0 : tier === 'new' ? r.is_new : r.tier === tier))
     if (from) v = v.filter((r) => (r.decision_date || '') >= from)
     if (to) v = v.filter((r) => (r.decision_date || '') <= to)
     if (dq) {
@@ -127,9 +156,11 @@ export default function Triage({ status, notify }) {
         </div>
       </div>
 
-      <div className="grid g6" style={{ marginTop: 18 }}>
+      <DailyBar status={status} notify={notify} onDone={load} />
+
+      <div className={`grid ${counts.new ? 'g7' : 'g6'}`} style={{ marginTop: 18 }}>
         {[['all', 'All rulings', rows?.length || 0], ['high', 'Highly relevant', counts.high], ['moderate', 'Moderate', counts.moderate], ['low', 'Low', counts.low],
-          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].map(([k, l, n]) => (
+          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].concat(counts.new ? [['new', 'New (7 days)', counts.new]] : []).map(([k, l, n]) => (
           <div key={k} className={`stat ${tier === k ? 'active' : ''}`} onClick={() => setTier(k)}>
             <div className={`n ${k !== 'all' ? 'tier-' + k : ''}`}>{n}</div>
             <div className="l">{l}</div>
@@ -155,7 +186,7 @@ export default function Triage({ status, notify }) {
             <button className="btn" onClick={() => copyHits(false)}>Copy hit list</button>
             <button className="btn" onClick={() => copyHits(true)}>+ moderate</button>
             <a className="btn" href={`/api/export?start=${w.start || '2000-01-01'}&end=${w.end || '2100-01-01'}`} target="_blank" rel="noreferrer">Export</a>
-            <button className="btn admin" disabled={running} onClick={() => job('crawl')}>Fetch from bger.ch</button>
+            <button className="btn admin" disabled={running} onClick={() => job('crawl')}>Fetch rulings</button>
             <button className="btn admin" disabled={running} onClick={() => job('triage')}>Re-score</button>
             <button className="btn primary" disabled={running} onClick={() => job('summarise')}>Summarise top 30</button>
           </div>

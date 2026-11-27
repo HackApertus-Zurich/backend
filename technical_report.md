@@ -35,6 +35,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 | Triage | `triage.py` | Apertus judges each candidate against a rubric distilled from Suva's 60 relevant rulings and returns score, tier, topics, a DE and FR reason, and verbatim quotes with consideration numbers. Quotes not found in the ruling are dropped. Final score = 0.65 × model + 0.25 × features + 0.10 × similarity to Suva's examples. |
 | Summarise | `summarise.py` | Per language: Suva style guide + DE/FR legal glossary + the 3 most similar human summaries (BM25) as examples. Length follows the tier. Rulings longer than the context budget are condensed into key holdings first. |
 | Verify | `verify.py` | Every cited consideration and article must exist in the ruling; the stated outcome must match the dispositive. One automatic correction round on failure; remaining issues are flagged in the UI. |
+| Daily update | `daily.py` | Every day at 06:30 (Zurich) the server fetches rulings decided in the last 60 days that it has not stored yet (the court publishes weeks after the decision), scores them, summarises the highly relevant ones and marks them NEW for a week. Also `python -m urteilsradar daily` for cron, or the "Check now" button. |
 | Learn | `feedback.py` | Approved summaries become new style examples; relevance overrides with a note become hints in the triage prompt; thresholds, keywords, style notes and prompts are editable in the UI. |
 | Serve | `api.py`, `src/frontend/` | FastAPI JSON API and a React UI (English interface, neumorphic design; summaries and rulings stay in German and French). |
 | Evaluate | `evaluate.py` | Backtest (recall, precision, F2, recall@30, best cutoff) and leave-one-out summary evaluation (ROUGE-L, length ratio, citation accuracy, LLM-as-judge rubric). |
@@ -129,7 +130,7 @@ Judge: Apertus 70B compares each of our summaries with Suva's own summary of the
 
 ## 7. Limitations
 
-- Suva files rulings by quarter of the decision date, and many are published weeks later; a crawl run right after a quarter ends can miss late publications, so the crawl should be repeated about 6 weeks after the quarter.
+- Suva files rulings by quarter of the decision date, and many are published weeks later; the daily update therefore re-checks the last 60 days of decisions every morning.
 - Relevance is learned from 60 positives; topics Suva has not yet summarised are covered only by the rubric and keywords.
 - Summaries are drafts for lawyers to approve, not final legal advice; the verifier checks citations and outcome, not every legal nuance.
 - Italian rulings are summarised in German and French; the source language is not translated first.

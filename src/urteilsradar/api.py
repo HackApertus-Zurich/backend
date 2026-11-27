@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import crawler, evaluate, examples, explain, export, feedback, llm, prompts, summarise, triage
+from . import crawler, daily, evaluate, examples, explain, export, feedback, llm, prompts, summarise, triage
 from .config import REPO_ROOT, settings
 from .store import get_store
 
@@ -25,6 +25,7 @@ def _startup():
     if not s.all("examples"):
         examples.load_examples(s)
         examples.load_positives(s)
+    daily.start_scheduler(lambda fn: _bg("daily", fn))
 
 
 def _bg(name: str, fn, *args, **kw):
@@ -70,6 +71,7 @@ def rulings(start: str | None = None, end: str | None = None):
     positives = examples.positive_ids(s)
     th = triage.thresholds(s)
     rv = explain.reviews(s)
+    fresh = daily.new_ids(s)
     out = []
     for r in export.ranked(s, start, end, light=True):
         sm = summ.get(r["case_id"]) or {}
@@ -83,6 +85,7 @@ def rulings(start: str | None = None, end: str | None = None):
             "confidence": (conf := explain.confidence(r, th))["value"], "edge": conf["edge"],
             "verified_by": len(set((rv.get(r["case_id"]) or {}).get("approved_by", [])) | set((rv.get(r["case_id"]) or {}).get("agree", []))),
             "disputed": bool((rv.get(r["case_id"]) or {}).get("disputed")),
+            "is_new": r["case_id"] in fresh,
         })
     return out
 
@@ -221,7 +224,17 @@ class Window(BaseModel):
 
 @app.post("/api/jobs/crawl")
 def job_crawl(w: Window):
-    return _bg("crawl", crawler.crawl, w.start, w.end)
+    return _bg("crawl", daily._crawl, w.start, w.end, get_store())
+
+
+@app.post("/api/jobs/daily")
+def job_daily():
+    return _bg("daily", daily.update)
+
+
+@app.get("/api/daily")
+def daily_info():
+    return daily.info(get_store())
 
 
 @app.post("/api/jobs/triage")
