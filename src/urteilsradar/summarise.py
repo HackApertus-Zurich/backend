@@ -72,8 +72,9 @@ def _system(lang: str, store: Store) -> str:
 
 def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instruction: str = "") -> str:
     length = {
-        "high": "2 bis 5 Absätze" if lang == "de" else "2 à 5 paragraphes",
-        "moderate": "1 bis 2 Absätze" if lang == "de" else "1 à 2 paragraphes",
+        # Word targets follow the medians of Suva's own summaries (DE ~180, FR ~225 words).
+        "high": "2 bis 4 Absätze, etwa 150 bis 280 Wörter" if lang == "de" else "2 à 4 paragraphes, environ 170 à 300 mots, pas plus",
+        "moderate": "1 bis 2 Absätze, etwa 60 bis 150 Wörter" if lang == "de" else "1 à 2 paragraphes, environ 70 à 170 mots",
         "low": "1 bis 3 Sätze" if lang == "de" else "1 à 3 phrases",
     }.get(tier, "2 bis 4 Absätze")
     if lang == "de":
@@ -82,7 +83,8 @@ def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instru
     else:
         task = (f"Rédige le résumé de l'arrêt {ruling['case_id']} ci-dessous en français. Longueur : {length}. "
                 "Cite les considérants (consid. x.y) seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
-                "pas une traduction. Donne uniquement le texte du résumé, sans titre.")
+                "pas une traduction. Ne commence pas par « Dans cette affaire » : entre directement par les faits, la question juridique "
+                "ou la règle retenue. Donne uniquement le texte du résumé, sans titre.")
     extra = f"\n\nZusätzliche Anweisung / instruction : {instruction}" if instruction else ""
     return f"Beispiele von Suva-Juristen:\n\n{examples}\n\n---\n{task}{extra}\n\nURTEIL / ARRÊT:\n<<<\n{source}\n>>>"
 

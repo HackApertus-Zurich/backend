@@ -9,4 +9,4 @@ Stilrichtlinien für Suva-Urteilszusammenfassungen (Deutsch), abgeleitet aus den
 - Zitierweise: Art. 6 Abs. 2 UVG, Art. 44 ATSG, BGE 141 V 281. Erwägungen nur zitieren, wenn sie im Urteil vorkommen.
 - Terminologie: Bundesgericht (BGer), Beschwerdeführer/in, Versicherte/r, Unfallversicherer, Einspracheentscheid, Vorinstanz/kantonales Gericht, Integritätsentschädigung, Taggeld, natürliche/adäquate Kausalität, Beweiswert, versicherungsinterne Ärzte.
 - Schweizer Rechtschreibung: "ss" statt "ß".
-- Keine Namen von Privatpersonen; Parteien als "der Versicherte", "die Beschwerdeführerin".
+- Keine Namen von Privatpersonen und keine Anonymisierungskürzel ("Dr. C.________"); Parteien als "der Versicherte", "die Beschwerdeführerin", Ärzte als "der Kreisarzt", "der Suva-Arzt".
