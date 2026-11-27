@@ -1,4 +1,4 @@
-"""Render technical_report.md to docs/Placeholder_Report.pdf (pandoc + headless Chromium)."""
+"""Render technical_report.md to Placeholder_Report.pdf in the repo root (submission rule) (pandoc + headless Chromium)."""
 import os, pathlib, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -14,7 +14,7 @@ img { max-width: 100%; }
 pre, pre code { white-space: pre !important; word-break: normal !important; overflow-wrap: normal !important; }
 """
 
-def main(out=ROOT / "docs" / "Placeholder_Report.pdf"):
+def main(out=ROOT / "Placeholder_Report.pdf"):
     html = subprocess.run(["pandoc", str(ROOT / "technical_report.md"), "-f", "gfm", "-t", "html5", "-s",
                            "--metadata", "pagetitle=Technical report", "--resource-path", str(ROOT)],
                           check=True, capture_output=True, text=True).stdout
