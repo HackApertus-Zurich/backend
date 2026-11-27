@@ -49,10 +49,12 @@ def _bg(name: str, fn, *args, **kw):
 @app.get("/api/status")
 def status():
     s = get_store()
-    c = lambda t: s.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+    tables = {"rulings": "rulings", "scored": "triage", "summaries": "summaries", "examples": "examples"}
+    with s.tx() as conn:
+        counts = {key: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for key, table in tables.items()}
     return {
         "model": settings.llm_name, "triage_model": settings.triage_model, "mock": settings.llm_mock,
-        "rulings": c("rulings"), "scored": c("triage"), "summaries": c("summaries"), "examples": c("examples"),
+        **counts,
         "jobs": {k: {"running": v["running"], "log": v["log"][-12:]} for k, v in _jobs.items()},
         "backtest": s.kv_get("last_backtest"), "summary_eval": s.kv_get("last_summary_eval"),
     }
