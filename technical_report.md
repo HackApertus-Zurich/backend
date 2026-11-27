@@ -103,14 +103,14 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 **Relevance (backtest).** We crawl Q4 2025 + Q1 2026, run the same pipeline and compare with Suva's list.
 
-| Setting | Recall | Precision | F2 |
-| --- | --- | --- | --- |
-| Pre-filter (621 of 3,934 kept) | 1.000 | 0.093 | 0.340 |
-| **Tier "high" (score ≥ 64, submitted setting)** | **0.862** | 0.376 | **0.685** |
-| Tiers "high" + "moderate" (score ≥ 45) | 0.983 | 0.268 | 0.640 |
-| Best cutoff in hindsight (score ≥ 69) | 0.845 | 0.422 | 0.704 |
+| Setting | Recall | Precision | F2 | TP | FP | FN | TN |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Pre-filter (621 of 3,934 kept) | 1.000 | 0.093 | 0.340 | 58 | 563 | 0 | 3,313 |
+| **Tier "high" (score ≥ 64, submitted setting)** | **0.862** | 0.376 | **0.685** | 50 | 83 | 8 | 3,793 |
+| Tiers "high" + "moderate" (score ≥ 45) | 0.983 | 0.268 | 0.640 | 57 | 156 | 1 | 3,720 |
+| Best cutoff in hindsight (score ≥ 69) | 0.845 | 0.422 | 0.704 | 49 | 67 | 9 | 3,809 |
 
-58 of Suva's 60 listed rulings fall in the window by decision date; Apertus v1.5 70B, rubric v3. The earlier rubric (v2) reached recall 0.741 / F2 0.655 for the high tier; adding a guidance-value sub-score, counting IV rulings on invalidity and evidence, and exempting Suva's own opposition rulings from the procedural penalty raised recall by 12 points at the same F2.
+58 of Suva's 60 listed rulings fall in the window by decision date (TP + FN = 58, all four cells sum to 3,934); Apertus v1.5 70B, rubric v3. The earlier rubric (v2) reached recall 0.741 / F2 0.655 for the high tier; adding a guidance-value sub-score, counting IV rulings on invalidity and evidence, and exempting Suva's own opposition rulings from the procedural penalty raised recall by 12 points at the same F2.
 
 **Did we overfit?** We grid-searched the score weights and cutoff (`python -m urteilsradar tune`). In-sample, the best setting reaches F2 0.712, but fitting on one quarter and testing on the other gives only F2 0.60 to 0.66, and the fitted weights differ strongly between folds. With about 30 positives per quarter that is overfitting, so we keep the fixed default weights (0.65 model, 0.25 features, 0.10 similarity) and cutoff 64.
 

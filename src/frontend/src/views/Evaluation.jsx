@@ -4,7 +4,7 @@ import { api, fmtDate, WINDOWS } from '../api.js'
 const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`)
 const JUDGE = [['facts', 'Facts'], ['holding', 'Holding'], ['citations', 'Citations (E./BGE)'], ['style', 'Suva style'], ['terminology', 'Legal terminology']]
 
-function Metrics({ title, m, note }) {
+function Metrics({ title, m, note, n }) {
   if (!m) return null
   return (
     <div className="card">
@@ -16,6 +16,18 @@ function Metrics({ title, m, note }) {
         <div className="metric"><div className="v">{m.f2?.toFixed(2)}</div><div className="k">F2</div></div>
         <div className="metric"><div className="v">{m.tp}/{m.gold}</div><div className="k">found · {m.predicted} flagged</div></div>
       </div>
+      {n != null && (() => {
+        const tp = m.tp, fp = m.predicted - m.tp, fn = m.gold - m.tp, tn = n - tp - fp - fn
+        return (
+          <table className="mini confusion" style={{ marginTop: 12 }}>
+            <thead><tr><th>{n.toLocaleString('en-US')} rulings</th><th className="num">On Suva's list</th><th className="num">Not on Suva's list</th></tr></thead>
+            <tbody>
+              <tr><td>Flagged by us</td><td className="num"><b>TP {tp}</b></td><td className="num">FP {fp.toLocaleString('en-US')}</td></tr>
+              <tr><td>Not flagged</td><td className="num"><b className={fn ? 'neg' : ''}>FN {fn}</b></td><td className="num">TN {tn.toLocaleString('en-US')}</td></tr>
+            </tbody>
+          </table>
+        )
+      })()}
     </div>
   )
 }
@@ -75,9 +87,9 @@ export default function Evaluation({ status, notify }) {
             <h3>Where does the evaluation come from?</h3>
             <p>We run the same pipeline on all {b.rulings_in_window.toLocaleString('en-US')} rulings decided between {fmtDate(b.window[0])} and {fmtDate(b.window[1])} and compare with the list Suva's lawyers kept for those quarters ({b.gold_in_window} Federal Supreme Court rulings). <b>Recall</b> = share of Suva's rulings we flag. <b>Precision</b> = share of our flags that are on Suva's list. <b>F2</b> weighs recall twice, because a missed ruling costs more than one extra ruling to read.</p>
           </div>
-          <Metrics title="Tier “highly relevant” (our hit list)" m={b.tier_high} />
-          <Metrics title="Tiers “high” and “moderate” together" m={b.tier_high_or_moderate} />
-          <Metrics title="Pre-filter (rules, must lose nothing)" m={b.prefilter} />
+          <Metrics title="Tier “highly relevant” (our hit list)" m={b.tier_high} n={b.rulings_in_window} />
+          <Metrics title="Tiers “high” and “moderate” together" m={b.tier_high_or_moderate} n={b.rulings_in_window} />
+          <Metrics title="Pre-filter (rules, must lose nothing)" m={b.prefilter} n={b.rulings_in_window} />
           {b.missed_by_high?.length > 0 && <div className="card"><h3>Not flagged as “high”</h3><p className="faint">{b.missed_by_high.join(', ')}</p></div>}
         </>
       )}
