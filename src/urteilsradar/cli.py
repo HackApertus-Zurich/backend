@@ -120,6 +120,12 @@ def cmd_drift(a):
         sys.exit(2)
 
 
+def cmd_rubric_b(a):
+    from . import rubric_b
+    ids = a.case_ids or rubric_b.gated_ids(a.start, a.end)
+    print(f"rubric B: {rubric_b.run(ids)} of {len(ids)} rulings judged")
+
+
 def cmd_rejudge(a):
     print(json.dumps(evaluate.rejudge(a.path), ensure_ascii=False, indent=1))
 
@@ -181,6 +187,8 @@ def main(argv=None):
     sp = sub.add_parser("drift", help="weekly high-tier share per chamber vs its 8-week band; source format check (exit 2 on alert)")
     sp.add_argument("--week", help="ISO week like 2026-W20 (default: latest)"); sp.add_argument("--by", default="publication_date",
                     choices=["publication_date", "decision_date"]); sp.set_defaults(f=cmd_drift)
+    sp = sub.add_parser("rubric-b", help="second Apertus judgement (5 criteria) for every gated ruling in the window"); window(sp)
+    sp.add_argument("case_ids", nargs="*"); sp.set_defaults(f=cmd_rubric_b)
     sp = sub.add_parser("rejudge", help="judge existing summaries (outputs/summary_eval.json) with the current rubric")
     sp.add_argument("--path", default=None); sp.set_defaults(f=cmd_rejudge)
     sp = sub.add_parser("serve", help="start the web app")
