@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from . import llm, prompts, retrieval
@@ -137,16 +138,26 @@ def run(case_ids: list[str] | None = None, start: str | None = None, end: str | 
         rulings = store.rulings_between(start, end)
     else:
         rulings = store.all("rulings")
-    out = []
-    for i, r in enumerate(rulings, 1):
-        if not r.get("text"):
-            continue
+    from concurrent.futures import ThreadPoolExecutor
+
+    rulings = [r for r in rulings if r.get("text")]
+    retrieval.index(store)  # build the example index once before the threads start
+
+    def one(r):
         try:
-            row = score_ruling(r, store, use_llm=use_llm)
+            return r, score_ruling(r, store, use_llm=use_llm), None
+        except Exception as e:  # keep going; one bad ruling must not stop the batch
+            return r, None, e
+
+    out = []
+    workers = max(1, int(os.environ.get("TRIAGE_WORKERS", "8")))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, (r, row, err) in enumerate(pool.map(one, rulings), 1):
+            if err is not None:
+                log(f"  [{i}/{len(rulings)}] {r['case_id']}: ERROR {err}")
+                continue
             out.append(row)
             log(f"  [{i}/{len(rulings)}] {r['case_id']}: {row['score']:.0f} {row['tier']}")
-        except Exception as e:  # keep going; one bad ruling must not stop the batch
-            log(f"  [{i}/{len(rulings)}] {r['case_id']}: ERROR {e}")
     return out
 
 
