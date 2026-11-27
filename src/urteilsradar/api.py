@@ -87,11 +87,15 @@ def _search_excerpt(fields, query, terms):
 
 
 @app.get("/api/search")
-def search(q: str = Query(min_length=2, max_length=160)):
+def search(
+    q: str = Query(min_length=2, max_length=160),
+    limit: int | None = Query(default=None, ge=1, le=60),
+    offset: int = Query(default=0, ge=0),
+):
     """Search all locally available judgment text, summaries and catalog metadata."""
     query = q.strip().casefold()
     if len(query) < 2:
-        return []
+        return [] if limit is None else {"hits": [], "total": 0}
     terms = list(dict.fromkeys(query.split()))
     conditions = " AND ".join("instr(haystack, ?) > 0" for _ in terms)
     store = get_store()
@@ -99,7 +103,7 @@ def search(q: str = Query(min_length=2, max_length=160)):
         conn.create_function("unicode_fold", 1, str.casefold, deterministic=True)
         matches = conn.execute(
             f"""
-            SELECT case_id, title, decision_date
+            SELECT case_id, title, decision_date, COUNT(*) OVER () AS total
             FROM (
                 SELECT r.case_id, COALESCE(NULLIF(r.subject, ''), r.legal_field) AS title,
                        r.decision_date,
@@ -115,10 +119,13 @@ def search(q: str = Query(min_length=2, max_length=160)):
             ORDER BY (unicode_fold(case_id) = ?) DESC,
                      (instr(unicode_fold(case_id), ?) = 1) DESC,
                      decision_date DESC, case_id
-            LIMIT 12
+            LIMIT ? OFFSET ?
             """,
-            (*terms, query, query),
+            (*terms, query, query, limit or 12, offset),
         ).fetchall()
+        # When a requested page is no longer available, recover the true total from page one.
+        if limit is not None and offset and not matches:
+            return {"hits": [], "total": search(q, limit, 0)["total"]}
     out = []
     for row in matches:
         cid = row["case_id"]
@@ -132,8 +139,10 @@ def search(q: str = Query(min_length=2, max_length=160)):
             query,
             terms,
         )
-        out.append({**dict(row), "excerpt": excerpt})
-    return out
+        hit = dict(row)
+        hit.pop("total")
+        out.append({**hit, "excerpt": excerpt})
+    return out if limit is None else {"hits": out, "total": matches[0]["total"] if matches else 0}
 
 
 @app.get("/api/rulings")
