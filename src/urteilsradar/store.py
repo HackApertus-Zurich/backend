@@ -137,7 +137,8 @@ class Store:
             )
 
     def rulings_between(self, start: str, end: str) -> list[dict]:
-        return self.all("rulings", "publication_date >= ? AND publication_date <= ?", (start, end))
+        col = settings.window_by if settings.window_by in ("decision_date", "publication_date") else "decision_date"
+        return self.all("rulings", f"{col} >= ? AND {col} <= ?", (start, end))
 
 
 JSON_COLS = {"quotes", "topics", "features", "cited", "checks"}

@@ -24,7 +24,11 @@ def cmd_check(a):
 
 
 def cmd_crawl(a):
-    n = crawler.crawl(a.start, a.end, fetch_text=not a.list_only)
+    if (getattr(a, "source", None) or settings.crawl_source) == "entscheidsuche":
+        from . import entscheidsuche
+        n = entscheidsuche.crawl(a.start, a.end, fetch_text=not getattr(a, "list_only", False))
+    else:
+        n = crawler.crawl(a.start, a.end, fetch_text=not getattr(a, "list_only", False))
     print(f"stored {n} rulings")
 
 
@@ -89,7 +93,9 @@ def main(argv=None):
     sub.add_parser("init", help="load Suva's example summaries and relevance list").set_defaults(f=cmd_init)
     sub.add_parser("check", help="test the Apertus endpoint").set_defaults(f=cmd_check)
     sp = sub.add_parser("crawl", help="crawl bger.ch for a publication window"); window(sp)
-    sp.add_argument("--list-only", action="store_true"); sp.set_defaults(f=cmd_crawl)
+    sp.add_argument("--list-only", action="store_true")
+    sp.add_argument("--source", choices=["entscheidsuche", "bger"], help="default: CRAWL_SOURCE or entscheidsuche")
+    sp.set_defaults(f=cmd_crawl)
     sp = sub.add_parser("import", help="load rulings from a folder of .html/.txt files")
     sp.add_argument("folder"); sp.add_argument("--publication-date"); sp.set_defaults(f=cmd_import)
     sp = sub.add_parser("triage", help="score every ruling in the window"); window(sp)

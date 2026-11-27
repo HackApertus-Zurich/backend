@@ -38,6 +38,10 @@ class Settings:
     prompts_dir: Path = field(default_factory=lambda: REPO_ROOT / "src" / "prompts")
     bger_base: str = field(default_factory=lambda: _env("BGER_BASE", "https://search.bger.ch/ext/eurospider/live"))
     crawl_delay: float = field(default_factory=lambda: float(_env("CRAWL_DELAY", "1.0")))
+    # Where rulings come from: "entscheidsuche" (open-data mirror, works from servers) or "bger"
+    crawl_source: str = field(default_factory=lambda: _env("CRAWL_SOURCE", "entscheidsuche"))
+    # Which date defines a quarter. Suva's list files rulings by decision date (checked on Q4 2025 + Q1 2026).
+    window_by: str = field(default_factory=lambda: _env("WINDOW_BY", "decision_date"))
 
     @property
     def db_path(self) -> Path:
