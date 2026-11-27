@@ -1,0 +1,147 @@
+"""Stage 4: German and French summaries in Suva's style.
+
+Each language is written separately from the ruling (not translated), with its own style guide,
+glossary and the most similar human-written Suva summaries as examples. Long rulings are first
+condensed into key holdings per consideration. Every summary is verified (verify.py); on a failed
+check the model gets one chance to correct it.
+"""
+from __future__ import annotations
+
+import re
+
+from . import llm, prompts, retrieval
+from .config import settings
+from .store import Store, get_store, now
+from .textutil import split_ruling, truncate_middle
+from .verify import check
+
+LANG_NAME = {"de": "Deutsch", "fr": "français"}
+
+
+def _notes(ruling: dict, store: Store) -> str:
+    """Condense a long ruling into facts + key holdings with consideration numbers (map step)."""
+    text = ruling.get("text") or ""
+    limit = settings.llm_max_context_chars
+    if len(text) <= limit:
+        return text
+    parts = split_ruling(text)
+    reasons = parts["reasons"] or text
+    chunk = max(8000, limit - 4000)
+    pieces = [reasons[i : i + chunk] for i in range(0, len(reasons), chunk)]
+    notes = []
+    for p in pieces:
+        out = llm.chat(
+            [
+                {"role": "system", "content": "Du bist Gerichtsschreiber. Extrahiere präzise und wörtlich nah."},
+                {"role": "user", "content": "Liste die tragenden Rechtssätze und Feststellungen dieses Ausschnitts als Stichpunkte, "
+                 "jeweils mit Erwägungsnummer (z.B. 'E. 4.2: ...'). Nur was im Text steht.\n\n<<<\n" + p + "\n>>>"},
+            ],
+            max_tokens=900,
+            mock=lambda m: "\n".join("- " + s for s in re.split(r"(?<=\.)\s", p[:1500])[:6]),
+        )
+        notes.append(out)
+    return (
+        parts["header"][:1500] + "\n\nSACHVERHALT (gekürzt):\n" + truncate_middle(parts["facts"], 6000)
+        + "\n\nKERNAUSSAGEN DER ERWÄGUNGEN:\n" + "\n".join(notes) + "\n\nDISPOSITIV:\n" + parts["ruling"][:1500]
+    )
+
+
+def _examples_block(ruling: dict, lang: str, store: Store, k: int = 3) -> str:
+    idx = retrieval.index(store)
+    query = (ruling.get("subject") or "") + " " + (ruling.get("text") or "")[:8000]
+    exs = idx.top(query, k=k, exclude=ruling["case_id"], lang=lang)
+    blocks = []
+    for i, e in enumerate(exs, 1):
+        blocks.append(f"### Beispiel {i} ({e['title']})\n{e[f'text_{lang}']}")
+    return "\n\n".join(blocks)
+
+
+def _system(lang: str, store: Store) -> str:
+    style = prompts.load(f"style_{lang}.md", store)
+    gl = prompts.glossary(store)
+    gl_txt = "\n".join(f"- {de} = {fr}" for de, fr in gl)
+    custom = store.kv_get(f"style_note_{lang}", "")
+    if lang == "de":
+        head = ("Du verfasst Zusammenfassungen von Bundesgerichtsurteilen für den Rechtsdienst der Suva, auf Deutsch. "
+                "Halte dich genau an Stil, Aufbau und Tonalität der Beispiele.")
+    else:
+        head = ("Tu rédiges des résumés d'arrêts du Tribunal fédéral pour le service juridique de la Suva, en français. "
+                "Respecte exactement le style, la structure et le ton des exemples.")
+    return f"{head}\n\n{style}\n\nGlossar / glossaire DE = FR:\n{gl_txt}" + (f"\n\nZusätzliche Vorgaben / consignes supplémentaires:\n{custom}" if custom else "")
+
+
+def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instruction: str = "") -> str:
+    length = {
+        "high": "2 bis 5 Absätze" if lang == "de" else "2 à 5 paragraphes",
+        "moderate": "1 bis 2 Absätze" if lang == "de" else "1 à 2 paragraphes",
+        "low": "1 bis 3 Sätze" if lang == "de" else "1 à 3 phrases",
+    }.get(tier, "2 bis 4 Absätze")
+    if lang == "de":
+        task = (f"Verfasse die Zusammenfassung des folgenden Urteils {ruling['case_id']} auf Deutsch. Umfang: {length}. "
+                "Zitiere Erwägungen als (E. x.y) nur, wenn sie im Urteil vorkommen. Gib nur den Text der Zusammenfassung aus, ohne Titel.")
+    else:
+        task = (f"Rédige le résumé de l'arrêt {ruling['case_id']} ci-dessous en français. Longueur : {length}. "
+                "Cite les considérants (consid. x.y) seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
+                "pas une traduction. Donne uniquement le texte du résumé, sans titre.")
+    extra = f"\n\nZusätzliche Anweisung / instruction : {instruction}" if instruction else ""
+    return f"Beispiele von Suva-Juristen:\n\n{examples}\n\n---\n{task}{extra}\n\nURTEIL / ARRÊT:\n<<<\n{source}\n>>>"
+
+
+def _clean(text: str) -> str:
+    text = re.sub(r"^\s*(#+\s*)?(Zusammenfassung|Résumé)\s*:?\s*\n", "", text.strip(), flags=re.I)
+    return text.replace("ß", "ss").strip()
+
+
+def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high", instruction: str = "") -> tuple[str, dict]:
+    store = store or get_store()
+    source = truncate_middle(_notes(ruling, store), settings.llm_max_context_chars)
+    msgs = [
+        {"role": "system", "content": _system(lang, store)},
+        {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction)},
+    ]
+    mock = lambda m: (f"[Offline-Entwurf {lang.upper()}] " + " ".join(re.split(r"(?<=\.)\s", (ruling.get('text') or '')[:600])[:2]))
+    text = _clean(llm.chat(msgs, temperature=0.2, max_tokens=1100, mock=mock))
+    report = check(text, ruling.get("text") or "")
+    if not report["ok"] and not settings.llm_mock:
+        problems = []
+        if report["missing_considerations"]:
+            problems.append("Diese Erwägungen gibt es im Urteil nicht: " + ", ".join(report["missing_considerations"]))
+        if report["outcome_conflict"]:
+            problems.append(f"Das Ergebnis stimmt nicht mit dem Dispositiv überein ({', '.join(report['ruling_outcome'])}).")
+        msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": "Korrigiere: " + " ".join(problems) + " Gib nur den korrigierten Text aus."}]
+        text = _clean(llm.chat(msgs, temperature=0.1, max_tokens=1100))
+        report = check(text, ruling.get("text") or "")
+    return text, report
+
+
+def summarise(case_id: str, store: Store | None = None, langs=("de", "fr"), instruction: str = "") -> dict:
+    store = store or get_store()
+    ruling = store.get("rulings", case_id)
+    if not ruling or not ruling.get("text"):
+        raise ValueError(f"No text stored for {case_id}")
+    tri = store.get("triage", case_id) or {}
+    tier = tri.get("override_tier") or tri.get("tier") or "high"
+    prev = store.get("summaries", case_id) or {}
+    row = {"case_id": case_id, "model": settings.llm_name, "updated_at": now(), "status": "draft"}
+    checks = dict(prev.get("checks") or {})
+    for lang in langs:
+        text, report = write(ruling, lang, store, tier, instruction)
+        row[f"summary_{lang}"] = text
+        checks[lang] = report
+    row["checks"] = checks
+    row["cited"] = sorted({c for r in checks.values() for c in r.get("cited_considerations", [])})
+    row["verified"] = int(all(r.get("ok") for r in checks.values()))
+    store.upsert("summaries", row)
+    return store.get("summaries", case_id)
+
+
+def run(case_ids: list[str], store: Store | None = None, log=print) -> list[dict]:
+    store = store or get_store()
+    out = []
+    for i, cid in enumerate(case_ids, 1):
+        try:
+            out.append(summarise(cid, store))
+            log(f"  [{i}/{len(case_ids)}] {cid}: done")
+        except Exception as e:
+            log(f"  [{i}/{len(case_ids)}] {cid}: ERROR {e}")
+    return out

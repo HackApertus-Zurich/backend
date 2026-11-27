@@ -1,0 +1,266 @@
+"""FastAPI backend + static frontend. Start with: python -m urteilsradar serve"""
+from __future__ import annotations
+
+import threading
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import crawler, evaluate, examples, export, feedback, llm, prompts, summarise, triage
+from .config import REPO_ROOT, settings
+from .store import get_store
+
+app = FastAPI(title="Urteilsradar", version="0.1.0")
+_jobs: dict[str, dict] = {}
+
+
+@app.on_event("startup")
+def _startup():
+    s = get_store()
+    if not s.all("examples"):
+        examples.load_examples(s)
+        examples.load_positives(s)
+
+
+def _bg(name: str, fn, *args, **kw):
+    if _jobs.get(name, {}).get("running"):
+        raise HTTPException(409, f"{name} is already running")
+    log: list[str] = []
+    _jobs[name] = {"running": True, "log": log}
+
+    def go():
+        try:
+            fn(*args, log=log.append, **kw)
+        except Exception as e:  # noqa: BLE001
+            log.append(f"ERROR: {e}")
+        finally:
+            _jobs[name]["running"] = False
+
+    threading.Thread(target=go, daemon=True).start()
+    return {"started": name}
+
+
+# ---------- read ----------
+@app.get("/api/status")
+def status():
+    s = get_store()
+    c = lambda t: s.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+    return {
+        "model": settings.llm_name, "triage_model": settings.triage_model, "mock": settings.llm_mock,
+        "rulings": c("rulings"), "scored": c("triage"), "summaries": c("summaries"), "examples": c("examples"),
+        "jobs": {k: {"running": v["running"], "log": v["log"][-12:]} for k, v in _jobs.items()},
+        "backtest": s.kv_get("last_backtest"), "summary_eval": s.kv_get("last_summary_eval"),
+    }
+
+
+@app.get("/api/health")
+def health():
+    return llm.health()
+
+
+@app.get("/api/rulings")
+def rulings(start: str | None = None, end: str | None = None):
+    s = get_store()
+    summ = {x["case_id"]: x for x in s.all("summaries")}
+    out = []
+    for r in export.ranked(s, start, end):
+        sm = summ.get(r["case_id"]) or {}
+        out.append({
+            "case_id": r["case_id"], "decision_date": r.get("decision_date"), "publication_date": r.get("publication_date"),
+            "legal_field": r.get("legal_field"), "subject": r.get("subject"), "language": r.get("language"), "url": r.get("url"),
+            "score": r.get("score"), "tier": r["effective_tier"], "model_tier": r.get("tier"), "override": bool(r.get("override_tier")),
+            "reason": r.get("reason"), "topics": r.get("topics") or [], "suva_party": (r.get("features") or {}).get("suva_party"),
+            "summary_status": sm.get("status") if sm else None, "verified": sm.get("verified") if sm else None,
+            "is_known_positive": r["case_id"] in examples.positive_ids(s),
+        })
+    return out
+
+
+@app.get("/api/rulings/{chamber}/{rest:path}")
+def ruling(chamber: str, rest: str):
+    cid = f"{chamber}/{rest}"
+    s = get_store()
+    r = s.get("rulings", cid)
+    if not r:
+        raise HTTPException(404, f"{cid} not found")
+    return {"ruling": r, "triage": s.get("triage", cid), "summary": s.get("summaries", cid),
+            "suva_example": s.get("examples", cid)}
+
+
+# ---------- actions ----------
+class AddRuling(BaseModel):
+    case_id: str | None = None
+    decision_date: str | None = None
+    url: str | None = None
+    text: str | None = None
+    summarise: bool = True
+
+
+@app.post("/api/rulings")
+def add_ruling(body: AddRuling):
+    s = get_store()
+    try:
+        if body.text:
+            r = crawler.import_text(body.text, body.case_id, s, source="manual")
+        else:
+            r = crawler.fetch_one(body.case_id or "", body.decision_date, body.url, s)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(400, str(e))
+    t = triage.score_ruling(s.get("rulings", r["case_id"]), s)
+    sm = summarise.summarise(r["case_id"], s) if body.summarise else None
+    return {"case_id": r["case_id"], "triage": t, "summary": sm}
+
+
+@app.post("/api/rulings/upload")
+async def upload(file: UploadFile, case_id: str | None = None):
+    raw = (await file.read()).decode("utf-8", errors="replace")
+    text = crawler.extract_text(raw) if file.filename.lower().endswith((".html", ".htm")) else raw
+    s = get_store()
+    r = crawler.import_text(text, case_id, s, source="upload")
+    t = triage.score_ruling(s.get("rulings", r["case_id"]), s)
+    return {"case_id": r["case_id"], "triage": t}
+
+
+class SummariseReq(BaseModel):
+    instruction: str = ""
+    langs: list[str] = ["de", "fr"]
+
+
+@app.post("/api/summarise/{chamber}/{rest:path}")
+def do_summarise(chamber: str, rest: str, body: SummariseReq):
+    try:
+        return summarise.summarise(f"{chamber}/{rest}", get_store(), tuple(body.langs), body.instruction)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(400, str(e))
+
+
+class SaveSummary(BaseModel):
+    summary_de: str | None = None
+    summary_fr: str | None = None
+    approve: bool = False
+
+
+@app.put("/api/summary/{chamber}/{rest:path}")
+def save_summary(chamber: str, rest: str, body: SaveSummary):
+    return feedback.save_summary(f"{chamber}/{rest}", body.summary_de, body.summary_fr, body.approve)
+
+
+class Override(BaseModel):
+    tier: str | None = None
+    note: str = ""
+
+
+@app.put("/api/triage/{chamber}/{rest:path}")
+def override(chamber: str, rest: str, body: Override):
+    try:
+        return feedback.override_relevance(f"{chamber}/{rest}", body.tier, body.note)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class Window(BaseModel):
+    start: str = "2026-04-01"
+    end: str = "2026-06-30"
+    top: int = 30
+    use_llm: bool = True
+
+
+@app.post("/api/jobs/crawl")
+def job_crawl(w: Window):
+    return _bg("crawl", crawler.crawl, w.start, w.end)
+
+
+@app.post("/api/jobs/triage")
+def job_triage(w: Window):
+    return _bg("triage", triage.run, start=w.start, end=w.end, use_llm=w.use_llm)
+
+
+@app.post("/api/jobs/summarise")
+def job_summarise(w: Window):
+    ids = [r["case_id"] for r in export.ranked(get_store(), w.start, w.end) if r["effective_tier"] == "high"][: w.top]
+    return _bg("summarise", summarise.run, ids)
+
+
+@app.post("/api/jobs/backtest")
+def job_backtest(w: Window):
+    def go(log):
+        triage.run(start=w.start, end=w.end, use_llm=w.use_llm, log=log)
+        r = evaluate.backtest(w.start, w.end)
+        log(f"recall {r['tier_high']['recall']}  F2 {r['tier_high']['f2']}  best cutoff {r['best_cutoff']}")
+    return _bg("backtest", go)
+
+
+@app.get("/api/export")
+def do_export(start: str = "2026-04-01", end: str = "2026-06-30"):
+    return export.export_all(start, end)
+
+
+@app.get("/api/hits", response_class=PlainTextResponse)
+def hits(start: str = "2026-04-01", end: str = "2026-06-30", include_moderate: bool = False):
+    return ", ".join(export.hit_list(get_store(), start, end, include_moderate))
+
+
+@app.get("/api/export/summary/{chamber}/{rest:path}", response_class=HTMLResponse)
+def export_summary(chamber: str, rest: str):
+    s = get_store()
+    cid = f"{chamber}/{rest}"
+    r, sm = s.get("rulings", cid), s.get("summaries", cid)
+    if not r or not sm:
+        raise HTTPException(404, "no summary yet")
+    return export.summary_html(r, sm)
+
+
+# ---------- settings (redefine relevance, customise summaries) ----------
+@app.get("/api/settings")
+def get_settings():
+    s = get_store()
+    return {
+        "thresholds": triage.thresholds(s), "weights": triage.weights(s),
+        "custom_keywords": s.kv_get("custom_keywords", {}), "relevance_notes": s.kv_get("relevance_notes", []),
+        "style_note_de": s.kv_get("style_note_de", ""), "style_note_fr": s.kv_get("style_note_fr", ""),
+        "prompts": {n: prompts.load(n, s) for n in prompts.EDITABLE},
+        "history": feedback.history(s, 50),
+    }
+
+
+class SettingsBody(BaseModel):
+    thresholds: dict | None = None
+    weights: dict | None = None
+    custom_keywords: dict | None = None
+    relevance_notes: list[str] | None = None
+    style_note_de: str | None = None
+    style_note_fr: str | None = None
+    prompts: dict | None = None
+
+
+@app.put("/api/settings")
+def put_settings(b: SettingsBody):
+    s = get_store()
+    for key in ("thresholds", "weights", "custom_keywords", "relevance_notes", "style_note_de", "style_note_fr"):
+        v = getattr(b, key)
+        if v is not None:
+            s.kv_set(key, v)
+    for name, text in (b.prompts or {}).items():
+        if name in prompts.EDITABLE:
+            prompts.save(name, text, s)
+    changed = triage.rescore_tiers(s) if b.thresholds else 0
+    s.log("settings", None, {k: True for k, v in b.model_dump().items() if v is not None})
+    return {"ok": True, "retiered": changed}
+
+
+# ---------- frontend ----------
+DIST = REPO_ROOT / "src" / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        f = DIST / path
+        return FileResponse(f if f.is_file() else DIST / "index.html")
+else:
+    @app.get("/", include_in_schema=False)
+    def no_ui():
+        return HTMLResponse("<p>Frontend not built. Run <code>npm --prefix src/frontend install && npm --prefix src/frontend run build</code>, or open <a href='/docs'>/docs</a>.</p>")
