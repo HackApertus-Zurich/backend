@@ -90,6 +90,10 @@ def cmd_tidy(a):
     print(f"tidied {n} summaries")
 
 
+def cmd_rejudge(a):
+    print(json.dumps(evaluate.rejudge(a.path), ensure_ascii=False, indent=1))
+
+
 def cmd_eval_summaries(a):
     r = evaluate.eval_summaries(a.n, use_judge=not a.no_judge)
     print(json.dumps(r["aggregate"], indent=2))
@@ -134,6 +138,8 @@ def main(argv=None):
     sub.add_parser("rescore", help="recompute scores/tiers from stored components").set_defaults(f=cmd_rescore)
     sp = sub.add_parser("eval-summaries", help="compare our summaries with Suva's (leave-one-out)")
     sp.add_argument("--n", type=int, default=5); sp.add_argument("--no-judge", action="store_true"); sp.set_defaults(f=cmd_eval_summaries)
+    sp = sub.add_parser("rejudge", help="judge existing summaries (outputs/summary_eval.json) with the current rubric")
+    sp.add_argument("--path", default=None); sp.set_defaults(f=cmd_rejudge)
     sp = sub.add_parser("serve", help="start the web app")
     sp.add_argument("--host", default="0.0.0.0"); sp.add_argument("--port", type=int, default=8000); sp.set_defaults(f=cmd_serve)
 

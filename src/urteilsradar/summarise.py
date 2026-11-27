@@ -12,7 +12,7 @@ import re
 from . import llm, prompts, retrieval
 from .config import settings
 from .store import Store, get_store, now
-from .textutil import split_ruling, truncate_middle, tidy, tidy_summary
+from .textutil import key_citations, split_ruling, truncate_middle, tidy, tidy_summary
 from .verify import check
 
 LANG_NAME = {"de": "Deutsch", "fr": "français"}
@@ -70,7 +70,24 @@ def _system(lang: str, store: Store) -> str:
     return f"{head}\n\n{style}\n\nGlossar / glossaire DE = FR:\n{gl_txt}" + (f"\n\nZusätzliche Vorgaben / consignes supplémentaires:\n{custom}" if custom else "")
 
 
-def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instruction: str = "") -> str:
+def _refs_block(ruling: dict, lang: str, store: Store) -> str:
+    """Key references extracted from the ruling itself, so the model cites the legal basis instead of guessing (summary v4)."""
+    tri = store.get("triage", ruling["case_id"]) or {}
+    quoted = [str(q.get("consideration")).strip() for q in (tri.get("quotes") or []) if q.get("consideration")]
+    kc = key_citations(ruling.get("text") or "", quoted)
+    bge = [("BGE " if lang == "de" else "ATF ") + b for b in kc["bge"]]
+    cons = [("E. " if lang == "de" else "consid. ") + c for c in kc["considerations"]]
+    lines = []
+    if kc["articles"]:
+        lines.append(("Häufigste Gesetzesartikel in der Begründung: " if lang == "de" else "Articles de loi les plus cités dans les motifs : ") + ", ".join(kc["articles"]))
+    if bge:
+        lines.append(("Häufigste Leitentscheide: " if lang == "de" else "Arrêts de principe les plus cités : ") + ", ".join(bge))
+    if cons:
+        lines.append(("Tragende Erwägungen (laut Relevanzprüfung): " if lang == "de" else "Considérants décisifs (selon l'analyse de pertinence) : ") + ", ".join(cons))
+    return "\n".join(lines)
+
+
+def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instruction: str = "", refs: str = "") -> str:
     length = {
         # Word targets follow the medians of Suva's own summaries (DE ~180, FR ~225 words).
         "high": "2 bis 4 Absätze, etwa 150 bis 280 Wörter" if lang == "de" else "2 à 4 paragraphes, environ 170 à 300 mots, pas plus",
@@ -79,14 +96,19 @@ def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instru
     }.get(tier, "2 bis 4 Absätze")
     if lang == "de":
         task = (f"Verfasse die Zusammenfassung des folgenden Urteils {ruling['case_id']} auf Deutsch. Umfang: {length}. "
-                "Nenne die tragenden Erwägungen als (E. x.y) und die zentralen BGE, auf die sich das Bundesgericht stützt, "
+                "Nenne die massgebenden Gesetzesartikel (mit Erlass, z.B. Art. 6 Abs. 2 UVG), die tragenden Erwägungen als (E. x.y) "
+                "und die zentralen BGE, auf die sich das Bundesgericht stützt, jeweils dort im Text, wo die Aussage steht, "
                 "aber nur, wenn sie im Urteil vorkommen. Gib nur den Text der Zusammenfassung aus, ohne Titel.")
     else:
         task = (f"Rédige le résumé de l'arrêt {ruling['case_id']} ci-dessous en français. Longueur : {length}. "
-                "Cite les considérants décisifs (consid. x.y) et les ATF sur lesquels le Tribunal fédéral s'appuie, seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
+                "Cite les articles de loi déterminants (avec l'acte, p. ex. art. 6 al. 2 LAA), les considérants décisifs (consid. x.y) et les ATF "
+                "sur lesquels le Tribunal fédéral s'appuie, à l'endroit du texte où figure l'affirmation, seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
                 "pas une traduction. Ne commence pas par « Dans cette affaire » : entre directement par les faits, la question juridique "
                 "ou la règle retenue. Donne uniquement le texte du résumé, sans titre.")
     extra = f"\n\nZusätzliche Anweisung / instruction : {instruction}" if instruction else ""
+    if refs:
+        extra = ("\n\nFundstellen aus dem Urteil (nenne die für das Ergebnis einschlägigen):\n" if lang == "de"
+                 else "\n\nRéférences tirées de l'arrêt (cite celles qui fondent le résultat) :\n") + refs + extra
     return f"Beispiele von Suva-Juristen:\n\n{examples}\n\n---\n{task}{extra}\n\nURTEIL / ARRÊT:\n<<<\n{source}\n>>>"
 
 
@@ -100,7 +122,7 @@ def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high
     source = truncate_middle(tidy(_notes(ruling, store)), settings.llm_max_context_chars)
     msgs = [
         {"role": "system", "content": _system(lang, store)},
-        {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction)},
+        {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction, _refs_block(ruling, lang, store))},
     ]
     mock = lambda m: (f"[Offline-Entwurf {lang.upper()}] " + " ".join(re.split(r"(?<=\.)\s", (ruling.get('text') or '')[:600])[:2]))
     text = _clean(llm.chat(msgs, temperature=0.2, max_tokens=1100, mock=mock))

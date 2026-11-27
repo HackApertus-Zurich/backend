@@ -9,6 +9,7 @@ from . import llm
 from .config import settings
 from .examples import positive_ids
 from .retrieval import tokens
+from .textutil import citation_keys
 from .store import Store, get_store
 from .summarise import write
 from .triage import effective_tier, thresholds
@@ -88,7 +89,13 @@ def rouge_l(pred: str, ref: str) -> float:
 
 
 JUDGE = """Du bist Senior-Jurist der Suva. Vergleiche eine KI-Zusammenfassung mit der Referenz eines Suva-Juristen zum selben Urteil.
-Bewerte 1-5 je Kriterium und antworte NUR als JSON:
+Bewerte jedes Kriterium von 1 (schlecht) bis 5 (sehr gut):
+- facts: Ist der rechtlich relevante Sachverhalt korrekt und ausreichend wiedergegeben?
+- holding: Stimmen Ergebnis und tragende Begründung mit der Referenz überein?
+- citations: Werden die für das Ergebnis massgebenden Gesetzesartikel, Erwägungen und Leitentscheide (BGE) genannt? 1 = keine oder falsche, 3 = einzelne, 5 = alle zentralen. Fundstellen, die über die Referenz hinausgehen, sind kein Mangel.
+- style: Entspricht Aufbau, Länge und Ton der Referenz?
+- terminology: Werden die Fachbegriffe der Unfallversicherung korrekt verwendet?
+Antworte NUR als JSON:
 {{"facts": n, "holding": n, "citations": n, "style": n, "terminology": n, "comment": "<1 Satz>"}}
 
 REFERENZ:
@@ -96,6 +103,12 @@ REFERENZ:
 
 KI-ZUSAMMENFASSUNG:
 {pred}"""
+
+
+def cite_stats(pred: str, ref: str) -> dict:
+    """Deterministic citation metrics: how many references we give, and how many of Suva's own references we also give."""
+    p, r = citation_keys(pred), citation_keys(ref)
+    return {"n_cites": len(p), "ref_cites": len(r), "cite_recall": round(len(p & r) / len(r), 3) if r else None}
 
 
 def eval_summaries(n: int = 5, store: Store | None = None, use_judge: bool = True, log=print) -> dict:
@@ -114,7 +127,7 @@ def eval_summaries(n: int = 5, store: Store | None = None, use_judge: bool = Tru
                 continue
             pred, report = write(r, lang, store, tier="high" if len(ref.split()) > 60 else "low")
             item[lang] = {"rouge_l": rouge_l(pred, ref), "len_ratio": round(len(pred.split()) / max(1, len(ref.split())), 2),
-                          "citations_ok": report["ok"], "pred": pred, "ref": ref}
+                          "citations_ok": report["ok"], "pred": pred, "ref": ref, **cite_stats(pred, ref)}
             if use_judge and not settings.llm_mock:
                 j = llm.parse_json(llm.chat([{"role": "user", "content": JUDGE.format(ref=ref, pred=pred)}], temperature=0, max_tokens=300))
                 item[lang]["judge"] = j if isinstance(j, dict) else None
@@ -131,6 +144,8 @@ def eval_summaries(n: int = 5, store: Store | None = None, use_judge: bool = Tru
                 "rouge_l": round(sum(v["rouge_l"] for v in vals) / len(vals), 3),
                 "len_ratio": round(sum(v["len_ratio"] for v in vals) / len(vals), 2),
                 "citations_ok": round(sum(v["citations_ok"] for v in vals) / len(vals), 2),
+                "n_cites": round(sum(v.get("n_cites", 0) for v in vals) / len(vals), 2),
+                "cite_recall": (lambda xs: round(sum(xs) / len(xs), 3) if xs else None)([v["cite_recall"] for v in vals if v.get("cite_recall") is not None]),
             }
             judged = [v["judge"] for v in vals if v.get("judge")]
             if judged:
@@ -202,3 +217,27 @@ def tune(start: str = "2025-10-01", end: str = "2026-03-31", split: str = "2026-
     out.mkdir(parents=True, exist_ok=True)
     (out / f"tune_{start}_{end}.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     return result
+
+
+def rejudge(path: Path | None = None, log=print) -> dict:
+    """Judge already generated summaries (e.g. the v3 run) with the current rubric, so prompt and rubric effects stay separable."""
+    path = Path(path or settings.outputs_dir / "summary_eval.json")
+    d = json.loads(path.read_text(encoding="utf-8"))
+    agg = {}
+    for lang in ("de", "fr"):
+        js, st = [], []
+        for it in d["items"]:
+            x = it.get(lang)
+            if not x:
+                continue
+            j = llm.parse_json(llm.chat([{"role": "user", "content": JUDGE.format(ref=x["ref"], pred=x["pred"])}], temperature=0, max_tokens=300))
+            js.append(j if isinstance(j, dict) else {})
+            st.append(cite_stats(x["pred"], x["ref"]))
+            log(f"  {it['case_id']} {lang}: citations {js[-1].get('citations')}")
+        agg[lang] = {k: round(sum(float(j.get(k, 0) or 0) for j in js) / max(1, len(js)), 2) for k in ("facts", "holding", "citations", "style", "terminology")}
+        agg[lang]["n_cites"] = round(sum(x["n_cites"] for x in st) / max(1, len(st)), 2)
+        rs = [x["cite_recall"] for x in st if x["cite_recall"] is not None]
+        agg[lang]["cite_recall"] = round(sum(rs) / len(rs), 3) if rs else None
+    out = {"source": str(path.name), "source_date": d.get("date"), "date": date.today().isoformat(), "aggregate": agg}
+    (settings.outputs_dir / "summary_eval_rejudged.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out

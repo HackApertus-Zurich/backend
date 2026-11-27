@@ -77,6 +77,41 @@ CITE_RE = re.compile(r"\b(?:E\.|Erw\.|consid\.|cons\.)\s*(\d{1,2}(?:\.\d{1,2}){0
 ART_RE = re.compile(r"\bArt\.\s*(\d{1,3}[a-z]{0,6})(?:\s*(?:Abs\.|al\.|cpv\.)\s*\d+)?\s*([A-ZÄÖÜ][A-Za-zÄÖÜäöü]{1,7})", re.I)
 
 
+BGE_RE = re.compile(r"\b(?:BGE|ATF|DTF)\s*(\d{2,3})\s*(IV|V|I{1,3})\s*(\d{1,4})")
+
+
+def cited_bge(text: str) -> list[str]:
+    return sorted(set(f"{a} {b} {c}" for a, b, c in BGE_RE.findall(text or "")))
+
+
+def citation_keys(text: str) -> set[str]:
+    """Normalised references in a text: articles (number + law, with LAA/OLAA/LPGA mapped to UVG/UVV/ATSG), considerations, BGE."""
+    law = {"LAA": "UVG", "OLAA": "UVV", "LPGA": "ATSG", "LAI": "IVG", "RAI": "IVV", "CPC": "ZPO", "LTF": "BGG", "CC": "ZGB", "CO": "OR"}
+    keys = {f"art {a} {law.get(l, l)}" for a, l in cited_articles(text)}
+    keys |= {f"e {c}" for c in cited_considerations(text)}
+    keys |= {f"bge {b}" for b in cited_bge(text)}
+    return keys
+
+
+def key_citations(text: str, quoted: list[str] | None = None, k_art: int = 6, k_bge: int = 4) -> dict:
+    """The references the court leans on most: most frequent articles and BGE in the reasons, plus quoted considerations."""
+    from collections import Counter
+    reasons = split_ruling(text).get("reasons") or text or ""
+    # substantive acts only; procedural BGG/LTF articles fill every ruling's first consideration
+    acts = {"UVG", "UVV", "ATSG", "IVG", "IVV", "AHVG", "AHVV", "BVG", "KVG", "KVV", "MVG", "AVIG", "ZGB", "OR", "BV", "EMRK", "VWVG",
+            "LAA", "OLAA", "LPGA", "LAI", "RAI", "LAVS", "LPP", "LAMAL", "LAM", "LACI", "CC", "CO", "CST", "CEDH", "PA"}
+    arts = Counter((a.lower(), l.upper()) for a, l in ART_RE.findall(reasons) if l.upper() in acts)
+    bges = Counter(f"{a} {b} {c}" for a, b, c in BGE_RE.findall(reasons))
+    cons = set()
+    for q in quoted or []:
+        m = re.search(r"\d{1,2}(?:\.\d{1,2}){0,3}", q)
+        if m and m.group(0) != "1":
+            cons.add(m.group(0))
+    return {"articles": [f"Art. {a} {l}" for (a, l), _ in arts.most_common(k_art)],
+            "bge": [b for b, _ in bges.most_common(k_bge)],
+            "considerations": sorted(cons, key=lambda x: [int(n) for n in x.split(".")])}
+
+
 def cited_considerations(summary: str) -> list[str]:
     return sorted(set(CITE_RE.findall(summary or "")), key=lambda s: [int(x) for x in s.split(".")])
 
