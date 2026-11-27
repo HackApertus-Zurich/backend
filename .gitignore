@@ -33,3 +33,8 @@ data/*.log
 # Frontend dependencies and build output
 node_modules/
 dist/
+
+# Working database (created on first start from data/seed/ or by crawling)
+data/urteilsradar.sqlite
+data/urteilsradar.sqlite-*
+data/*.part

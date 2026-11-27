@@ -23,6 +23,13 @@ def cmd_check(a):
     print(json.dumps(llm.health(), indent=2))
 
 
+def cmd_smoke(a):
+    import subprocess
+
+    # separate process: the smoke test points DATA_DIR at a temporary copy before anything is imported
+    sys.exit(subprocess.call([sys.executable, "-m", "urteilsradar.smoke", *a.rest]))
+
+
 def cmd_crawl(a):
     if (getattr(a, "source", None) or settings.crawl_source) == "entscheidsuche":
         from . import entscheidsuche
@@ -126,6 +133,8 @@ def main(argv=None):
 
     sub.add_parser("init", help="load Suva's example summaries and relevance list").set_defaults(f=cmd_init)
     sub.add_parser("check", help="test the Apertus endpoint").set_defaults(f=cmd_check)
+    sp = sub.add_parser("smoke", help="one-minute end-to-end check on a copy of the data (--web URL, --offline)")
+    sp.set_defaults(f=cmd_smoke)
     sp = sub.add_parser("crawl", help="crawl bger.ch for a publication window"); window(sp)
     sp.add_argument("--list-only", action="store_true")
     sp.add_argument("--source", choices=["entscheidsuche", "bger"], help="default: CRAWL_SOURCE or entscheidsuche")
@@ -159,9 +168,14 @@ def main(argv=None):
     sp = sub.add_parser("serve", help="start the web app")
     sp.add_argument("--host", default="0.0.0.0"); sp.add_argument("--port", type=int, default=8000); sp.set_defaults(f=cmd_serve)
 
-    a = p.parse_args(argv)
+    a, extra = p.parse_known_args(argv)
+    if a.cmd == "smoke":
+        a.rest = extra
+        return a.f(a)
+    if extra:
+        p.error(f"unrecognized arguments: {' '.join(extra)}")
     get_store()
-    if a.cmd not in ("init",) and not get_store().all("examples"):
+    if a.cmd not in ("init", "smoke") and not get_store().all("examples"):
         examples.load_examples(); examples.load_positives()
     a.f(a)
 

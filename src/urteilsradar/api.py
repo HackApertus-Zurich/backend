@@ -1,6 +1,7 @@
 """FastAPI backend + static frontend. Start with: python -m urteilsradar serve"""
 from __future__ import annotations
 
+import os
 import re
 import threading
 from pathlib import Path
@@ -8,7 +9,6 @@ from pathlib import Path
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi import FastAPI, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import crawler, daily, evaluate, examples, explain, export, feedback, llm, prompts, summarise, triage
@@ -482,22 +482,13 @@ def put_settings(b: SettingsBody):
 
 
 # ---------- frontend ----------
-DIST = REPO_ROOT / "src" / "frontend" / "dist"
-if DIST.exists():
-    class _Immutable(StaticFiles):
-        """Vite assets carry a content hash in the file name, so browsers may cache them for good."""
-        async def get_response(self, path, scope):
-            r = await super().get_response(path, scope)
-            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-            return r
-
-    app.mount("/assets", _Immutable(directory=DIST / "assets"), name="assets")
-
-    @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str):
-        f = DIST / path
-        return FileResponse(f if f.is_file() else DIST / "index.html")
-else:
-    @app.get("/", include_in_schema=False)
-    def no_ui():
-        return HTMLResponse("<p>Frontend not built. Run <code>npm --prefix src/frontend install && npm --prefix src/frontend run build</code>, or open <a href='/docs'>/docs</a>.</p>")
+# The web UI is a separate Node app in src/web (TanStack Start). It runs on its own port
+# (default http://localhost:3000) and forwards /api/* to this server. The API root points there.
+@app.get("/", include_in_schema=False)
+def root():
+    web = os.environ.get("WEB_URL", "http://localhost:3000")
+    return HTMLResponse(
+        f"<p>Urteilsradar API is running. The web app is at <a href='{web}'>{web}</a> "
+        f"(start it with <code>docker compose up</code> or see README). API docs: <a href='/docs'>/docs</a>, "
+        f"status: <a href='/api/status'>/api/status</a>.</p>"
+    )

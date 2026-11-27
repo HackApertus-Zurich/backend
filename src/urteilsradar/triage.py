@@ -186,6 +186,8 @@ def run(case_ids: list[str] | None = None, start: str | None = None, end: str | 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for i, (r, row, err) in enumerate(pool.map(one, rulings), 1):
             if err is not None:
+                if type(err).__name__ == "LLMConfigError":
+                    raise err  # wrong key/model/URL: stop the batch instead of failing every ruling
                 log(f"  [{i}/{len(rulings)}] {r['case_id']}: ERROR {err}")
                 continue
             out.append(row)

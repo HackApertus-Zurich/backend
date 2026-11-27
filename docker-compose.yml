@@ -1,10 +1,24 @@
+# docker compose up --build   ->  web app http://localhost:3000, API http://localhost:8000/docs
 services:
   urteilsradar:
     build: .
     restart: unless-stopped
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false   # without .env the app still runs on the bundled demo database (no new model calls)
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data
-      - ./outputs:/app/outputs
+      - ./data:/app/data        # database (unpacked from data/seed/ on first start) and crawled rulings
+      - ./outputs:/app/outputs  # hit lists, CSVs, summary exports
+
+  web:
+    build: src/web
+    restart: unless-stopped
+    environment:
+      URTEILSRADAR_API_URL: http://urteilsradar:8000   # the web server forwards /api/* here
+    ports:
+      - "3000:3000"
+    depends_on:
+      urteilsradar:
+        condition: service_healthy

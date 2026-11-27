@@ -195,6 +195,8 @@ def run(case_ids: list[str], store: Store | None = None, log=print) -> list[dict
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for i, (cid, row, err) in enumerate(pool.map(one, case_ids), 1):
             if err is not None:
+                if type(err).__name__ == "LLMConfigError":
+                    raise err  # wrong key/model/URL: stop the batch instead of failing every ruling
                 log(f"  [{i}/{len(case_ids)}] {cid}: ERROR {err}")
                 continue
             out.append(row)

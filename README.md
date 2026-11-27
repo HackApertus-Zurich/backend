@@ -6,7 +6,46 @@
 
 **Team: [placeholder]**
 
-> **Our solution: Urteilsradar.** Crawls new Federal Supreme Court rulings, scores each for relevance to Suva with a reason and quotes, and writes German and French summaries in Suva's style, all on Apertus v1.5. Run it with `cp .env.example .env` (fill in `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY`) and `docker compose up --build`, then open http://localhost:8000. Details, evaluation and the no-Docker path are in [technical_report.md](technical_report.md).
+> **Our solution: Urteilsradar.** Crawls new Federal Supreme Court rulings, scores each for relevance to Suva with a reason and quotes, and writes German and French summaries in Suva's style, all on Apertus v1.5. Architecture, evaluation and limitations are in [technical_report.md](technical_report.md).
+
+## ▶️ Run it (5 minutes)
+
+Needs Docker with Compose v2.24+ (or Python 3.11+ and Node 22.12+, see below). The repository ships a demo database with every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache, so the app shows real results right away. A key is only needed for new model calls.
+
+```bash
+git clone <this repo> && cd <repo>
+cp .env.example .env            # put your key in LLM_API_KEY (LLM_NAME, LLM_BASE_URL are prefilled)
+docker compose up --build       # first build takes 2-4 minutes
+```
+
+- Web app: **http://localhost:3000** (Triage = Q2 2026 hit list, open a ruling for its score, reason and DE/FR summary)
+- API: http://localhost:8000/docs
+- Smoke test, under a minute, while it runs: `docker compose exec urteilsradar python -m urteilsradar smoke --web http://web:3000`
+- Submitted results: `outputs/hits_2026-04-01_2026-06-30.txt` (hit list), `outputs/summaries_2026-04-01_2026-06-30/` (DE/FR summaries)
+
+**Without Docker**
+
+```bash
+cp .env.example .env                                   # add LLM_API_KEY
+python -m venv .venv && . .venv/bin/activate           # Windows: .venv\Scripts\activate
+pip install -r requirements.txt                        # pinned versions
+cd src && python -m urteilsradar smoke                 # < 1 min: database, API, hit list, cached re-score, model key
+python -m urteilsradar serve --port 8000               # API (unpacks the demo database on first start)
+# second terminal, from the repo root:
+cd src/web && npm ci && npm run dev -- --port 3000     # web app on http://localhost:3000 (proxies /api to :8000)
+```
+
+**Re-run the pipeline** (needs the key; inside Docker prefix with `docker compose exec urteilsradar`, otherwise run from `src/`):
+
+```bash
+python -m urteilsradar check                            # one short call to the model endpoint
+python -m urteilsradar backtest                         # Q4 2025 + Q1 2026 against Suva's list (cached calls are free)
+python -m urteilsradar run --skip-crawl                 # Q2 2026: triage, summaries, export to outputs/
+python -m urteilsradar crawl --from 2026-04-01 --to 2026-06-30   # fetch rulings again (entscheidsuche.ch)
+```
+
+Troubleshooting: `HTTP 401` means the key is wrong, `HTTP 404`/model errors mean `LLM_NAME` is not served by `LLM_BASE_URL`; both stop at once instead of retrying. Timeouts, 429 and 5xx are retried with backoff (`LLM_TIMEOUT`, `LLM_RETRIES`). Port taken: change the left side of `ports:` in `docker-compose.yml`. Start from an empty database: `SEED_DB=0`.
+
 <br>
 <br>
 

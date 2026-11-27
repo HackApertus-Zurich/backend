@@ -164,8 +164,31 @@ def _decode(row: dict) -> dict:
 _store: Store | None = None
 
 
+SEED_DB = Path(__file__).resolve().parents[2] / "data" / "seed" / "urteilsradar.sqlite.gz"
+
+
+def restore_seed_db() -> bool:
+    """First start: unpack the bundled demo database (rulings Q4 2025 to Q2 2026, scores, summaries,
+    model-call cache) so the app shows real results without crawling or a model key. SEED_DB=0 skips it."""
+    import gzip
+    import os
+    import shutil
+
+    target = settings.db_path
+    if target.exists() or os.environ.get("SEED_DB", "1").strip() in ("0", "false", "no") or not SEED_DB.exists():
+        return False
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".sqlite.part")
+    with gzip.open(SEED_DB, "rb") as src, open(tmp, "wb") as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
+    tmp.replace(target)
+    print(f"restored demo database {SEED_DB.name} -> {target}", flush=True)
+    return True
+
+
 def get_store() -> Store:
     global _store
     if _store is None:
+        restore_seed_db()
         _store = Store()
     return _store

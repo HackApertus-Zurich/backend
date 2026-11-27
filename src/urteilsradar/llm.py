@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 import time
 from typing import Any
@@ -19,6 +20,10 @@ from .store import get_store, now
 
 class LLMError(RuntimeError):
     pass
+
+
+class LLMConfigError(LLMError):
+    """Wrong key, model name or URL: retrying does not help."""
 
 
 def _endpoint() -> str:
@@ -40,6 +45,8 @@ def chat(
     max_tokens: int = 1200,
     use_cache: bool = True,
     mock: Any = None,
+    retries: int | None = None,
+    timeout: float | None = None,
 ) -> str:
     model = model or settings.llm_name
     key = hashlib.sha256(json.dumps([model, messages, temperature, max_tokens], ensure_ascii=False).encode()).hexdigest()
@@ -60,10 +67,16 @@ def chat(
     body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
 
     last_err: Exception | None = None
-    for attempt in range(5):
+    tries = max(1, retries if retries is not None else settings.llm_retries)
+    timeout = httpx.Timeout(timeout or settings.llm_timeout, connect=min(15.0, timeout or settings.llm_timeout))
+    for attempt in range(tries):
         try:
-            r = httpx.post(_endpoint(), headers=headers, json=body, timeout=settings.llm_timeout)
-            if r.status_code in (429, 500, 502, 503, 504):
+            r = httpx.post(_endpoint(), headers=headers, json=body, timeout=timeout)
+            if r.status_code in (401, 403):
+                raise LLMConfigError(f"HTTP {r.status_code} from the gateway: check LLM_API_KEY. {r.text[:200]}")
+            if r.status_code in (400, 404, 422) and ("model" in r.text.lower() or r.status_code == 404):
+                raise LLMConfigError(f"HTTP {r.status_code}: check LLM_NAME ({model}) and LLM_BASE_URL. {r.text[:200]}")
+            if r.status_code == 429 or r.status_code >= 500:
                 raise LLMError(f"HTTP {r.status_code}: {r.text[:200]}")
             r.raise_for_status()
             text = r.json()["choices"][0]["message"]["content"] or ""
@@ -75,10 +88,18 @@ def chat(
                         (key, text, now()),
                     )
             return text
-        except (httpx.HTTPError, LLMError, KeyError) as e:
+        except LLMConfigError:
+            raise  # a wrong key, model or URL will not fix itself: fail at once
+        except httpx.HTTPStatusError as e:
+            if e.response is not None and 400 <= e.response.status_code < 500:
+                raise LLMConfigError(f"HTTP {e.response.status_code}: {e.response.text[:200]}") from e
             last_err = e
-            time.sleep(min(30, 2 ** attempt))
-    raise LLMError(f"LLM call failed after retries: {last_err}")
+        except (httpx.HTTPError, LLMError, KeyError, ValueError) as e:
+            last_err = e
+        if attempt < tries - 1:
+            # exponential backoff with jitter, so parallel workers do not hit a busy gateway in lockstep
+            time.sleep(min(30.0, 2 ** attempt) * (0.5 + random.random()))
+    raise LLMError(f"LLM call failed after {tries} attempts: {last_err}")
 
 
 def strip_thinking(text: str) -> str:
@@ -112,7 +133,7 @@ def health() -> dict:
     if settings.llm_mock:
         return {"ok": True, "model": settings.llm_name, "mode": "mock"}
     try:
-        out = chat([{"role": "user", "content": "Antworte nur mit: OK"}], max_tokens=5, use_cache=False)
+        out = chat([{"role": "user", "content": "Antworte nur mit: OK"}], max_tokens=5, use_cache=False, retries=2, timeout=60)
         return {"ok": True, "model": settings.llm_name, "reply": out[:20]}
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "model": settings.llm_name, "error": str(e)[:300]}

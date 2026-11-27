@@ -28,6 +28,8 @@ class Settings:
     # Optional: a smaller Apertus model for bulk triage (defaults to LLM_NAME)
     llm_triage_name: str = field(default_factory=lambda: _env("LLM_TRIAGE_NAME"))
     llm_timeout: float = field(default_factory=lambda: float(_env("LLM_TIMEOUT", "180")))
+    # Attempts per model call on timeouts, 429 and 5xx (exponential backoff). Wrong key/model fails at once.
+    llm_retries: int = field(default_factory=lambda: int(_env("LLM_RETRIES", "5")))
     llm_max_context_chars: int = field(default_factory=lambda: int(_env("LLM_MAX_CONTEXT_CHARS", "150000")))
     # Offline development: deterministic stand-in instead of the real model
     llm_mock: bool = field(default_factory=lambda: _env("LLM_MOCK", "0") in ("1", "true", "yes"))
