@@ -194,6 +194,9 @@ table.mini tr.sum td { border-bottom: 0; font-size: 15px; }
 .g7 { grid-template-columns: repeat(7, 1fr); }
 @media (max-width: 1100px) { .g7 { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 600px) { .g7 { grid-template-columns: repeat(2, 1fr); } }
+.g8 { grid-template-columns: repeat(8, 1fr); }
+@media (max-width: 1100px) { .g8 { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 600px) { .g8 { grid-template-columns: repeat(2, 1fr); } }
 .newtag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font: 700 10px/1.5 Inter, sans-serif; letter-spacing: .05em; color: #fff; background: var(--accent); vertical-align: middle; }
 .card.daily { gap: 14px; flex-wrap: wrap; }
 /* Daily update settings */

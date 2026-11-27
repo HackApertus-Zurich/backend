@@ -96,18 +96,21 @@ export default function Triage({ status, notify }) {
   useEffect(() => { if (running) { const t = setInterval(load, 4000); return () => clearInterval(t) } }, [running, win])
 
   const counts = useMemo(() => {
-    const c = { high: 0, moderate: 0, low: 0, edge: 0, verified: 0, new: 0 }
+    const c = { high: 0, moderate: 0, low: 0, edge: 0, verified: 0, new: 0, audit: 0, labelled: 0 }
     ;(rows || []).forEach((r) => {
       c[r.tier] = (c[r.tier] || 0) + 1
       if (r.edge && r.tier !== 'low') c.edge++
       if (r.verified_by > 0) c.verified++
       if (r.is_new) c.new++
+      if (r.is_known_positive) c.labelled++
+      if (r.tier === 'high' && !r.is_known_positive) c.audit++
     })
+    if (!c.labelled) c.audit = 0 // the label audit only makes sense in quarters Suva has labelled
     return c
   }, [rows])
 
   const view = useMemo(() => {
-    let v = (rows || []).filter((r) => tier === 'all' || (tier === 'edge' ? r.edge && r.tier !== 'low' : tier === 'verified' ? r.verified_by > 0 : tier === 'new' ? r.is_new : r.tier === tier))
+    let v = (rows || []).filter((r) => tier === 'all' || (tier === 'edge' ? r.edge && r.tier !== 'low' : tier === 'verified' ? r.verified_by > 0 : tier === 'new' ? r.is_new : tier === 'audit' ? r.tier === 'high' && !r.is_known_positive : r.tier === tier))
     if (from) v = v.filter((r) => (r.decision_date || '') >= from)
     if (to) v = v.filter((r) => (r.decision_date || '') <= to)
     if (dq) {
@@ -158,9 +161,10 @@ export default function Triage({ status, notify }) {
 
       <DailyBar status={status} notify={notify} onDone={load} />
 
-      <div className={`grid ${counts.new ? 'g7' : 'g6'}`} style={{ marginTop: 18 }}>
+      <div className={`grid ${['new', 'audit'].filter((k) => counts[k]).length === 2 ? 'g8' : counts.new || counts.audit ? 'g7' : 'g6'}`} style={{ marginTop: 18 }}>
         {[['all', 'All rulings', rows?.length || 0], ['high', 'Highly relevant', counts.high], ['moderate', 'Moderate', counts.moderate], ['low', 'Low', counts.low],
-          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].concat(counts.new ? [['new', 'New', counts.new]] : []).map(([k, l, n]) => (
+          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].concat(counts.new ? [['new', 'New', counts.new]] : [])
+          .concat(counts.audit ? [['audit', 'Label audit: high, not on Suva\'s list', counts.audit]] : []).map(([k, l, n]) => (
           <div key={k} className={`stat ${tier === k ? 'active' : ''}`} onClick={() => setTier(k)}>
             <div className={`n ${k !== 'all' ? 'tier-' + k : ''}`}>{n}</div>
             <div className="l">{l}</div>
