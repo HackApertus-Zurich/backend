@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
+**Headline results.** Relevance on a held-out quarter never used for tuning (Q3 2025, 23 Suva rulings): full-blend recall *pending the Apertus run* (`scripts/heldout_q3.sh`); rules alone already reach 0.70 [0.49–0.84] and the pre-filter keeps 23 of 23. On the Q4 2025 + Q1 2026 list we tuned on: recall 0.86 in-sample, but F2 0.63 when fitted on one quarter and tested on the other, which is the honest in-period number (section 6, with 95% intervals and an ablation). Summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
 
 ## 2. Architecture
 
@@ -37,12 +37,12 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 | Verify | `verify.py` | Every cited consideration and article must exist in the ruling; the stated outcome must match the dispositive. One automatic correction round on failure; remaining issues are flagged in the UI. |
 | Daily update | `daily.py` | Every day at 06:30 (Zurich) the server fetches rulings *published* since the last successful run (by publication date, since the court publishes weeks after the decision; a missed day is caught up), skips anything already stored, scores them, summarises the highly relevant ones and marks them NEW for a week. Time, look-back (since last run or N days), summarised tiers and NEW period are set in the app and logged in the history. Also `python -m urteilsradar daily` for cron, or the "Check now" button. |
 | Learn | `feedback.py` | Approved summaries become new style examples; relevance overrides with a note become hints in the triage prompt; thresholds, keywords, style notes and prompts are editable in the UI. |
-| Serve | `api.py`, `src/frontend/` | FastAPI JSON API and a React UI (English interface, neumorphic design; summaries and rulings stay in German and French). |
+| Serve | `api.py`, `src/web/` | FastAPI JSON API and a TanStack Start (React) web app on a Node server (English interface; summaries and rulings stay in German and French). |
 | Evaluate | `evaluate.py` | Backtest (recall, precision, F2, recall@30, best cutoff) and leave-one-out summary evaluation (ROUGE-L, length ratio, citation accuracy, LLM-as-judge rubric). |
 
 ### Target architecture (mandatory)
 
-**a) On-premise and b) air-gapped.** All components are open source and run in one container (`docker compose up`): Python API, static UI, SQLite file. The only runtime dependencies are the model endpoint and the source of rulings.
+**a) On-premise and b) air-gapped.** All components are open source and run in two containers (`docker compose up`): the Python API with its SQLite file, and a Node server for the web app. The only runtime dependencies are the model endpoint and the source of rulings.
 
 - **Model:** any OpenAI-compatible server hosting Apertus v1.5 (e.g. vLLM on Suva's own GPUs). Set `LLM_BASE_URL` to it; nothing else changes.
 - **Rulings:** in an air-gapped setup a transfer host fetches the published rulings and the folder is loaded with `python -m urteilsradar import <folder>`.
@@ -91,7 +91,7 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 ## 4. Use of Apertus
 
-- **Model:** `apertus-v1-5-70b` for summaries and verification fixes; `apertus-v1-5-8b` (`LLM_TRIAGE_NAME`) for bulk triage; both v1.5.
+- **Model:** `apertus-v1-5-70b` for triage, summaries and verification fixes; all reported numbers use 70B. `apertus-v1-5-8b` can be set for cheaper bulk triage (`LLM_TRIAGE_NAME`), not evaluated.
 - **How it is used:** inference with structured JSON output (triage), few-shot style transfer (summaries), map-reduce extraction for long rulings, LLM-as-judge for evaluation.
 - **Where it runs:** hosted endpoint, CSCS via the Keera gateway (`https://gateway.keera.ch/api/v1`, OpenAI-compatible, 262k-token context).
 - **Prompts:** in `src/prompts/` (triage rubric, DE and FR style guides, 45-term DE/FR glossary), editable in the UI. Temperature 0 for triage, 0.2 for summaries. All responses are cached in SQLite by a hash of model and messages, so reruns reproduce results.
@@ -100,22 +100,46 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 - **Federal Supreme Court rulings** from bger.ch (and its open-data mirror entscheidsuche.ch): public court decisions, already anonymised by the court. Not committed to the repository; crawled at runtime into `data/` (gitignored).
 - **Suva material** from the challenge repository (`judgements/`): 55 human-written DE/FR summaries and the list of 60 rulings Suva marked relevant in Q4 2025 and Q1 2026. Used as style examples, as triage rubric input and as labels for the backtest.
+- **Held-out quarter:** rulings decided Q3 2025 (1,749) from the OpenCaseLaw dump of Federal Supreme Court decisions (Hugging Face `voilaj/swiss-caselaw`, pinned in the teammate repository `HackApertus-Zurich/analysis`, CC0). Labels: the 23 Q3 2025 rulings among Suva's summary exports.
 - No personal data beyond what the court publishes in anonymised form; no human-subject data.
 
 ## 6. Evaluation
 
-**Relevance (backtest).** We crawl Q4 2025 + Q1 2026, run the same pipeline and compare with Suva's list.
+**Relevance: three honest numbers.** The triage rubric, the weights (0.65 / 0.25 / 0.10) and the cutoff (64) were all chosen while looking at Suva's 60 labelled rulings of Q4 2025 + Q1 2026. A recall measured on those same rulings is optimistic, so we report three settings side by side (`python -m urteilsradar.honest_eval report`, output in `outputs/honest_eval/`):
 
-| Setting | Recall | Precision | F2 | TP | FP | FN | TN |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Pre-filter (621 of 3,934 kept) | 1.000 | 0.093 | 0.340 | 58 | 563 | 0 | 3,313 |
-| **Tier "high" (score ≥ 64, submitted setting)** | **0.862** | 0.376 | **0.685** | 50 | 83 | 8 | 3,793 |
-| Tiers "high" + "moderate" (score ≥ 45) | 0.983 | 0.268 | 0.640 | 57 | 156 | 1 | 3,720 |
-| Best cutoff in hindsight (score ≥ 69) | 0.845 | 0.422 | 0.704 | 49 | 67 | 9 | 3,809 |
+1. **In-sample:** the shipped setting, measured on the 58 listed rulings it was tuned on (2 of the 60 are not Federal Supreme Court rulings).
+2. **Cross-quarter:** cutoff (and for the blend also the weights) fitted on Q4, tested on Q1 and the other way round; the two test halves are pooled.
+3. **Held-out Q3 2025:** the shipped setting, frozen, on a quarter no tuning step looked at. Labels: the 23 Q3 2025 rulings Suva summarised (file names of the example exports, as in the teammate pipeline's test split). Their summaries are removed from the similarity pool first. Texts come from the OpenCaseLaw dump (same court texts; on 600 overlapping rulings the rule score and pre-filter are identical).
 
-58 of Suva's 60 listed rulings fall in the window by decision date (TP + FN = 58, all four cells sum to 3,934); Apertus v1.5 70B, rubric v3. The earlier rubric (v2) reached recall 0.741 / F2 0.655 for the high tier; adding a guidance-value sub-score, counting IV rulings on invalidity and evidence, and exempting Suva's own opposition rulings from the procedural penalty raised recall by 12 points at the same F2.
+All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23 to 58 positives they are wide, and that is the point of showing them.
 
-**Did we overfit?** We grid-searched the score weights and cutoff (`python -m urteilsradar tune`). In-sample, the best setting reaches F2 0.712, but fitting on one quarter and testing on the other gives only F2 0.60 to 0.66, and the fitted weights differ strongly between folds. With about 30 positives per quarter that is overfitting, so we keep the fixed default weights (0.65 model, 0.25 features, 0.10 similarity) and cutoff 64.
+| Configuration | In-sample recall | In-sample F2 | Cross-quarter recall | Cross-quarter F2 | **Held-out Q3 recall** | Q3 recall@30 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Full blend (shipped)** | 0.86 [0.75–0.93] | 0.69 [0.61–0.76] | 0.71 [0.58–0.81] | 0.63 [0.53–0.71] | pending (needs key) | pending |
+| Apertus only | 0.84 [0.73–0.92] | 0.68 [0.61–0.75] | 0.84 [0.73–0.92] | 0.63 [0.56–0.70] | pending (needs key) | pending |
+| Rules only | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.70 [0.49–0.84] | 0.48 |
+| Rules + similarity (no model) | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.81 [0.69–0.89] | 0.60 [0.52–0.67] | 0.61 [0.41–0.78] | 0.48 |
+| Pre-filter (gate) | 1.00 (58/58) | 0.34 | | | 1.00 (23/23) | |
+
+![Recall by configuration and setting](outputs/honest_eval/recall_by_setting.png)
+
+*How to read it.* The honest in-period number is cross-quarter: F2 0.63 for the blend. Its recall drops to 0.71 because re-fitting weights on 27–31 positives over-fits (the two folds pick 0.70/0.10/0.20 and 0.40/0.30/0.30); with the shipped weights fixed and only the cutoff re-fitted, recall is 0.84 [0.73–0.92], F2 0.66. The held-out quarter is the headline because nothing was tuned on it. Its precision is only a lower bound: Suva summarises roughly half of the rulings it lists (31 of 58 in Q4/Q1), so unlabelled true positives count as false positives. Recall on the summarised subset in-sample is 0.87, close to the full list (0.86), so summarised rulings are not markedly easier to find.
+
+*Does each part earn its weight?* Rules alone give stable but lower recall (0.70–0.72 everywhere). Apertus adds about 12 recall points in-sample and cross-quarter. The blend is the best ranking: average precision 0.55 against 0.51 (rules) and 0.41 (Apertus only), and recall@30 per quarter 0.62 against 0.52 and 0.43. Apertus alone separates well (median 82 for listed rulings, 0 for the rest of the gate) but gives the same 82.3 to 68 unlisted rulings, so it cannot rank within the top; the rule and similarity parts break these ties.
+
+**Where it fails and why.** Shipped setting, 8 in-sample misses and the 83 unlisted rulings above the cutoff (`outputs/honest_eval/errors.tsv`):
+
+| Root cause | Cases | What happens |
+| --- | --- | --- |
+| IV rulings without accident vocabulary | 5 of 8 misses (8C_272, 8C_314, 8C_535/2024, 9C_690, 9C_145); 6 of 7 rules-only misses on held-out Q3 | Suva lists invalidity-insurance rulings on evidence, income comparison or helplessness because the ATSG rules also apply to UVG. Rule score 19–41, so even a fair model score (50–67) ends below 64. |
+| General procedural points | 3 of 8 (8C_368 and 8C_231 on objections, 9C_65 on denial of justice, Italian) | The rubric marks procedural rulings as low unless they settle an insurer-wide question; the model does not see that these do. |
+| Just below the cutoff | 4 of 8 at 58.8–63.8; 7 of 8 in the moderate tier | High + moderate recall is 0.98: lawyers who also read the moderate tier miss one ruling. |
+| Settled case law applied again | 45 of 83 false positives (54%) vs 14 of 50 true positives (28%) have a reason starting "The ruling confirms ..." | Typical: Suva is a party, causality or evidential value of internal medical reports, no new principle. The model notices it but still scores 80–85. |
+| Labels are incomplete | 8C_458/2025: counted as a false positive, but Suva wrote a summary of it | Positive-unlabelled data: precision is understated. |
+
+We did not tune on these findings, because that would make the 60 in-sample rulings even less useful as a test. The obvious next steps (a weak-IV rule boost, a penalty for "confirms settled case law") should be checked on Q3 or later quarters, not on Q4/Q1.
+
+**Two readings of "Q2 2026".** Suva's list files rulings by decision date, so our main list is *decided* 1 April to 30 June 2026 (2,096 rulings, 80 high, 39 moderate). The brief can also be read as *published* in that period. Using the court's own daily lists (2,011 rulings), the same scores give 83 high and 40 moderate; 60 high rulings are in both lists, 23 only in the published one (mostly decided in Q1 and published in April) and 20 only in the decided one (published after June). Both lists are in `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt`.
 
 **Summaries.** Leave-one-out on Suva rulings we could crawl, the same test for both languages: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
@@ -126,37 +150,31 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (held out of the examples), with every criterion defined (rubric v2). The first rubric left "citations" undefined and gave 2.6 (DE) and 3.1 (FR) at random, e.g. 0 for a summary with five correct considerations. We therefore also measure citations deterministically: the share of the articles, considerations and BGE in Suva's summary that ours also cite, and whether every citation exists in the ruling (100%). Giving the model the key references from the ruling (v4) raised this to 57% in German; in French it cost facts and style, so French keeps v3. Terminology scores 4.5 (DE) and 4.6 (FR). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Our summaries are longer than Suva's (×1.4 DE, ×1.7 FR) even with word targets and a shortening round.
 
-**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 80 rated high (the hit list, sorted by score), 39 moderate; DE + FR summaries for the top 40 plus one added on demand.
+**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 80 rated high (the hit list, sorted by score), 39 moderate; DE + FR summaries for the top 40 plus one added on demand. The list by publication date is above.
 
 ## 7. Limitations
 
 - Suva files rulings by quarter of the decision date, and many are published weeks later; the daily update therefore counts its look-back by publication date (first appearance in the court's daily lists), not decision date.
-- Relevance is learned from 60 positives; topics Suva has not yet summarised are covered only by the rubric and keywords.
+- Relevance is tuned on 60 positives; the in-sample recall is optimistic, which is why section 6 leads with the held-out quarter. Held-out labels are only the rulings Suva summarised, so held-out precision is a lower bound. Invalidity-insurance rulings without accident vocabulary are the main blind spot.
 - Summaries are drafts for lawyers to approve, not final legal advice; the verifier checks citations and outcome, not every legal nuance.
 - Italian rulings are summarised in German and French; the source language is not translated first.
 - The bger.ch site may block automated clients from cloud IPs; the open-data mirror and folder import are the fallbacks.
 
 ## 8. Reproducibility
 
-```bash
-git clone <this repo> && cd <repo>
-cp .env.example .env          # set LLM_NAME, LLM_BASE_URL, LLM_API_KEY
-docker compose up --build     # UI on http://localhost:8000
+Follow the README section "Run it": `cp .env.example .env`, add `LLM_API_KEY`, `docker compose up --build`; web app on http://localhost:3000, API on :8000. A demo database with every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache ships in `data/seed/` and is unpacked on first start, so no crawl is needed. Requirements are pinned. A wrong key or model name fails at once; timeouts, 429 and 5xx answers are retried with backoff.
 
-# or without Docker (Python 3.11+, Node 20+)
-pip install -r requirements.txt
-npm --prefix src/frontend install && npm --prefix src/frontend run build
+```bash
 cd src
-python -m urteilsradar init                 # load Suva examples + relevance list
-python -m urteilsradar check                # test the model endpoint
-python -m urteilsradar crawl --from 2025-10-01 --to 2026-06-30
+python -m urteilsradar smoke                # < 1 min: database, API, hit list, cached re-score, model key
 python -m urteilsradar backtest             # Q4 2025 + Q1 2026 against Suva's list
+python -m urteilsradar.honest_eval report   # section 6: three settings, intervals, ablation, errors (no model calls)
 python -m urteilsradar run --skip-crawl     # Q2 2026: triage, top-30 summaries, export
 python -m urteilsradar eval-summaries --n 8
-python -m urteilsradar serve                # web app on http://localhost:8000
+bash ../scripts/heldout_q3.sh               # held-out Q3 2025 with Apertus (~270 calls, on a copy of the demo DB)
 ```
 
-Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/backtest_*.json`, `outputs/summary_eval.json`. Results in `outputs/` were produced at commit `ce9087e` (branch `fahim`).
+Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt` (both readings of Q2), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/honest_eval/` (evaluation and `errors.tsv`), `outputs/summary_eval.json`.
 
 ## License
 

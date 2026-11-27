@@ -18,7 +18,7 @@ def main(out=ROOT / "Placeholder_Report.pdf"):
     html = subprocess.run(["pandoc", str(ROOT / "technical_report.md"), "-f", "gfm", "-t", "html5", "-s",
                            "--metadata", "pagetitle=Technical report", "--resource-path", str(ROOT)],
                           check=True, capture_output=True, text=True).stdout
-    html = html.replace("</head>", f"<style>{CSS}</style></head>")
+    html = html.replace("</head>", f"<base href=\"{ROOT.as_uri()}/\"><style>{CSS}</style></head>")  # images resolve from the repo root
     tmp = ROOT / "docs" / "_report.html"; tmp.write_text(html)
     chrome = os.environ.get("CHROME_BIN") or shutil.which("chromium") or shutil.which("google-chrome") or "/opt/pw-browsers/chromium"
     subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
