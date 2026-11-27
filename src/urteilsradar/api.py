@@ -86,6 +86,40 @@ def _search_excerpt(fields, query, terms):
     return None
 
 
+def _search_matches(store, query, terms, limit=-1, offset=0, start=None, end=None):
+    conditions = ["instr(haystack, ?) > 0"] * len(terms)
+    parameters = list(terms)
+    with store.tx() as conn:
+        conn.create_function("unicode_fold", 1, str.casefold, deterministic=True)
+        if start and end:
+            date_column = "publication_date" if settings.window_by == "publication_date" else "decision_date"
+            conditions.append(f"{date_column} BETWEEN ? AND ?")
+            parameters.extend((start, end))
+        return conn.execute(
+            f"""
+            SELECT case_id, title, decision_date, publication_date, legal_field, subject,
+                   language, url, COUNT(*) OVER () AS total
+            FROM (
+                SELECT r.case_id, COALESCE(NULLIF(r.subject, ''), r.legal_field) AS title,
+                       r.decision_date, r.publication_date, r.legal_field, r.subject, r.language, r.url,
+                       unicode_fold(r.case_id || ' ' || COALESCE(r.subject, '') || ' ' ||
+                           COALESCE(r.legal_field, '') || ' ' || COALESCE(r.text, '') || ' ' ||
+                           COALESCE(s.summary_de, '') || ' ' || COALESCE(s.summary_fr, '') || ' ' ||
+                           COALESCE(e.text_de, '') || ' ' || COALESCE(e.text_fr, '')) AS haystack
+                FROM rulings r
+                LEFT JOIN summaries s USING (case_id)
+                LEFT JOIN examples e USING (case_id)
+            )
+            WHERE {" AND ".join(conditions)}
+            ORDER BY (unicode_fold(case_id) = ?) DESC,
+                     (instr(unicode_fold(case_id), ?) = 1) DESC,
+                     decision_date DESC, case_id
+            LIMIT ? OFFSET ?
+            """,
+            (*parameters, query, query, limit, offset),
+        ).fetchall()
+
+
 @app.get("/api/search")
 def search(
     q: str = Query(min_length=2, max_length=160),
@@ -97,35 +131,11 @@ def search(
     if len(query) < 2:
         return [] if limit is None else {"hits": [], "total": 0}
     terms = list(dict.fromkeys(query.split()))
-    conditions = " AND ".join("instr(haystack, ?) > 0" for _ in terms)
     store = get_store()
-    with store.tx() as conn:
-        conn.create_function("unicode_fold", 1, str.casefold, deterministic=True)
-        matches = conn.execute(
-            f"""
-            SELECT case_id, title, decision_date, COUNT(*) OVER () AS total
-            FROM (
-                SELECT r.case_id, COALESCE(NULLIF(r.subject, ''), r.legal_field) AS title,
-                       r.decision_date,
-                       unicode_fold(r.case_id || ' ' || COALESCE(r.subject, '') || ' ' ||
-                           COALESCE(r.legal_field, '') || ' ' || COALESCE(r.text, '') || ' ' ||
-                           COALESCE(s.summary_de, '') || ' ' || COALESCE(s.summary_fr, '') || ' ' ||
-                           COALESCE(e.text_de, '') || ' ' || COALESCE(e.text_fr, '')) AS haystack
-                FROM rulings r
-                LEFT JOIN summaries s USING (case_id)
-                LEFT JOIN examples e USING (case_id)
-            )
-            WHERE {conditions}
-            ORDER BY (unicode_fold(case_id) = ?) DESC,
-                     (instr(unicode_fold(case_id), ?) = 1) DESC,
-                     decision_date DESC, case_id
-            LIMIT ? OFFSET ?
-            """,
-            (*terms, query, query, limit or 12, offset),
-        ).fetchall()
-        # When a requested page is no longer available, recover the true total from page one.
-        if limit is not None and offset and not matches:
-            return {"hits": [], "total": search(q, limit, 0)["total"]}
+    matches = _search_matches(store, query, terms, limit or 12, offset)
+    if limit is not None and offset and not matches:
+        first = _search_matches(store, query, terms, 1)
+        return {"hits": [], "total": first[0]["total"] if first else 0}
     out = []
     for row in matches:
         cid = row["case_id"]
@@ -139,14 +149,18 @@ def search(
             query,
             terms,
         )
-        hit = dict(row)
-        hit.pop("total")
-        out.append({**hit, "excerpt": excerpt})
+        out.append({
+            "case_id": cid, "title": row["title"], "decision_date": row["decision_date"], "excerpt": excerpt,
+        })
     return out if limit is None else {"hits": out, "total": matches[0]["total"] if matches else 0}
 
 
 @app.get("/api/rulings")
-def rulings(start: str | None = None, end: str | None = None, case_id: str | None = Query(default=None, max_length=80)):
+def rulings(
+    start: str | None = None, end: str | None = None,
+    case_id: str | None = Query(default=None, max_length=80),
+    q: str | None = Query(default=None, max_length=160),
+):
     s = get_store()
     if case_id:
         ruling = s.get("rulings", case_id)
@@ -154,7 +168,19 @@ def rulings(start: str | None = None, end: str | None = None, case_id: str | Non
         rows = [{**ruling, **(scored or {}), "effective_tier": triage.effective_tier(scored) if scored else None}] if ruling else []
         summ = {case_id: s.get("summaries", case_id) or {}}
     else:
-        rows = export.ranked(s, start, end, light=True)
+        query = (q or "").strip().casefold()
+        if query:
+            terms = list(dict.fromkeys(query.split()))
+            scored_by_id = {row["case_id"]: row for row in s.all("triage")}
+            rows = []
+            for match in _search_matches(s, query, terms, start=start, end=end):
+                scored = scored_by_id.get(match["case_id"])
+                rows.append({
+                    **dict(match), **(scored or {}),
+                    "effective_tier": triage.effective_tier(scored) if scored else None,
+                })
+        else:
+            rows = export.ranked(s, start, end, light=True)
         summ = {x["case_id"]: x for x in s.all("summaries", cols="case_id, status, verified")}
     positives = examples.positive_ids(s)
     th = triage.thresholds(s)
