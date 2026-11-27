@@ -79,10 +79,11 @@ def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instru
     }.get(tier, "2 bis 4 Absätze")
     if lang == "de":
         task = (f"Verfasse die Zusammenfassung des folgenden Urteils {ruling['case_id']} auf Deutsch. Umfang: {length}. "
-                "Zitiere Erwägungen als (E. x.y) nur, wenn sie im Urteil vorkommen. Gib nur den Text der Zusammenfassung aus, ohne Titel.")
+                "Nenne die tragenden Erwägungen als (E. x.y) und die zentralen BGE, auf die sich das Bundesgericht stützt, "
+                "aber nur, wenn sie im Urteil vorkommen. Gib nur den Text der Zusammenfassung aus, ohne Titel.")
     else:
         task = (f"Rédige le résumé de l'arrêt {ruling['case_id']} ci-dessous en français. Longueur : {length}. "
-                "Cite les considérants (consid. x.y) seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
+                "Cite les considérants décisifs (consid. x.y) et les ATF sur lesquels le Tribunal fédéral s'appuie, seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
                 "pas une traduction. Ne commence pas par « Dans cette affaire » : entre directement par les faits, la question juridique "
                 "ou la règle retenue. Donne uniquement le texte du résumé, sans titre.")
     extra = f"\n\nZusätzliche Anweisung / instruction : {instruction}" if instruction else ""
@@ -113,7 +114,21 @@ def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high
         msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": "Korrigiere: " + " ".join(problems) + " Gib nur den korrigierten Text aus."}]
         text = _clean(llm.chat(msgs, temperature=0.1, max_tokens=1100))
         report = check(text, ruling.get("text") or "")
+    # Apertus tends to overshoot the length target, most of all in French; one shortening round.
+    limit = MAX_WORDS.get(tier, {}).get(lang)
+    if limit and report.get("words", 0) > limit * 1.15 and not settings.llm_mock:
+        ask = (f"Kürze den Text auf höchstens {limit} Wörter. Behalte Ergebnis, tragende Begründung und zitierte Erwägungen/BGE; "
+               "streiche Details zum Sachverhalt, Beträge und Wiederholungen. Gib nur den gekürzten Text aus.") if lang == "de" else (
+               f"Raccourcis le texte à {limit} mots au maximum. Garde l'issue, la motivation décisive et les considérants/ATF cités ; "
+               "supprime les détails de fait, les montants et les répétitions. Donne uniquement le texte raccourci.")
+        short = _clean(llm.chat(msgs + [{"role": "assistant", "content": text}, {"role": "user", "content": ask}], temperature=0.1, max_tokens=900))
+        short_report = check(short, ruling.get("text") or "")
+        if short.strip() and (short_report["ok"] or not report["ok"]):
+            text, report = short, short_report
     return text, report
+
+
+MAX_WORDS = {"high": {"de": 280, "fr": 300}, "moderate": {"de": 150, "fr": 170}, "low": {"de": 60, "fr": 70}}
 
 
 def summarise(case_id: str, store: Store | None = None, langs=("de", "fr"), instruction: str = "") -> dict:
