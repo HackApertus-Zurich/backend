@@ -1,6 +1,7 @@
 """FastAPI backend + static frontend. Start with: python -m urteilsradar serve"""
 from __future__ import annotations
 
+import re
 import threading
 from pathlib import Path
 
@@ -65,6 +66,26 @@ def health():
     return llm.health()
 
 
+def _search_excerpt(fields, query, terms):
+    """Prefer a phrase match, then show the earliest matching word in the best source."""
+    clean_fields = [" ".join(value.split()) for value in fields if value]
+    needles = [" ".join(query.split()), *sorted(terms, key=len, reverse=True)]
+    for needle in dict.fromkeys(needles):
+        pattern = re.compile(re.escape(needle).replace("ss", "(?:ss|ß)"), re.IGNORECASE)
+        for text in clean_fields:
+            match = pattern.search(text)
+            if match:
+                start, end = match.span()
+                left = max(0, start - 48)
+                right = min(len(text), end + 72)
+                return {
+                    "before": ("…" if left else "") + text[left:start],
+                    "match": text[start:end],
+                    "after": text[end:right] + ("…" if right < len(text) else ""),
+                }
+    return None
+
+
 @app.get("/api/search")
 def search(q: str = Query(min_length=2, max_length=160)):
     """Search all locally available judgment text, summaries and catalog metadata."""
@@ -73,7 +94,8 @@ def search(q: str = Query(min_length=2, max_length=160)):
         return []
     terms = list(dict.fromkeys(query.split()))
     conditions = " AND ".join("instr(haystack, ?) > 0" for _ in terms)
-    with get_store().tx() as conn:
+    store = get_store()
+    with store.tx() as conn:
         conn.create_function("unicode_fold", 1, str.casefold, deterministic=True)
         matches = conn.execute(
             f"""
@@ -97,18 +119,40 @@ def search(q: str = Query(min_length=2, max_length=160)):
             """,
             (*terms, query, query),
         ).fetchall()
-    return [dict(row) for row in matches]
+    out = []
+    for row in matches:
+        cid = row["case_id"]
+        ruling = store.get("rulings", cid) or {}
+        summary = store.get("summaries", cid) or {}
+        reference = store.get("examples", cid) or {}
+        excerpt = _search_excerpt(
+            [ruling.get("text"), summary.get("summary_de"), summary.get("summary_fr"),
+             reference.get("text_de"), reference.get("text_fr"), ruling.get("subject"),
+             ruling.get("legal_field"), cid],
+            query,
+            terms,
+        )
+        out.append({**dict(row), "excerpt": excerpt})
+    return out
 
 
 @app.get("/api/rulings")
-def rulings(start: str | None = None, end: str | None = None):
+def rulings(start: str | None = None, end: str | None = None, case_id: str | None = Query(default=None, max_length=80)):
     s = get_store()
-    summ = {x["case_id"]: x for x in s.all("summaries", cols="case_id, status, verified")}
+    if case_id:
+        ruling = s.get("rulings", case_id)
+        scored = s.get("triage", case_id)
+        rows = [{**ruling, **(scored or {}), "effective_tier": triage.effective_tier(scored) if scored else None}] if ruling else []
+        summ = {case_id: s.get("summaries", case_id) or {}}
+    else:
+        rows = export.ranked(s, start, end, light=True)
+        summ = {x["case_id"]: x for x in s.all("summaries", cols="case_id, status, verified")}
     positives = examples.positive_ids(s)
     th = triage.thresholds(s)
     rv = explain.reviews(s)
     out = []
-    for r in export.ranked(s, start, end, light=True):
+    for r in rows:
+        conf = explain.confidence(r, th) if r["effective_tier"] else {"value": None, "edge": False}
         sm = summ.get(r["case_id"]) or {}
         out.append({
             "case_id": r["case_id"], "decision_date": r.get("decision_date"), "publication_date": r.get("publication_date"),
@@ -117,7 +161,7 @@ def rulings(start: str | None = None, end: str | None = None):
             "reason": r.get("reason"), "topics": r.get("topics") or [], "suva_party": (r.get("features") or {}).get("suva_party"),
             "summary_status": sm.get("status") if sm else None, "verified": sm.get("verified") if sm else None,
             "is_known_positive": r["case_id"] in positives,
-            "confidence": (conf := explain.confidence(r, th))["value"], "edge": conf["edge"],
+            "confidence": conf["value"], "edge": conf["edge"],
             "verified_by": len(set((rv.get(r["case_id"]) or {}).get("approved_by", [])) | set((rv.get(r["case_id"]) or {}).get("agree", []))),
             "disputed": bool((rv.get(r["case_id"]) or {}).get("disputed")),
         })
