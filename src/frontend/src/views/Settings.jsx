@@ -3,11 +3,11 @@ import { api } from '../api.js'
 import { History } from '../explain.jsx'
 
 const PROMPT_LABEL = {
-  'triage_system.md': 'Relevanzkriterien (Systemanweisung)',
-  'triage_user.md': 'Bewertungsformat',
-  'style_de.md': 'Stilrichtlinien Deutsch',
-  'style_fr.md': 'Lignes directrices français',
-  'glossary.tsv': 'Glossar DE ⇄ FR (Tab-getrennt)',
+  'triage_system.md': 'Relevance criteria (system prompt)',
+  'triage_user.md': 'Scoring format',
+  'style_de.md': 'Style guide German',
+  'style_fr.md': 'Style guide French',
+  'glossary.tsv': 'Glossary DE ⇄ FR (tab-separated)',
 }
 
 
@@ -28,7 +28,7 @@ function WeightsCard({ s, notify, reload }) {
   const norm = (k, v) => setW({ ...w, [k]: Math.round(v * 100) / 100 })
   const save = async () => {
     const n = { llm: +(w.llm / total).toFixed(3), features: +(w.features / total).toFixed(3), similarity: +(w.similarity / total).toFixed(3) }
-    try { const r = await api.put('/api/settings', { weights: n, thresholds: th }); notify(`Gewichte gespeichert · ${r.retiered} Urteile neu berechnet`); reload() }
+    try { const r = await api.put('/api/settings', { weights: n, thresholds: th }); notify(`Weights saved · ${r.retiered} rulings re-scored`); reload() }
     catch (e) { notify(e.message) }
   }
   const reset = () => { setW({ llm: 0.65, features: 0.25, similarity: 0.1 }); setTh({ high: 64, moderate: 45 }) }
@@ -42,29 +42,29 @@ function WeightsCard({ s, notify, reload }) {
   }
   return (
     <div className="card stack" style={{ gridColumn: '1 / -1' }}>
-      <h3>Gewichtung des Scores</h3>
-      <div className="faint">Score = Modell × w₁ + Regeln × w₂ + Ähnlichkeit × w₃ (Gewichte werden auf 100 % normiert). Die Vorschau rechnet sofort auf Suvas Liste Q4 2025 + Q1 2026 nach, ohne neue Modellaufrufe.</div>
+      <h3>Score weights</h3>
+      <div className="faint">Score = model × w₁ + rules × w₂ + similarity × w₃ (weights are normalised to 100 %). The preview recomputes instantly against Suva's list for Q4 2025 + Q1 2026, with no new model calls.</div>
       <div className="grid g3">
-        {[['llm', 'Apertus-Urteil'], ['features', 'Regeln'], ['similarity', 'Ähnlichkeit zu Suva-Beispielen']].map(([k, l]) => (
+        {[['llm', 'Apertus judgement'], ['features', 'Rules'], ['similarity', 'Similarity to Suva examples']].map(([k, l]) => (
           <label key={k} className="field">{l}: <b>{Math.round((w[k] / total) * 100)} %</b>
             <input type="range" min="0" max="1" step="0.05" value={w[k]} onChange={(e) => norm(k, Number(e.target.value))} />
           </label>
         ))}
       </div>
       <div className="grid g2">
-        <label className="field">Schwelle «hoch»: <b>{th.high}</b>
+        <label className="field">Cutoff “high”: <b>{th.high}</b>
           <input type="range" min="40" max="95" value={th.high} onChange={(e) => setTh({ ...th, high: Number(e.target.value) })} />
         </label>
-        <label className="field">Schwelle «mittel»: <b>{th.moderate}</b>
+        <label className="field">Cutoff “moderate”: <b>{th.moderate}</b>
           <input type="range" min="10" max="80" value={th.moderate} onChange={(e) => setTh({ ...th, moderate: Number(e.target.value) })} />
         </label>
       </div>
       <table className="mini">
-        <thead><tr><th>Vorschau (Backtest)</th><th className="num">Recall</th><th className="num">Precision</th><th className="num">F2</th><th className="num">gefunden · markiert</th></tr></thead>
-        <tbody><M k="tier_high" label="Stufe «hoch»" /><M k="tier_high_or_moderate" label="«hoch» + «mittel»" /></tbody>
+        <thead><tr><th>Preview (backtest)</th><th className="num">Recall</th><th className="num">Precision</th><th className="num">F2</th><th className="num">found · flagged</th></tr></thead>
+        <tbody><M k="tier_high" label="Tier “high”" /><M k="tier_high_or_moderate" label="“high” + “moderate”" /></tbody>
       </table>
-      {p?.q2 && <div className="faint">Q2 2026 mit diesen Werten: {p.q2.high} hoch · {p.q2.moderate} mittel · {p.q2.low} gering (aktuell {base?.q2?.high} / {base?.q2?.moderate} / {base?.q2?.low}).</div>}
-      <div className="row"><button className="btn primary" onClick={save}>Gewichte übernehmen</button><button className="btn" onClick={reset}>Standard (65/25/10, 64/45)</button></div>
+      {p?.q2 && <div className="faint">Q2 2026 with these values: {p.q2.high} high · {p.q2.moderate} moderate · {p.q2.low} low (currently {base?.q2?.high} / {base?.q2?.moderate} / {base?.q2?.low}).</div>}
+      <div className="row"><button className="btn primary" onClick={save}>Apply weights</button><button className="btn" onClick={reset}>Default (65/25/10, 64/45)</button></div>
     </div>
   )
 }
@@ -79,7 +79,7 @@ export default function Settings({ notify }) {
     setKw(Object.entries(x.custom_keywords || {}).map(([k, v]) => `${k}: ${v}`).join('\n'))
   })
   useEffect(() => { load() }, [])
-  if (!s) return <div className="card empty">Lade…</div>
+  if (!s) return <div className="card empty">Loading…</div>
   const set = (k, v) => setS({ ...s, [k]: v })
 
   const save = async (part) => {
@@ -91,54 +91,54 @@ export default function Settings({ notify }) {
     }
     if (part === 'style') { body.style_note_de = s.style_note_de; body.style_note_fr = s.style_note_fr }
     if (part === 'prompt') body.prompts = { [prompt]: s.prompts[prompt] }
-    try { const r = await api.put('/api/settings', body); notify(`Gespeichert${r.retiered ? ` · ${r.retiered} Urteile neu eingestuft` : ''}`); load() }
+    try { const r = await api.put('/api/settings', body); notify(`Saved${r.retiered ? ` · ${r.retiered} rulings re-tiered` : ''}`); load() }
     catch (e) { notify(e.message) }
   }
 
   return (
     <div className="stack">
-      <h2>Relevanz und Stil anpassen</h2>
-      <div className="muted">Was als relevant gilt und wie Zusammenfassungen klingen, bestimmen die Juristinnen und Juristen der Suva. Jede Freigabe und Korrektur fliesst automatisch zurück.</div>
+      <h2>Adjust relevance and style</h2>
+      <div className="muted">Suva's lawyers decide what counts as relevant and how summaries read. Every approval and correction feeds back automatically.</div>
       <div className="grid g2" style={{ marginTop: 18 }}>
         <WeightsCard s={s} notify={notify} reload={load} />
         <div className="card stack">
-          <h3>Relevanz neu definieren</h3>
-          <label className="field">Zusätzliche Stichworte (eines pro Zeile, «Wort: Gewicht 1–3»)
+          <h3>Redefine relevance</h3>
+          <label className="field">Extra keywords (one per line, “word: weight 1–3”)
             <textarea style={{ minHeight: 110 }} placeholder={'schleudertrauma: 3\nmilitärversicherung: 2'} value={kw} onChange={(e) => setKw(e.target.value)} />
           </label>
-          <label className="field">Gelernte Hinweise aus Korrekturen ({s.relevance_notes.length})
+          <label className="field">Guidance learned from corrections ({s.relevance_notes.length})
             <textarea style={{ minHeight: 110 }} value={s.relevance_notes.join('\n')} onChange={(e) => set('relevance_notes', e.target.value.split('\n').filter(Boolean))} />
           </label>
-          <div><button className="btn primary" onClick={() => save('relevance')}>Relevanz speichern</button></div>
+          <div><button className="btn primary" onClick={() => save('relevance')}>Save relevance</button></div>
         </div>
 
         <div className="card stack">
-          <h3>Zusammenfassungen anpassen</h3>
-          <label className="field">Zusätzliche Vorgaben Deutsch
-            <textarea style={{ minHeight: 110 }} placeholder="z.B. immer mit dem Ergebnis beginnen; BGE-Zitate vollständig" value={s.style_note_de} onChange={(e) => set('style_note_de', e.target.value)} />
+          <h3>Adjust summaries</h3>
+          <label className="field">Extra instructions for German summaries
+            <textarea style={{ minHeight: 110 }} placeholder="e.g. always start with the outcome; full BGE citations" value={s.style_note_de} onChange={(e) => set('style_note_de', e.target.value)} />
           </label>
-          <label className="field">Consignes supplémentaires français
-            <textarea style={{ minHeight: 110 }} placeholder="p. ex. toujours indiquer l'issue de la procédure" value={s.style_note_fr} onChange={(e) => set('style_note_fr', e.target.value)} />
+          <label className="field">Extra instructions for French summaries
+            <textarea style={{ minHeight: 110 }} placeholder="e.g. always state the outcome of the proceedings" value={s.style_note_fr} onChange={(e) => set('style_note_fr', e.target.value)} />
           </label>
-          <div><button className="btn primary" onClick={() => save('style')}>Stil speichern</button></div>
-          <div className="faint">Freigegebene Zusammenfassungen werden automatisch zu Stilbeispielen für ähnliche Urteile.</div>
+          <div><button className="btn primary" onClick={() => save('style')}>Save style</button></div>
+          <div className="faint">Approved summaries automatically become style examples for similar rulings.</div>
         </div>
       </div>
 
       <div className="card stack" style={{ marginTop: 22 }}>
         <div className="row spread">
-          <h3>Anweisungen an das Modell</h3>
+          <h3>Model instructions</h3>
           <select value={prompt} onChange={(e) => setPrompt(e.target.value)}>
             {Object.keys(s.prompts).map((k) => <option key={k} value={k}>{PROMPT_LABEL[k] || k}</option>)}
           </select>
         </div>
         <textarea style={{ minHeight: 280, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13 }}
           value={s.prompts[prompt]} onChange={(e) => set('prompts', { ...s.prompts, [prompt]: e.target.value })} />
-        <div><button className="btn" onClick={() => save('prompt')}>Anweisung speichern</button></div>
+        <div><button className="btn" onClick={() => save('prompt')}>Save instruction</button></div>
       </div>
 
       <div style={{ marginTop: 22 }}>
-        <History items={s.history} title="Verlauf: wer hat wann was geändert" withCase />
+        <History items={s.history} title="History: who changed what, and when" withCase />
       </div>
     </div>
   )

@@ -39,7 +39,7 @@ export default function App() {
   else if (route === '/eval') view = <Evaluation status={status} notify={notify} />
   else view = <Triage status={status} notify={notify} />
 
-  const nav = [['#/', 'Triage'], ['#/add', 'Urteil hinzufügen'], ['#/settings', 'Relevanz & Stil'], ['#/eval', 'Auswertung']]
+  const nav = [['#/', 'Triage'], ['#/add', 'Add ruling'], ['#/settings', 'Relevance & style'], ['#/eval', 'Evaluation']]
   return (
     <div className="app">
       <header className="topbar">
@@ -52,11 +52,11 @@ export default function App() {
           Urteilsradar
         </a>
         <span className="faint meta">
-          {status ? `${status.model}${status.mock ? ' · Offline-Modus' : ''} · ${status.rulings} Urteile · ${status.summaries} Zusammenfassungen` : 'verbinde…'}
+          {status ? `${status.model}${status.mock ? ' · offline mode' : ''} · ${status.rulings} rulings · ${status.summaries} summaries` : 'connecting…'}
         </span>
-        <label className="who" title="Ihr Name erscheint im Verlauf bei jeder Änderung, Freigabe und Prüfung">
+        <label className="who" title="Your name appears in the history for every edit, approval and review">
           <span className="faint">Name</span>
-          <input value={who} placeholder="z.B. A. Muster" onChange={(e) => { setWho(e.target.value); setUser(e.target.value) }} />
+          <input value={who} placeholder="e.g. A. Muster" onChange={(e) => { setWho(e.target.value); setUser(e.target.value) }} />
         </label>
         <nav className="nav">
           {nav.map(([h, l]) => (

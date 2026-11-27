@@ -26,49 +26,49 @@ export default function AddRuling({ notify }) {
           text: mode === 'text' ? text : null, summarise: summ,
         })
       }
-      notify(`${res.case_id} bewertet${summ ? ' und zusammengefasst' : ''}`)
+      notify(`${res.case_id} scored${summ ? ' and summarised' : ''}`)
       window.location.hash = `#/r/${encodeURIComponent(res.case_id)}`
     } catch (e) { notify(e.message) } finally { setBusy(false) }
   }
 
   return (
     <div className="card stack" style={{ maxWidth: 820 }}>
-      <h2>Weiteres Urteil zusammenfassen</h2>
-      <div className="muted">Jedes Urteil durchläuft dieselbe Bewertung und erhält eine deutsche und eine französische Zusammenfassung.</div>
+      <h2>Summarise another ruling</h2>
+      <div className="muted">Every ruling goes through the same scoring and gets a German and a French summary.</div>
       <div className="tabs">
-        {[['number', 'Urteilsnummer'], ['url', 'Link bger.ch'], ['text', 'Text einfügen'], ['file', 'Datei hochladen']].map(([k, l]) => (
+        {[['number', 'Ruling number'], ['url', 'bger.ch link'], ['text', 'Paste text'], ['file', 'Upload file']].map(([k, l]) => (
           <button key={k} className={`btn ${mode === k ? 'active' : ''}`} onClick={() => setMode(k)}>{l}</button>
         ))}
       </div>
       <div className="grid g2">
-        <label className="field">Urteilsnummer
+        <label className="field">Ruling number
           <input placeholder="8C_123/2025" value={caseId} onChange={(e) => setCaseId(e.target.value)} />
         </label>
         {mode === 'number' && (
-          <label className="field">Entscheiddatum
+          <label className="field">Decision date (optional)
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
         )}
       </div>
       {mode === 'url' && (
-        <label className="field">Link zum Urteil
+        <label className="field">Link to the ruling
           <input placeholder="https://search.bger.ch/…highlight_docid=aza://…" value={url} onChange={(e) => setUrl(e.target.value)} />
         </label>
       )}
       {mode === 'text' && (
-        <label className="field">Urteilstext
-          <textarea placeholder="Vollständigen Urteilstext hier einfügen…" value={text} onChange={(e) => setText(e.target.value)} />
+        <label className="field">Ruling text
+          <textarea placeholder="Paste the full ruling text here…" value={text} onChange={(e) => setText(e.target.value)} />
         </label>
       )}
       {mode === 'file' && (
-        <label className="field">Datei (.html oder .txt)
+        <label className="field">File (.html or .txt)
           <input type="file" accept=".html,.htm,.txt" onChange={(e) => setFile(e.target.files[0])} />
         </label>
       )}
       <label className="row" style={{ fontWeight: 600 }}>
-        <input type="checkbox" checked={summ} onChange={(e) => setSumm(e.target.checked)} /> gleich zusammenfassen (DE + FR)
+        <input type="checkbox" checked={summ} onChange={(e) => setSumm(e.target.checked)} /> summarise right away (DE + FR)
       </label>
-      <div><button className="btn primary" disabled={busy} onClick={go}>{busy ? 'Wird verarbeitet…' : 'Bewerten und zusammenfassen'}</button></div>
+      <div><button className="btn primary" disabled={busy} onClick={go}>{busy ? 'Processing…' : 'Score and summarise'}</button></div>
     </div>
   )
 }

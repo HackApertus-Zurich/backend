@@ -20,14 +20,14 @@ BACKTEST = ("2025-10-01", "2026-03-31")
 def rule_items(f: dict) -> list[dict]:
     """The rule-based feature score, item by item (mirrors prefilter.feature_score)."""
     items = [
-        ("Suva ist Partei", 30 if f.get("suva_party") else 0),
-        ("Rechtsgebiet Unfallversicherung", 20 if f.get("field_hit") else 0),
-        ("IV-Bezug (Invalidität, Gutachten)", 10 if f.get("iv_field") else 0),
-        ("Kammer 8C (Unfallversicherung)", 10 if f.get("chamber") in CORE_CHAMBERS else 0),
-        (f"UVG/UVV-Artikel zitiert ({f.get('uvg_articles', 0)}×4, max 25)", min(25, (f.get("uvg_articles") or 0) * 4)),
-        (f"Fachbegriffe (Gewicht {f.get('keyword_score', 0)}, max 25)", round(min(25, (f.get("keyword_score") or 0) * 0.6), 1)),
-        ("Nur prozessual (Nichteintreten u. ä.)", -25 if f.get("procedural") else 0),
-        (f"Themenfremde Begriffe (max −20)", -round(min(20, (f.get("negative_score") or 0) * 2), 1)),
+        ("Suva is a party", 30 if f.get("suva_party") else 0),
+        ("Legal field: accident insurance", 20 if f.get("field_hit") else 0),
+        ("Invalidity insurance (invalidity, expert reports)", 10 if f.get("iv_field") else 0),
+        ("Chamber 8C (accident insurance)", 10 if f.get("chamber") in CORE_CHAMBERS else 0),
+        (f"UVG/UVV articles cited ({f.get('uvg_articles', 0)}×4, max 25)", min(25, (f.get("uvg_articles") or 0) * 4)),
+        (f"Legal terms (weight {f.get('keyword_score', 0)}, max 25)", round(min(25, (f.get("keyword_score") or 0) * 0.6), 1)),
+        ("Procedural only (inadmissible etc.)", -25 if f.get("procedural") else 0),
+        ("Off-topic terms (max −20)", -round(min(20, (f.get("negative_score") or 0) * 2), 1)),
     ]
     return [{"label": label, "points": pts} for label, pts in items if pts]
 
@@ -49,16 +49,16 @@ def confidence(t: dict, th: dict | None = None) -> dict:
     value = round(100 * (0.5 * agreement + 0.5 * margin))
     flags = []
     if dist < 3:
-        flags.append(f"knapp an der Schwelle ({dist:.1f} Punkte)")
+        flags.append(f"close to a cutoff ({dist:.1f} points)")
     if llm is not None and abs(llm - fs) >= 50:
-        flags.append(f"Modell ({llm:.0f}) und Regeln ({fs:.0f}) uneinig")
+        flags.append(f"model ({llm:.0f}) and rules ({fs:.0f}) disagree")
     if llm is None and t.get("prefilter_pass"):
-        flags.append("keine verwertbare Modellantwort (Regeln + Ähnlichkeit)")
+        flags.append("no usable model answer (rules + similarity)")
     if not t.get("prefilter_pass") and (f.get("suva_party") or f.get("uvg_articles")):
-        flags.append("Vorfilter verworfen trotz Suva-/UVG-Bezug")
+        flags.append("pre-filter rejected despite Suva/UVG signals")
     if t.get("override_tier") and t.get("override_tier") != t.get("tier"):
-        flags.append("von Jurist/in umgestuft")
-    label = "hoch" if value >= 70 else "mittel" if value >= 45 else "niedrig"
+        flags.append("re-tiered by a lawyer")
+    label = "high" if value >= 70 else "medium" if value >= 45 else "low"
     return {"value": value, "label": label, "agreement": round(agreement, 2), "margin": round(dist, 1), "flags": flags,
             "edge": bool(flags) or value < 40}
 
@@ -70,16 +70,16 @@ def breakdown(t: dict, store: Store | None = None) -> dict:
     llm, fs, sim = t.get("llm_score"), f.get("feature_score") or 0.0, f.get("sim_score") or 0.0
     ok = bool(t.get("prefilter_pass"))
     if not ok:
-        parts = [{"key": "rules", "label": "Regeln (Vorfilter nicht bestanden, max 20)", "weight": 1.0, "value": fs, "points": min(fs, 20.0)}]
+        parts = [{"key": "rules", "label": "Rules (pre-filter not passed, max 20)", "weight": 1.0, "value": fs, "points": min(fs, 20.0)}]
     elif llm is None:
-        parts = [{"key": "rules", "label": "Regeln", "weight": 0.85, "value": fs, "points": 0.85 * fs},
-                 {"key": "sim", "label": "Ähnlichkeit zu Suva-Beispielen", "weight": 0.15, "value": sim, "points": 0.15 * sim}]
+        parts = [{"key": "rules", "label": "Rules", "weight": 0.85, "value": fs, "points": 0.85 * fs},
+                 {"key": "sim", "label": "Similarity to Suva examples", "weight": 0.15, "value": sim, "points": 0.15 * sim}]
     else:
-        parts = [{"key": "model", "label": "Apertus-Urteil", "weight": w["llm"], "value": llm, "points": w["llm"] * llm,
-                  "sub": {"Gesamtrelevanz": f.get("llm_overall"), "Passung zur Suva-Praxis": f.get("topic_fit"),
-                          "Leitwirkung": f.get("guidance")}},
-                 {"key": "rules", "label": "Regeln", "weight": w["features"], "value": fs, "points": w["features"] * fs},
-                 {"key": "sim", "label": "Ähnlichkeit zu Suva-Beispielen", "weight": w["similarity"], "value": sim, "points": w["similarity"] * sim}]
+        parts = [{"key": "model", "label": "Apertus judgement", "weight": w["llm"], "value": llm, "points": w["llm"] * llm,
+                  "sub": {"Overall relevance": f.get("llm_overall"), "Fit with Suva practice": f.get("topic_fit"),
+                          "Guidance value": f.get("guidance")}},
+                 {"key": "rules", "label": "Rules", "weight": w["features"], "value": fs, "points": w["features"] * fs},
+                 {"key": "sim", "label": "Similarity to Suva examples", "weight": w["similarity"], "value": sim, "points": w["similarity"] * sim}]
     for p in parts:
         p["points"] = round(p["points"], 1)
     return {
@@ -162,7 +162,7 @@ def kpis(start: str, end: str, store: Store | None = None) -> dict:
     rel = [c for t, c in zip(tri, conf) if effective_tier(t) in ("high", "moderate")]
     summ = [s for s in store.all("summaries", cols="case_id, status, verified") if s["case_id"] in ids]
     rv = reviews(store)
-    sources = Counter((r.get("source") or "unbekannt") for r in ids.values())
+    sources = Counter((r.get("source") or "unknown") for r in ids.values())
     months = Counter((r.get("decision_date") or "")[:7] for r in ids.values())
     gold = positive_ids(store)
     all_ids = {r["case_id"] for r in store.all("rulings", cols="case_id")}

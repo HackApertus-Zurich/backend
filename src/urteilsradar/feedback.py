@@ -60,7 +60,7 @@ def review(case_id: str, user: str, verdict: str, comment: str = "", tier: str |
     """Second-lawyer review (four-eyes): an independent agree/disagree on tier and summary, with a comment."""
     store = store or get_store()
     if not (user or "").strip():
-        raise ValueError("Name der prüfenden Person fehlt")
+        raise ValueError("Reviewer name is missing")
     if verdict not in ("agree", "disagree"):
         raise ValueError("verdict must be agree or disagree")
     store.log("review", case_id, {"user": user.strip(), "verdict": verdict, "comment": comment, "tier": tier})

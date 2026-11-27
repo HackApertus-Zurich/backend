@@ -18,12 +18,12 @@ export const WINDOWS = {
   q2: { label: 'Q2 2026', start: '2026-04-01', end: '2026-06-30' },
   q1: { label: 'Q1 2026', start: '2026-01-01', end: '2026-03-31' },
   q4: { label: 'Q4 2025', start: '2025-10-01', end: '2025-12-31' },
-  all: { label: 'Alle', start: '', end: '' },
+  all: { label: 'All', start: '', end: '' },
 }
-export const TIER_LABEL = { high: 'Hoch relevant', moderate: 'Mittel', low: 'Gering' }
+export const TIER_LABEL = { high: 'Highly relevant', moderate: 'Moderate', low: 'Low' }
 export const fmtDate = (d) => (d ? d.split('-').reverse().join('.') : '–')
 
 // Who is working: stored per browser, sent with every edit, approval, override and review (audit log).
 export const getUser = () => { try { return localStorage.getItem('user') || '' } catch { return '' } }
 export const setUser = (u) => { try { localStorage.setItem('user', u) } catch {} }
-export const fmtTs = (ts) => { if (!ts) return '–'; const d = new Date(ts.endsWith('Z') || ts.includes('+') ? ts : ts + 'Z'); return isNaN(d) ? ts : d.toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }) }
+export const fmtTs = (ts) => { if (!ts) return '–'; const d = new Date(ts.endsWith('Z') || ts.includes('+') ? ts : ts + 'Z'); return isNaN(d) ? ts : d.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) }

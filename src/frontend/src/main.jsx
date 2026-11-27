@@ -13,12 +13,12 @@ class Boundary extends React.Component {
     if (!this.state.err) return this.props.children
     return (
       <div className="app"><div className="card stack" style={{ maxWidth: 640, margin: '60px auto' }}>
-        <h2>Diese Ansicht konnte nicht angezeigt werden</h2>
+        <h2>This view could not be shown</h2>
         <div className="muted">{String(this.state.err.message || this.state.err)}</div>
-        <div className="muted">Falls der Browser die Seite übersetzt, bitte die Übersetzung für diese Seite ausschalten.</div>
+        <div className="muted">If your browser is translating the page, please turn translation off for this site.</div>
         <div className="row">
-          <button className="btn primary" onClick={() => { this.setState({ err: null }) }}>Erneut versuchen</button>
-          <a className="btn" href="#/" onClick={() => this.setState({ err: null })}>Zur Triage</a>
+          <button className="btn primary" onClick={() => { this.setState({ err: null }) }}>Try again</button>
+          <a className="btn" href="#/" onClick={() => this.setState({ err: null })}>Back to triage</a>
         </div>
       </div></div>
     )

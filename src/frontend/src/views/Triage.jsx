@@ -4,8 +4,8 @@ import { ScoreBar, TierChip } from '../components.jsx'
 import { VerifiedBadge } from '../explain.jsx'
 
 const COLS = [
-  ['case_id', 'Urteil'], ['decision_date', 'Entscheid'], ['publication_date', 'Publiziert'],
-  ['score', 'Score'], ['tier', 'Relevanz'], ['reason', 'Begründung'], ['summary_status', 'Zusammenfassung'],
+  ['case_id', 'Ruling'], ['decision_date', 'Decided'], ['publication_date', 'Published'],
+  ['score', 'Score'], ['tier', 'Relevance'], ['reason', 'Reason'], ['summary_status', 'Summary'],
 ]
 const TIER_ORDER = { high: 0, moderate: 1, low: 2 }
 const PAGE = 60
@@ -17,14 +17,14 @@ const Row = memo(function Row({ r }) {
       <td className="c-case">
         <div className="case">{r.case_id}</div>
         <div className="faint">{r.legal_field || r.language?.toUpperCase() || ''}</div>
-        {r.suva_party && <span className="tag">Suva Partei</span>}
+        {r.suva_party && <span className="tag">Suva is party</span>}
       </td>
       <td className="c-dec">{fmtDate(r.decision_date)}</td>
       <td className="c-pub">{fmtDate(r.publication_date)}</td>
       <td className="c-score"><ScoreBar score={r.score} tier={r.tier} />
         <div className="row" style={{ gap: 6, marginTop: 4 }}>
-          <span className={`conf sm ${r.confidence >= 70 ? 'conf-high' : r.confidence >= 45 ? 'conf-mid' : 'conf-low'}`} title="Konfidenz">K {r.confidence}</span>
-          {r.edge && r.tier !== 'low' && <span className="conf sm conf-low" title="Grenzfall: knapp an der Schwelle oder Modell und Regeln uneinig">Grenzfall</span>}
+          <span className={`conf sm ${r.confidence >= 70 ? 'conf-high' : r.confidence >= 45 ? 'conf-mid' : 'conf-low'}`} title="Confidence">C {r.confidence}</span>
+          {r.edge && r.tier !== 'low' && <span className="conf sm conf-low" title="Edge case: close to a cutoff, or model and rules disagree">Edge case</span>}
         </div>
       </td>
       <td className="c-tier"><TierChip tier={r.tier} override={r.override} /></td>
@@ -34,9 +34,9 @@ const Row = memo(function Row({ r }) {
       </td>
       <td className="c-sum">
         <VerifiedBadge n={r.verified_by} disputed={r.disputed} compact />{' '}
-        {r.summary_status === 'approved' ? <span className="badge-ok">✓ freigegeben</span>
-          : r.summary_status ? <span className={r.verified ? 'badge-ok' : 'badge-warn'}>{r.verified ? 'Entwurf · geprüft' : 'Entwurf · prüfen'}</span>
-          : <span className="faint">auf Klick</span>}
+        {r.summary_status === 'approved' ? <span className="badge-ok">✓ approved</span>
+          : r.summary_status ? <span className={r.verified ? 'badge-ok' : 'badge-warn'}>{r.verified ? 'Draft · checked' : 'Draft · review'}</span>
+          : <span className="faint">on click</span>}
       </td>
     </tr>
   )
@@ -106,19 +106,19 @@ export default function Triage({ status, notify }) {
   }, [view, limit])
 
   const job = (name) => api.post(`/api/jobs/${name}`, { start: w.start || '2026-04-01', end: w.end || '2026-06-30', top: 30 })
-    .then(() => notify(`${name} gestartet`)).catch((e) => notify(e.message))
+    .then(() => notify(`${name} started`)).catch((e) => notify(e.message))
   const copyHits = async (mod) => {
     const txt = await api.get(`/api/hits?start=${w.start || '2000-01-01'}&end=${w.end || '2100-01-01'}&include_moderate=${mod}`)
     try { await navigator.clipboard.writeText(txt) } catch {}
-    notify(`Trefferliste kopiert (${txt ? txt.split(',').length : 0} Urteile)`)
+    notify(`Hit list copied (${txt ? txt.split(',').length : 0} rulings)`)
   }
 
   return (
     <div className="stack">
       <div className="row spread">
         <div>
-          <h2>Bundesgerichtsurteile – {w.label}</h2>
-          <div className="muted">Entschieden im gewählten Quartal, nach Relevanz für die Suva sortiert. Jede Einstufung ist begründet und mit Zitaten aus dem Urteil belegt.</div>
+          <h2>Federal Supreme Court rulings – {w.label}</h2>
+          <div className="muted">Decided in the selected quarter, sorted by relevance for Suva. Every tier comes with a reason and quotes from the ruling.</div>
         </div>
         <div className="tabs">
           {Object.entries(WINDOWS).map(([k, v]) => (
@@ -128,8 +128,8 @@ export default function Triage({ status, notify }) {
       </div>
 
       <div className="grid g6" style={{ marginTop: 18 }}>
-        {[['all', 'Alle Urteile', rows?.length || 0], ['high', 'Hoch relevant', counts.high], ['moderate', 'Mittel', counts.moderate], ['low', 'Gering', counts.low],
-          ['edge', 'Grenzfälle prüfen', counts.edge], ['verified', 'Von Jurist/in geprüft', counts.verified]].map(([k, l, n]) => (
+        {[['all', 'All rulings', rows?.length || 0], ['high', 'Highly relevant', counts.high], ['moderate', 'Moderate', counts.moderate], ['low', 'Low', counts.low],
+          ['edge', 'Edge cases to check', counts.edge], ['verified', 'Checked by a lawyer', counts.verified]].map(([k, l, n]) => (
           <div key={k} className={`stat ${tier === k ? 'active' : ''}`} onClick={() => setTier(k)}>
             <div className={`n ${k !== 'all' ? 'tier-' + k : ''}`}>{n}</div>
             <div className="l">{l}</div>
@@ -140,24 +140,24 @@ export default function Triage({ status, notify }) {
       <div className="card" style={{ marginTop: 22 }}>
         <div className="row spread">
           <div className="row search-row">
-            <input type="search" className="search" placeholder="Suchen: Urteil, Thema, Stichwort…" value={q} onChange={(e) => setQ(e.target.value)} />
-            <label className="datef" title="Entscheiddatum von">von <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-            <label className="datef" title="Entscheiddatum bis">bis <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+            <input type="search" className="search" placeholder="Search: ruling, topic, keyword…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <label className="datef" title="Decision date from">from <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+            <label className="datef" title="Decision date to">to <input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
             {(from || to) && <button className="btn sm" onClick={() => { setFrom(''); setTo('') }}>×</button>}
             <select className="mobile-sort" value={sort.join(':')} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort([k, +d]) }}>
               <option value="score:-1">Score ↓</option>
-              <option value="decision_date:-1">Entscheid ↓</option>
-              <option value="publication_date:-1">Publiziert ↓</option>
-              <option value="case_id:1">Urteil A–Z</option>
+              <option value="decision_date:-1">Decided ↓</option>
+              <option value="publication_date:-1">Published ↓</option>
+              <option value="case_id:1">Ruling A–Z</option>
             </select>
           </div>
           <div className="row actions">
-            <button className="btn" onClick={() => copyHits(false)}>Trefferliste kopieren</button>
-            <button className="btn" onClick={() => copyHits(true)}>+ mittlere</button>
+            <button className="btn" onClick={() => copyHits(false)}>Copy hit list</button>
+            <button className="btn" onClick={() => copyHits(true)}>+ moderate</button>
             <a className="btn" href={`/api/export?start=${w.start || '2000-01-01'}&end=${w.end || '2100-01-01'}`} target="_blank" rel="noreferrer">Export</a>
-            <button className="btn admin" disabled={running} onClick={() => job('crawl')}>bger.ch abrufen</button>
-            <button className="btn admin" disabled={running} onClick={() => job('triage')}>Neu bewerten</button>
-            <button className="btn primary" disabled={running} onClick={() => job('summarise')}>Top 30 zusammenfassen</button>
+            <button className="btn admin" disabled={running} onClick={() => job('crawl')}>Fetch from bger.ch</button>
+            <button className="btn admin" disabled={running} onClick={() => job('triage')}>Re-score</button>
+            <button className="btn primary" disabled={running} onClick={() => job('summarise')}>Summarise top 30</button>
           </div>
         </div>
         {running && (
@@ -165,8 +165,8 @@ export default function Triage({ status, notify }) {
             {Object.entries(status.jobs).filter(([, j]) => j.running).map(([k, j]) => `${k}…\n${j.log.join('\n')}`).join('\n')}
           </div>
         )}
-        {rows === null ? <div className="empty">Lade…</div> : view.length === 0 ? (
-          <div className="empty">Keine Urteile in diesem Zeitraum. Rufen Sie bger.ch ab oder fügen Sie ein Urteil hinzu.</div>
+        {rows === null ? <div className="empty">Loading…</div> : view.length === 0 ? (
+          <div className="empty">No rulings in this period. Fetch from bger.ch or add a ruling.</div>
         ) : (
           <table className="table">
             <thead>
@@ -185,10 +185,10 @@ export default function Triage({ status, notify }) {
         )}
         {rows && view.length > limit && (
           <div ref={more} className="row" style={{ justifyContent: 'center', marginTop: 14 }}>
-            <button className="btn" onClick={() => setLimit((l) => l + PAGE)}>Weitere {Math.min(PAGE, view.length - limit)} von {view.length - limit} anzeigen</button>
+            <button className="btn" onClick={() => setLimit((l) => l + PAGE)}>Show {Math.min(PAGE, view.length - limit)} more of {view.length - limit}</button>
           </div>
         )}
-        {rows && view.length > 0 && <div className="faint" style={{ textAlign: 'center', marginTop: 10 }}>{Math.min(limit, view.length)} von {view.length} Urteilen{dq ? ` für «${dq}»` : ''}</div>}
+        {rows && view.length > 0 && <div className="faint" style={{ textAlign: 'center', marginTop: 10 }}>{Math.min(limit, view.length)} of {view.length} rulings{dq ? ` for “${dq}”` : ''}</div>}
       </div>
     </div>
   )

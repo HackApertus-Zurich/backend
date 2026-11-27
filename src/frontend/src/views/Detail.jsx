@@ -63,7 +63,7 @@ export default function Detail({ caseId, notify }) {
 
   const summarise = async () => {
     setBusy('sum')
-    try { await api.post(`/api/summarise/${path}`, { instruction }); await load(); notify('Zusammenfassung erstellt') }
+    try { await api.post(`/api/summarise/${path}`, { instruction }); await load(); notify('Summary created') }
     catch (e) { notify(e.message) } finally { setBusy('') }
   }
   const save = async (approve) => {
@@ -71,15 +71,15 @@ export default function Detail({ caseId, notify }) {
     try {
       await api.put(`/api/summary/${path}`, { summary_de: de, summary_fr: fr, approve, user: getUser(), comment })
       setEdit(false); setComment(''); await load(); loadX()
-      notify(approve ? 'Freigegeben – dient ab jetzt als Stilbeispiel' : 'Gespeichert')
+      notify(approve ? 'Approved – now used as a style example' : 'Saved')
     } catch (e) { notify(e.message) } finally { setBusy('') }
   }
   const saveOverride = async () => {
-    try { await api.put(`/api/triage/${path}`, { tier: ovTier || null, note: ovNote, user: getUser() }); await load(); loadX(); notify('Einstufung gespeichert – fliesst in künftige Bewertungen ein') }
+    try { await api.put(`/api/triage/${path}`, { tier: ovTier || null, note: ovNote, user: getUser() }); await load(); loadX(); notify('Tier saved – it will guide future scoring') }
     catch (e) { notify(e.message) }
   }
 
-  if (!d) return <div className="card empty">Lade {caseId}…</div>
+  if (!d) return <div className="card empty">Loading {caseId}…</div>
   const f = t.features || {}
   const reasonFr = f.reason_fr
 
@@ -87,15 +87,15 @@ export default function Detail({ caseId, notify }) {
     <div className="stack">
       <div className="row spread">
         <div>
-          <a href="#/" className="faint">← zurück zur Triage</a>
+          <a href="#/" className="faint">← back to triage</a>
           <h2 style={{ marginTop: 6 }}><span className="case" style={{ fontSize: 22 }}>{caseId}</span></h2>
           <div className="muted">
-            Entscheid {fmtDate(r.decision_date)} · publiziert {fmtDate(r.publication_date)} {r.legal_field ? `· ${r.legal_field}` : ''} {r.subject ? `· ${r.subject}` : ''}
+            Decided {fmtDate(r.decision_date)} · published {fmtDate(r.publication_date)} {r.legal_field ? `· ${r.legal_field}` : ''} {r.subject ? `· ${r.subject}` : ''}
           </div>
         </div>
         <div className="row">
-          {r.url && <a className="btn" href={r.url} target="_blank" rel="noreferrer">Original auf bger.ch</a>}
-          {s && <a className="btn" href={`/api/export/summary/${path}`} target="_blank" rel="noreferrer">Export (Suva-Format)</a>}
+          {r.url && <a className="btn" href={r.url} target="_blank" rel="noreferrer">Original on bger.ch</a>}
+          {s && <a className="btn" href={`/api/export/summary/${path}`} target="_blank" rel="noreferrer">Export (Suva format)</a>}
         </div>
       </div>
 
@@ -107,11 +107,11 @@ export default function Detail({ caseId, notify }) {
               <div className="stack" style={{ marginTop: 0 }}>
                 <TierChip tier={tier} override={!!t.override_tier} />
                 <ConfidenceChip c={x?.confidence} />
-                <div className="faint">Modell {t.llm_score != null ? Math.round(t.llm_score) : '–'} · Regeln {f.feature_score != null ? Math.round(f.feature_score) : '–'} · Ähnlichkeit {f.sim_score != null ? Math.round(f.sim_score) : '–'}</div>
+                <div className="faint">Model {t.llm_score != null ? Math.round(t.llm_score) : '–'} · rules {f.feature_score != null ? Math.round(f.feature_score) : '–'} · similarity {f.sim_score != null ? Math.round(f.sim_score) : '–'}</div>
               </div>
             </div>
             <div className="row spread" style={{ marginTop: 16 }}>
-              <h3>Warum?</h3>
+              <h3>Why relevant?</h3>
               {reasonFr && (
                 <div className="tabs">
                   <button className={`btn sm ${reasonLang === 'de' ? 'active' : ''}`} onClick={() => setReasonLang('de')}>DE</button>
@@ -125,26 +125,26 @@ export default function Detail({ caseId, notify }) {
             ))}
             <div style={{ marginTop: 8 }}>{(t.topics || []).map((x) => <span key={x} className="tag">{x}</span>)}</div>
             <dl className="kv" style={{ marginTop: 14 }}>
-              <dt>Suva Partei</dt><dd>{f.suva_party ? 'ja' : 'nein'}</dd>
-              <dt>UVG/UVV-Artikel</dt><dd>{f.uvg_articles ?? '–'}</dd>
-              <dt>Kammer</dt><dd>{f.chamber || '–'}</dd>
-              <dt>Vorfilter</dt><dd>{t.prefilter_pass ? 'bestanden' : 'nicht bestanden'}</dd>
+              <dt>Suva is party</dt><dd>{f.suva_party ? 'yes' : 'no'}</dd>
+              <dt>UVG/UVV articles</dt><dd>{f.uvg_articles ?? '–'}</dd>
+              <dt>Chamber</dt><dd>{f.chamber || '–'}</dd>
+              <dt>Pre-filter</dt><dd>{t.prefilter_pass ? 'passed' : 'not passed'}</dd>
             </dl>
           </div>
 
           <ScoreExplain x={x} />
 
           <div className="card stack">
-            <h3>Einstufung korrigieren</h3>
-            <div className="faint">Ihre Korrektur und Begründung werden bei künftigen Bewertungen als Hinweis berücksichtigt.</div>
+            <h3>Correct the tier</h3>
+            <div className="faint">Your correction and reason are used as guidance in future scoring.</div>
             <select value={ovTier} onChange={(e) => setOvTier(e.target.value)}>
-              <option value="">Modell übernehmen</option>
-              <option value="high">Hoch relevant</option>
-              <option value="moderate">Mittel</option>
-              <option value="low">Gering</option>
+              <option value="">Keep model tier</option>
+              <option value="high">Highly relevant</option>
+              <option value="moderate">Moderate</option>
+              <option value="low">Low</option>
             </select>
-            <input placeholder="Begründung (z.B. 'Praxisänderung zu Art. 6 Abs. 2 UVG')" value={ovNote} onChange={(e) => setOvNote(e.target.value)} />
-            <button className="btn" onClick={saveOverride}>Speichern</button>
+            <input placeholder="Reason (e.g. 'change of practice on Art. 6 para. 2 UVG')" value={ovNote} onChange={(e) => setOvNote(e.target.value)} />
+            <button className="btn" onClick={saveOverride}>Save</button>
           </div>
 
           <ReviewPanel path={path} review={x?.review} tier={tier} onDone={loadX} notify={notify} />
@@ -154,23 +154,23 @@ export default function Detail({ caseId, notify }) {
         <div className="stack">
           <div className="card">
             <div className="row spread">
-              <h3>Zusammenfassung {s?.status === 'approved' && <span className="badge-ok">· freigegeben</span>}</h3>
+              <h3>Summary {s?.status === 'approved' && <span className="badge-ok">· approved</span>}</h3>
               <div className="row">
                 <div className="tabs">
-                  {[['both', 'DE | FR'], ['de', 'Deutsch'], ['fr', 'Français']].map(([k, l]) => (
+                  {[['both', 'DE | FR'], ['de', 'German'], ['fr', 'French']].map(([k, l]) => (
                     <button key={k} className={`btn sm ${layout === k ? 'active' : ''}`} onClick={() => setLayout(k)}>{l}</button>
                   ))}
                 </div>
-                {s && !edit && <button className="btn sm" onClick={() => setEdit(true)}>Bearbeiten</button>}
+                {s && !edit && <button className="btn sm" onClick={() => setEdit(true)}>Edit</button>}
               </div>
             </div>
             {!s && !busy && (
               <div className="empty">
-                Noch keine Zusammenfassung.<br /><br />
-                <button className="btn primary" onClick={summarise}>Deutsch und Französisch erstellen</button>
+                No summary yet.<br /><br />
+                <button className="btn primary" onClick={summarise}>Write German and French</button>
               </div>
             )}
-            {busy === 'sum' && <div className="empty">Apertus schreibt die deutsche und die französische Fassung… (ca. 1 Minute)</div>}
+            {busy === 'sum' && <div className="empty">Apertus is writing the German and French versions… (about 1 minute)</div>}
             {s && busy !== 'sum' && (
               <>
                 <div className="row" style={{ margin: '8px 0 14px' }}>
@@ -192,14 +192,14 @@ export default function Detail({ caseId, notify }) {
                 </div>
                 <div className="row spread" style={{ marginTop: 16 }}>
                   <div className="row">
-                    <input placeholder="Anweisung, z.B. 'kürzer' oder 'Fokus auf E. 4'" value={instruction} onChange={(e) => setInstruction(e.target.value)} style={{ minWidth: 280 }} />
-                    <button className="btn" disabled={!!busy} onClick={summarise}>Neu erstellen</button>
+                    <input placeholder="Instruction, e.g. 'shorter' or 'focus on E. 4'" value={instruction} onChange={(e) => setInstruction(e.target.value)} style={{ minWidth: 280 }} />
+                    <button className="btn" disabled={!!busy} onClick={summarise}>Regenerate</button>
                   </div>
                   <div className="row">
-                    <input placeholder="Kommentar zur Änderung / Freigabe" value={comment} onChange={(e) => setComment(e.target.value)} style={{ minWidth: 220 }} />
-                    {edit && <button className="btn" onClick={() => { setEdit(false); setDe(s.summary_de); setFr(s.summary_fr) }}>Abbrechen</button>}
-                    {edit && <button className="btn" disabled={!!busy} onClick={() => save(false)}>Speichern</button>}
-                    <button className="btn primary" disabled={!!busy} onClick={() => save(true)}>Freigeben</button>
+                    <input placeholder="Comment on edit / approval" value={comment} onChange={(e) => setComment(e.target.value)} style={{ minWidth: 220 }} />
+                    {edit && <button className="btn" onClick={() => { setEdit(false); setDe(s.summary_de); setFr(s.summary_fr) }}>Cancel</button>}
+                    {edit && <button className="btn" disabled={!!busy} onClick={() => save(false)}>Save</button>}
+                    <button className="btn primary" disabled={!!busy} onClick={() => save(true)}>Approve</button>
                   </div>
                 </div>
               </>
@@ -208,7 +208,7 @@ export default function Detail({ caseId, notify }) {
 
           {d.suva_example && d.suva_example.source === 'suva' && (
             <div className="card">
-              <h3>Zusammenfassung der Suva (Referenz)</h3>
+              <h3>Suva's own summary (reference)</h3>
               <div className="faint">{d.suva_example.author}</div>
               <div className={`grid ${layout === 'both' ? 'g2' : ''}`} style={{ marginTop: 10 }}>
                 {(layout !== 'fr') && <div className="inset"><Paragraphs text={d.suva_example.text_de} /></div>}
@@ -219,10 +219,10 @@ export default function Detail({ caseId, notify }) {
 
           <div className="card">
             <div className="row spread">
-              <h3>Originalurteil {r.language ? `(${r.language.toUpperCase()})` : ''}</h3>
-              <button className="btn sm" onClick={() => setShowText(!showText)}>{showText ? 'Einklappen' : 'Volltext anzeigen'}</button>
+              <h3>Original ruling {r.language ? `(${r.language.toUpperCase()})` : ''}</h3>
+              <button className="btn sm" onClick={() => setShowText(!showText)}>{showText ? 'Collapse' : 'Show full text'}</button>
             </div>
-            <div className="faint">Zitierte Stellen der Begründung sind markiert.</div>
+            <div className="faint">Passages quoted in the reason are highlighted.</div>
             {showText && <div className="inset source" style={{ marginTop: 12 }}>{body}</div>}
           </div>
         </div>
