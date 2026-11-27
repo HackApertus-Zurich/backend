@@ -1,4 +1,4 @@
-# Technical report — `project name`, [placeholder]
+# Technical report — Urteilsradar, [placeholder]
 
 A deeper write-up than the README: what you built, how it works, and what the
 numbers say.
@@ -11,52 +11,113 @@ numbers say.
 
 ## 1. Summary
 
-The problem, your approach, and the headline result in one paragraph.
+Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings published in a quarter, scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
+
+**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): recall `TBD`, F2 `TBD` at the chosen cutoff; summaries: `TBD` (see section 5).
 
 ## 2. Architecture
 
-Components, data flow, and where each one runs. Put diagrams in `docs/` and
-reference them here.
+```
+bger.ch / entscheidsuche.ch ─► Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Apertus) ─► Verify
+                                   │            │              │                       │                     │
+                                   └────────────┴──────────────┴───────────── SQLite store ◄─────────────────┘
+                                                                                   ▲
+                                                             FastAPI + React UI (lawyer edits, approvals, overrides)
+```
+
+| Stage | Module (`src/urteilsradar/`) | What it does |
+| --- | --- | --- |
+| Crawl | `crawler.py` | Reads the daily publication lists, stores case number, decision and publication date, legal field, subject, URL and full text. Caches raw HTML; can import folders of rulings. |
+| Pre-filter | `prefilter.py` | Recall-first rules: every `8C_` ruling, plus other chambers with accident-insurance signals (Suva as party, UVG/LAA articles, legal field, weighted keywords). Also computes transparent features. |
+| Triage | `triage.py` | Apertus judges each candidate against a rubric distilled from Suva's 60 relevant rulings and returns score, tier, topics, a DE and FR reason, and verbatim quotes with consideration numbers. Quotes not found in the ruling are dropped. Final score = 0.65 × model + 0.25 × features + 0.10 × similarity to Suva's examples. |
+| Summarise | `summarise.py` | Per language: Suva style guide + DE/FR legal glossary + the 3 most similar human summaries (BM25) as examples. Length follows the tier. Rulings longer than the context budget are condensed into key holdings first. |
+| Verify | `verify.py` | Every cited consideration and article must exist in the ruling; the stated outcome must match the dispositive. One automatic correction round on failure; remaining issues are flagged in the UI. |
+| Learn | `feedback.py` | Approved summaries become new style examples; relevance overrides with a note become hints in the triage prompt; thresholds, keywords, style notes and prompts are editable in the UI. |
+| Serve | `api.py`, `src/frontend/` | FastAPI JSON API and a React UI (German, neumorphic design). |
+| Evaluate | `evaluate.py` | Backtest (recall, precision, F2, recall@30, best cutoff) and leave-one-out summary evaluation (ROUGE-L, length ratio, citation accuracy, LLM-as-judge rubric). |
 
 ### Target architecture (mandatory)
 
-State which of the three architectures your project is deployable in, and how
-it meets that constraint:
+**a) On-premise and b) air-gapped.** All components are open source and run in one container (`docker compose up`): Python API, static UI, SQLite file. The only runtime dependencies are the model endpoint and the source of rulings.
 
-- **a) On-premise** — on the organisation's own infrastructure, under its own administration.
-- **b) Air-gapped** — with no external network connection at runtime.
-- **c) Sovereign Swiss cloud** — on a cloud platform operated in Switzerland, under Swiss jurisdiction, with Swiss data residency.
+- **Model:** any OpenAI-compatible server hosting Apertus v1.5 (e.g. vLLM on Suva's own GPUs). Set `LLM_BASE_URL` to it; nothing else changes.
+- **Rulings:** in an air-gapped setup a transfer host fetches the published rulings and the folder is loaded with `python -m urteilsradar import <folder>`.
+- **No other calls:** no telemetry, no external fonts or CDNs, retrieval is local BM25.
+- **c) Sovereign Swiss cloud** works the same way (we used the CSCS-hosted Keera gateway during the hackathon). **Azure:** the container runs unchanged on Azure Container Apps or App Service; SQLite can be swapped for Azure SQL / PostgreSQL through `store.py`, and the endpoint for an Apertus deployment on Azure ML (Switzerland North).
 
-List any external dependencies, and separate build time from runtime.
+| | Build time | Runtime |
+| --- | --- | --- |
+| Python packages (PyPI), npm packages | yes | no (baked into the image) |
+| Model endpoint (`LLM_BASE_URL`) | no | yes |
+| bger.ch / entscheidsuche.ch | no | only for crawling; optional with folder import |
 
 ## 3. Use of Apertus
 
-- **Model:** `e.g. swiss-ai/Apertus-v1.5-8B`
-- **How it is used:** inference | fine-tuning | evaluation | red-teaming | agents / tool use
-- **Where it runs:** `local weights, hosted endpoint, ...`
-
-Prompts, adapters, quantisation, serving stack — whatever a reader needs to
-rebuild your setup.
+- **Model:** `apertus-v1-5-70b` for summaries and verification fixes; `apertus-v1-5-8b` (`LLM_TRIAGE_NAME`) for bulk triage; both v1.5.
+- **How it is used:** inference with structured JSON output (triage), few-shot style transfer (summaries), map-reduce extraction for long rulings, LLM-as-judge for evaluation.
+- **Where it runs:** hosted endpoint, CSCS via the Keera gateway (`https://gateway.keera.ch/api/v1`, OpenAI-compatible, 262k-token context).
+- **Prompts:** in `src/prompts/` (triage rubric, DE and FR style guides, 45-term DE/FR glossary), editable in the UI. Temperature 0 for triage, 0.2 for summaries. All responses are cached in SQLite by a hash of model and messages, so reruns reproduce results.
 
 ## 4. Data
 
-What you used, where it came from, and its licence. Flag anything personal or
-non-redistributable, and keep it out of the repository (see `.gitignore`).
-If data comes from human subjects or contains personal information, describe
-how consent was obtained.
+- **Federal Supreme Court rulings** from bger.ch (and its open-data mirror entscheidsuche.ch): public court decisions, already anonymised by the court. Not committed to the repository; crawled at runtime into `data/` (gitignored).
+- **Suva material** from the challenge repository (`judgements/`): 55 human-written DE/FR summaries and the list of 60 rulings Suva marked relevant in Q4 2025 and Q1 2026. Used as style examples, as triage rubric input and as labels for the backtest.
+- No personal data beyond what the court publishes in anonymised form; no human-subject data.
 
-## 5. Limitations
+## 5. Evaluation
 
-Where it breaks, what you did not test, and known failure modes.
+**Relevance (backtest).** We crawl Q4 2025 + Q1 2026, run the same pipeline and compare with Suva's list.
 
-## 6. Reproducibility
+| Setting | Recall | Precision | F2 |
+| --- | --- | --- | --- |
+| Pre-filter | TBD | TBD | TBD |
+| Tier "high" | TBD | TBD | TBD |
+| Tiers "high" + "moderate" | TBD | TBD | TBD |
+| Best cutoff (score ≥ TBD) | TBD | TBD | TBD |
 
-What a judge needs to get your numbers back: hardware, runtime, seeds, and the
-exact commit.
+**Summaries.** Leave-one-out on Suva rulings we could crawl: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
+| Language | n | ROUGE-L | Length ratio | Citations verified | Judge (facts / holding / style, 1–5) |
+| --- | --- | --- | --- | --- | --- |
+| DE | TBD | TBD | TBD | TBD | TBD |
+| FR | TBD | TBD | TBD | TBD | TBD |
+
+## 6. Limitations
+
+- Suva's list is dated by when Suva wrote the summary, not by publication, so a few labelled rulings fall outside the crawled window; we report them separately.
+- Relevance is learned from 60 positives; topics Suva has not yet summarised are covered only by the rubric and keywords.
+- Summaries are drafts for lawyers to approve, not final legal advice; the verifier checks citations and outcome, not every legal nuance.
+- Italian rulings are summarised in German and French; the source language is not translated first.
+- The bger.ch site may block automated clients from cloud IPs; the open-data mirror and folder import are the fallbacks.
+
+## 7. Reproducibility
+
+```bash
+git clone <this repo> && cd <repo>
+cp .env.example .env          # set LLM_NAME, LLM_BASE_URL, LLM_API_KEY
+docker compose up --build     # UI on http://localhost:8000
+
+# or without Docker (Python 3.11+, Node 20+)
+pip install -r requirements.txt
+npm --prefix src/frontend install && npm --prefix src/frontend run build
+cd src
+python -m urteilsradar init                 # load Suva examples + relevance list
+python -m urteilsradar check                # test the model endpoint
+python -m urteilsradar crawl --from 2025-10-01 --to 2026-06-30
+python -m urteilsradar backtest             # Q4 2025 + Q1 2026 against Suva's list
+python -m urteilsradar run --skip-crawl     # Q2 2026: triage, top-30 summaries, export
+python -m urteilsradar eval-summaries --n 8
+python -m urteilsradar serve                # web app on http://localhost:8000
+```
+
+Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/backtest_*.json`, `outputs/summary_eval.json`. Commit: `TBD`.
 
 ## License
 
 Creative Commons Attribution 4.0 (CC-BY-4.0). All HackApertus projects are open-sourced.
 
 ## References
+
+- Apertus v1.5: https://huggingface.co/swiss-ai/Apertus-v1.5-70B
+- Swiss Federal Supreme Court, case law since 2000: https://www.bger.ch
+- entscheidsuche.ch, open data of Swiss court decisions: https://entscheidsuche.ch
