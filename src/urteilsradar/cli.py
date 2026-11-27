@@ -69,6 +69,8 @@ def cmd_backtest(a):
         triage.run(start=a.start, end=a.end, use_llm=not a.no_llm)
     r = evaluate.backtest(a.start, a.end)
     print(json.dumps({k: v for k, v in r.items() if k != "gold_not_in_crawl"}, indent=2, ensure_ascii=False))
+    if a.csv is not None:
+        print(f"scores: {evaluate.scores_csv(a.start, a.end, a.csv or None)}")
 
 
 def cmd_tune(a):
@@ -142,7 +144,10 @@ def main(argv=None):
     sp.add_argument("--top", type=int, default=30); sp.add_argument("--label"); sp.add_argument("--skip-crawl", action="store_true")
     sp.add_argument("--list-only", action="store_true"); sp.add_argument("--no-llm", action="store_true"); sp.set_defaults(f=cmd_run)
     sp = sub.add_parser("backtest", help="recall / F2 against Suva's Q4 2025 + Q1 2026 list"); window(sp, BACKTEST)
-    sp.add_argument("--skip-triage", action="store_true"); sp.add_argument("--no-llm", action="store_true"); sp.set_defaults(f=cmd_backtest)
+    sp.add_argument("--skip-triage", action="store_true"); sp.add_argument("--no-llm", action="store_true")
+    sp.add_argument("--csv", nargs="?", const="", default=None, metavar="PATH",
+                    help="also write every ruling's score components as CSV (default outputs/backtest_scores_<window>.csv)")
+    sp.set_defaults(f=cmd_backtest)
     sp = sub.add_parser("tune", help="grid-search weights and cutoff for F2 on the backtest (no LLM calls)"); window(sp, BACKTEST)
     sp.add_argument("--apply", action="store_true", help="store the best weights/thresholds and rescore"); sp.set_defaults(f=cmd_tune)
     sub.add_parser("tidy", help="re-join citations split across lines in stored summaries").set_defaults(f=cmd_tidy)
