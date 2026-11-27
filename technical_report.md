@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: judge scores 4.3 to 5.0 of 5 for facts and holding, 3.5 to 4.0 for style (section 5).
+**Headline results** (backtest on Suva's own list for Q4 2025 + Q1 2026, 60 rulings): high tier recall 0.86, F2 0.69 (high + moderate recall 0.98; all 58 kept by the pre-filter); summaries: judge scores 4.3 to 5.0 of 5 for facts and holding, 3.5 to 4.0 for style (section 6).
 
 ## 2. Architecture
 
@@ -54,20 +54,52 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 | Model endpoint (`LLM_BASE_URL`) | no | yes |
 | bger.ch / entscheidsuche.ch | no | only for crawling; optional with folder import |
 
-## 3. Use of Apertus
+## 3. Methodology: how a ruling is classified
+
+Every number on screen can be traced back to its parts: the ruling page shows the breakdown below, and *Relevanz & Stil* lets lawyers change the weights.
+
+**Step 1: pre-filter (rules, must lose nothing).** A ruling goes on if it is from chamber 8C (accident insurance), names Suva as a party, falls in the accident-insurance legal field, cites a UVG/UVV (LAA/OLAA) article, or comes from a neighbouring chamber (9C, 4A, 2C, 1C, 6B) with a weighted keyword score ≥ 6. In the backtest it keeps 621 of 3,934 rulings and all 58 of Suva's, so it never decides what is relevant, only what the model reads. Rejected rulings keep at most 20 points.
+
+**Step 2: rule score (0–100, transparent).** Suva party +30, accident-insurance field +20, IV ruling on invalidity or evidence +10, chamber 8C +10, UVG articles ×4 (max 25), weighted terms such as *Integritätsentschädigung* or *status quo sine* ×0.6 (max 25), only procedural (inadmissibility) −25, off-topic terms up to −20.
+
+**Step 3: Apertus judgement (0–100).** The model reads the ruling with a rubric distilled from Suva's 60 relevant rulings and returns three sub-scores: overall relevance, fit with Suva practice and guidance value for future cases. The model score is their mean. It also returns topics and a DE/FR reason with verbatim quotes. A quote that is not literally in the ruling is dropped. If the answer cannot be parsed after a retry, the score falls back to rules and similarity (0.85 × rules + 0.15 × similarity).
+
+**Step 4: similarity (0–100).** BM25 similarity of the ruling to Suva's 55 human summaries, scaled ×4 and capped at 100.
+
+**Step 5: score and tier.** Score = 0.65 × model + 0.25 × rules + 0.10 × similarity. *High* ≥ 64, *moderate* ≥ 45, otherwise *low*. Example 8C_516/2025: 0.65 × 82 + 0.25 × 100 + 0.10 × 100 = 88.5, high.
+
+**Confidence and edge cases.** Confidence = 100 × (½ agreement + ½ margin). Agreement = 1 − |model − rules| / 100 (0.4 if the model gave no answer). Margin = distance to the nearest cutoff, full at 12 points. A ruling is flagged *Grenzfall* when it is within 3 points of a cutoff, when model and rules differ by ≥ 50 points, when there is no model answer, when the pre-filter rejected it despite Suva or UVG signals, when a lawyer re-tiered it, or when confidence is below 40. In Q2 that is 38 of the 119 high and moderate rulings. The triage list filters on it so lawyers read the uncertain cases first.
+
+**Adjustable weights, honestly.** Sliders change the three weights and both cutoffs. Before anything is saved, the page recomputes recall, precision and F2 on Suva's Q4 2025 + Q1 2026 list and the Q2 tier counts, without new model calls. We do not auto-tune: a grid search overfits with ~30 positives per quarter (section 6).
+
+**Prompt and rubric versions** are tracked in `docs/prompt_changelog.json` and shown in the UI, each with its reason and measured effect:
+
+| Version | Change | Effect |
+| --- | --- | --- |
+| Triage v1 | rubric from Suva's 60 rulings | recall high 0.69, F2 0.65; 16 of 18 misses were IV rulings |
+| Triage v2 | IV rulings on invalidity count, retries, procedural −25 | recall 0.74, high + moderate 0.95 |
+| Triage v3 | three sub-scores incl. guidance value, Suva oppositions exempt | recall 0.86, F2 0.69, high + moderate 0.98 |
+| Summary v2 | word targets from Suva medians, varied FR openings | DE citations only 1.9 / 5 |
+| Summary v3 | shortening round, cited considerations and BGE required | DE citations 2.6, holding 4.75; FR holding 5.0 |
+
+**Lawyers in the loop, four eyes.** Each person enters their name. Every edit, approval, re-tiering and review is logged with who, when, what changed and a comment (why). A second lawyer can agree or disagree independently. A ruling counts as *geprüft* (✓) after one person and *doppelt geprüft* (✓✓) after two different people agree with no objection. Any objection marks it *umstritten*. Approved summaries become style examples; re-tierings with a reason become hints in the triage prompt.
+
+**Were all rulings retrieved?** We crawled 6,030 Federal Supreme Court rulings decided October 2025 to June 2026 from entscheidsuche.ch (the open-data mirror of bger.ch, with bger.ch as fallback). 58 of the 60 entries on Suva's list are in this set. The 2 missing are not Federal Supreme Court rulings (a cantonal decision and an incomplete number). The KPI page shows the counts per month.
+
+## 4. Use of Apertus
 
 - **Model:** `apertus-v1-5-70b` for summaries and verification fixes; `apertus-v1-5-8b` (`LLM_TRIAGE_NAME`) for bulk triage; both v1.5.
 - **How it is used:** inference with structured JSON output (triage), few-shot style transfer (summaries), map-reduce extraction for long rulings, LLM-as-judge for evaluation.
 - **Where it runs:** hosted endpoint, CSCS via the Keera gateway (`https://gateway.keera.ch/api/v1`, OpenAI-compatible, 262k-token context).
 - **Prompts:** in `src/prompts/` (triage rubric, DE and FR style guides, 45-term DE/FR glossary), editable in the UI. Temperature 0 for triage, 0.2 for summaries. All responses are cached in SQLite by a hash of model and messages, so reruns reproduce results.
 
-## 4. Data
+## 5. Data
 
 - **Federal Supreme Court rulings** from bger.ch (and its open-data mirror entscheidsuche.ch): public court decisions, already anonymised by the court. Not committed to the repository; crawled at runtime into `data/` (gitignored).
 - **Suva material** from the challenge repository (`judgements/`): 55 human-written DE/FR summaries and the list of 60 rulings Suva marked relevant in Q4 2025 and Q1 2026. Used as style examples, as triage rubric input and as labels for the backtest.
 - No personal data beyond what the court publishes in anonymised form; no human-subject data.
 
-## 5. Evaluation
+## 6. Evaluation
 
 **Relevance (backtest).** We crawl Q4 2025 + Q1 2026, run the same pipeline and compare with Suva's list.
 
@@ -82,7 +114,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 
 **Did we overfit?** We grid-searched the score weights and cutoff (`python -m urteilsradar tune`). In-sample, the best setting reaches F2 0.712, but fitting on one quarter and testing on the other gives only F2 0.60 to 0.66, and the fitted weights differ strongly between folds. With about 30 positives per quarter that is overfitting, so we keep the fixed default weights (0.65 model, 0.25 features, 0.10 similarity) and cutoff 64.
 
-**Summaries.** Leave-one-out on Suva rulings we could crawl: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
+**Summaries.** Leave-one-out on Suva rulings we could crawl, the same test for both languages: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
 | Language | n | ROUGE-L | Length ratio | Citations verified | Judge (facts / holding / style, 1–5) |
 | --- | --- | --- | --- | --- | --- |
@@ -93,7 +125,7 @@ Judge: Apertus 70B compares each of our summaries with Suva's own summary of the
 
 **Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 80 rated high (the hit list, sorted by score), 39 moderate; DE + FR summaries for the top 40 plus one added on demand.
 
-## 6. Limitations
+## 7. Limitations
 
 - Suva files rulings by quarter of the decision date, and many are published weeks later; a crawl run right after a quarter ends can miss late publications, so the crawl should be repeated about 6 weeks after the quarter.
 - Relevance is learned from 60 positives; topics Suva has not yet summarised are covered only by the rubric and keywords.
@@ -101,7 +133,7 @@ Judge: Apertus 70B compares each of our summaries with Suva's own summary of the
 - Italian rulings are summarised in German and French; the source language is not translated first.
 - The bger.ch site may block automated clients from cloud IPs; the open-data mirror and folder import are the fallbacks.
 
-## 7. Reproducibility
+## 8. Reproducibility
 
 ```bash
 git clone <this repo> && cd <repo>
