@@ -1,0 +1,1247 @@
+{
+ "date": "2026-11-27",
+ "protocol": "Why this exists. The relevance prompt, the score weights (0.65 Apertus / 0.25 rules / 0.10 similarity) and the\n'high' cutoff (64) were all chosen while looking at Suva's 60 labelled rulings of Q4 2025 + Q1 2026. A recall\nmeasured on those same 60 is therefore optimistic. This module reports three numbers side by side:",
+ "windows": {
+  "in_sample": [
+   "2025-10-01",
+   "2026-03-31"
+  ],
+  "held_out": [
+   "2025-07-01",
+   "2025-09-30"
+  ]
+ },
+ "sizes": {
+  "q4_rulings": 1930,
+  "q4_gold": 27,
+  "q1_rulings": 2004,
+  "q1_gold": 31,
+  "q3_rulings": 1749,
+  "q3_gold": 23,
+  "q3_gate_pass": 266,
+  "q3_apertus_scored": 0
+ },
+ "configs": {
+  "full blend": {
+   "weights": {
+    "llm": 0.65,
+    "features": 0.25,
+    "similarity": 0.1
+   },
+   "cutoff": 64.0,
+   "cutoff_source": "shipped (tuned on Q4+Q1)",
+   "in_sample": {
+    "predicted": 133,
+    "gold": 58,
+    "tp": 50,
+    "precision": 0.376,
+    "recall": 0.862,
+    "f2": 0.685,
+    "recall_ci": [
+     0.751,
+     0.928
+    ],
+    "f2_ci": [
+     0.614,
+     0.756
+    ]
+   },
+   "cross_quarter": {
+    "fit_q4_test_q1": {
+     "weights": {
+      "llm": 0.7,
+      "features": 0.1,
+      "similarity": 0.2
+     },
+     "cutoff": 80,
+     "predicted": 60,
+     "gold": 31,
+     "tp": 22,
+     "precision": 0.367,
+     "recall": 0.71,
+     "f2": 0.598
+    },
+    "fit_q1_test_q4": {
+     "weights": {
+      "llm": 0.4,
+      "features": 0.3,
+      "similarity": 0.3
+     },
+     "cutoff": 74,
+     "predicted": 35,
+     "gold": 27,
+     "tp": 19,
+     "precision": 0.543,
+     "recall": 0.704,
+     "f2": 0.664
+    },
+    "pooled": {
+     "predicted": 95,
+     "gold": 58,
+     "tp": 41,
+     "precision": 0.432,
+     "recall": 0.707,
+     "f2": 0.627,
+     "recall_ci": [
+      0.58,
+      0.808
+     ],
+     "f2_ci": [
+      0.528,
+      0.714
+     ]
+    }
+   },
+   "threshold_free_in": {
+    "recall_at_30_per_quarter": 0.621,
+    "average_precision": 0.548
+   },
+   "in_sample_recall_summarised_only": {
+    "gold": 31,
+    "tp": 27,
+    "recall": 0.871,
+    "recall_ci": [
+     0.711,
+     0.949
+    ]
+   },
+   "held_out_q3": "pending: Q3 2025 not yet scored by Apertus"
+  },
+  "Apertus only": {
+   "weights": {
+    "llm": 1.0,
+    "features": 0.0,
+    "similarity": 0.0
+   },
+   "cutoff": 67,
+   "cutoff_source": "F2-best on Q4+Q1",
+   "in_sample": {
+    "predicted": 128,
+    "gold": 58,
+    "tp": 49,
+    "precision": 0.383,
+    "recall": 0.845,
+    "f2": 0.681,
+    "recall_ci": [
+     0.731,
+     0.916
+    ],
+    "f2_ci": [
+     0.609,
+     0.753
+    ]
+   },
+   "cross_quarter": {
+    "fit_q4_test_q1": {
+     "weights": {
+      "llm": 1.0,
+      "features": 0.0,
+      "similarity": 0.0
+     },
+     "cutoff": 74,
+     "predicted": 66,
+     "gold": 31,
+     "tp": 22,
+     "precision": 0.333,
+     "recall": 0.71,
+     "f2": 0.579
+    },
+    "fit_q1_test_q4": {
+     "weights": {
+      "llm": 1.0,
+      "features": 0.0,
+      "similarity": 0.0
+     },
+     "cutoff": 47,
+     "predicted": 91,
+     "gold": 27,
+     "tp": 27,
+     "precision": 0.297,
+     "recall": 1.0,
+     "f2": 0.678
+    },
+    "pooled": {
+     "predicted": 157,
+     "gold": 58,
+     "tp": 49,
+     "precision": 0.312,
+     "recall": 0.845,
+     "f2": 0.63,
+     "recall_ci": [
+      0.731,
+      0.916
+     ],
+     "f2_ci": [
+      0.561,
+      0.699
+     ]
+    }
+   },
+   "threshold_free_in": {
+    "recall_at_30_per_quarter": 0.431,
+    "average_precision": 0.407
+   },
+   "in_sample_recall_summarised_only": {
+    "gold": 31,
+    "tp": 26,
+    "recall": 0.839,
+    "recall_ci": [
+     0.674,
+     0.929
+    ]
+   },
+   "held_out_q3": "pending: Q3 2025 not yet scored by Apertus"
+  },
+  "rules only": {
+   "weights": {
+    "llm": 0.0,
+    "features": 1.0,
+    "similarity": 0.0
+   },
+   "cutoff": 54,
+   "cutoff_source": "F2-best on Q4+Q1",
+   "in_sample": {
+    "predicted": 96,
+    "gold": 58,
+    "tp": 42,
+    "precision": 0.438,
+    "recall": 0.724,
+    "f2": 0.64,
+    "recall_ci": [
+     0.598,
+     0.822
+    ],
+    "f2_ci": [
+     0.543,
+     0.725
+    ]
+   },
+   "cross_quarter": {
+    "fit_q4_test_q1": {
+     "weights": {
+      "llm": 0.0,
+      "features": 1.0,
+      "similarity": 0.0
+     },
+     "cutoff": 54,
+     "predicted": 57,
+     "gold": 31,
+     "tp": 23,
+     "precision": 0.404,
+     "recall": 0.742,
+     "f2": 0.635
+    },
+    "fit_q1_test_q4": {
+     "weights": {
+      "llm": 0.0,
+      "features": 1.0,
+      "similarity": 0.0
+     },
+     "cutoff": 53,
+     "predicted": 40,
+     "gold": 27,
+     "tp": 19,
+     "precision": 0.475,
+     "recall": 0.704,
+     "f2": 0.642
+    },
+    "pooled": {
+     "predicted": 97,
+     "gold": 58,
+     "tp": 42,
+     "precision": 0.433,
+     "recall": 0.724,
+     "f2": 0.638,
+     "recall_ci": [
+      0.598,
+      0.822
+     ],
+     "f2_ci": [
+      0.541,
+      0.723
+     ]
+    }
+   },
+   "threshold_free_in": {
+    "recall_at_30_per_quarter": 0.517,
+    "average_precision": 0.514
+   },
+   "in_sample_recall_summarised_only": {
+    "gold": 31,
+    "tp": 23,
+    "recall": 0.742,
+    "recall_ci": [
+     0.568,
+     0.863
+    ]
+   },
+   "held_out_q3": {
+    "predicted": 65,
+    "gold": 23,
+    "tp": 16,
+    "precision": 0.246,
+    "recall": 0.696,
+    "f2": 0.51,
+    "recall_ci": [
+     0.491,
+     0.844
+    ],
+    "f2_ci": [
+     0.367,
+     0.629
+    ],
+    "note": "precision and F2 are lower bounds: only summarised Q3 rulings are labelled",
+    "recall_at_30": 0.478,
+    "recall_at_60": 0.652,
+    "average_precision_lower_bound": 0.293,
+    "missed": [
+     "4A_106/2025",
+     "8C_145/2025",
+     "8C_184/2025",
+     "8C_241/2025",
+     "8C_44/2025",
+     "8C_455/2025",
+     "9C_581/2024"
+    ]
+   }
+  },
+  "rules + similarity": {
+   "weights": {
+    "llm": 0.0,
+    "features": 0.85,
+    "similarity": 0.15
+   },
+   "cutoff": 61,
+   "cutoff_source": "F2-best on Q4+Q1",
+   "in_sample": {
+    "predicted": 96,
+    "gold": 58,
+    "tp": 42,
+    "precision": 0.438,
+    "recall": 0.724,
+    "f2": 0.64,
+    "recall_ci": [
+     0.598,
+     0.822
+    ],
+    "f2_ci": [
+     0.543,
+     0.725
+    ]
+   },
+   "cross_quarter": {
+    "fit_q4_test_q1": {
+     "weights": {
+      "llm": 0.0,
+      "features": 0.85,
+      "similarity": 0.15
+     },
+     "cutoff": 36,
+     "predicted": 121,
+     "gold": 31,
+     "tp": 28,
+     "precision": 0.231,
+     "recall": 0.903,
+     "f2": 0.571
+    },
+    "fit_q1_test_q4": {
+     "weights": {
+      "llm": 0.0,
+      "features": 0.85,
+      "similarity": 0.15
+     },
+     "cutoff": 60,
+     "predicted": 40,
+     "gold": 27,
+     "tp": 19,
+     "precision": 0.475,
+     "recall": 0.704,
+     "f2": 0.642
+    },
+    "pooled": {
+     "predicted": 161,
+     "gold": 58,
+     "tp": 47,
+     "precision": 0.292,
+     "recall": 0.81,
+     "f2": 0.598,
+     "recall_ci": [
+      0.691,
+      0.891
+     ],
+     "f2_ci": [
+      0.521,
+      0.668
+     ]
+    }
+   },
+   "threshold_free_in": {
+    "recall_at_30_per_quarter": 0.517,
+    "average_precision": 0.514
+   },
+   "in_sample_recall_summarised_only": {
+    "gold": 31,
+    "tp": 23,
+    "recall": 0.742,
+    "recall_ci": [
+     0.568,
+     0.863
+    ]
+   },
+   "held_out_q3": {
+    "predicted": 58,
+    "gold": 23,
+    "tp": 14,
+    "precision": 0.241,
+    "recall": 0.609,
+    "f2": 0.467,
+    "recall_ci": [
+     0.408,
+     0.778
+    ],
+    "f2_ci": [
+     0.31,
+     0.608
+    ],
+    "note": "precision and F2 are lower bounds: only summarised Q3 rulings are labelled",
+    "recall_at_30": 0.478,
+    "recall_at_60": 0.652,
+    "average_precision_lower_bound": 0.293,
+    "missed": [
+     "4A_106/2025",
+     "8C_135/2025",
+     "8C_145/2025",
+     "8C_184/2025",
+     "8C_241/2025",
+     "8C_318/2025",
+     "8C_44/2025",
+     "8C_455/2025",
+     "9C_581/2024"
+    ]
+   }
+  }
+ },
+ "gate": {
+  "in_sample": {
+   "predicted": 621,
+   "gold": 58,
+   "tp": 58,
+   "precision": 0.093,
+   "recall": 1.0,
+   "f2": 0.34
+  },
+  "held_out_q3": {
+   "predicted": 266,
+   "gold": 23,
+   "tp": 23,
+   "precision": 0.086,
+   "recall": 1.0,
+   "f2": 0.321
+  }
+ },
+ "errors": {
+  "missed_in_sample": [
+   {
+    "case_id": "8C_368/2025",
+    "label": "relevant",
+    "decision_date": "2026-01-06",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (procédure de première instance; condition de recevabilité)",
+    "score": 63.8,
+    "apertus": 50.0,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass eine Einsprache gegen eine reine Vollzugsverfügung (hier: Berechnung der Rente nach rechtskräftig festgestelltem Invaliditätsgrad) unzulässig ist, wenn sie sich auf Punkte bezieht, die bereits rechtskräftig entschieden wurden. Es präzisiert die Bindungswirkung früherer Ent"
+   },
+   {
+    "case_id": "8C_272/2025",
+    "label": "relevant",
+    "decision_date": "2026-02-11",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung (Invalidenrente)",
+    "score": 63.6,
+    "apertus": 66.7,
+    "rules": 41.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Rechtsprechung zum Beweiswert polydisziplinärer Gutachten und zur Zumutbarkeit von Tätigkeiten trotz psychischer und somatischer Einschränkungen. Es präzisiert zudem die Anwendung der LSE-Tabellen, indem es die Einstufung im Kompetenzniveau 2 für einen ehemals kaufmännisch/b"
+   },
+   {
+    "case_id": "8C_231/2025",
+    "label": "relevant",
+    "decision_date": "2026-01-29",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung",
+    "score": 59.5,
+    "apertus": 55.0,
+    "rules": 55.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass eine Einsprache gegen eine Leistungseinstellung eine minimale sachbezogene Begründung enthalten muss und eine Nachfrist nur bei gutem Glauben und fehlender Aktenkenntnis gewährt wird. Für die Suva ist dies relevant, weil es die Anforderungen an die Einsprachebegründung und"
+   },
+   {
+    "case_id": "8C_314/2025",
+    "label": "relevant",
+    "decision_date": "2026-02-09",
+    "legal_field": "Assurance-invalidité",
+    "subject": "Assurance-invalidité (allocation pour impotent)",
+    "score": 58.8,
+    "apertus": 66.7,
+    "rules": 21.8,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil klärt präzise, dass das Anlegen von medizinisch verordneten Kompressionsstrümpfen als Teil des Aktes 'sich ankleiden' gilt und nicht als medizinische Pflege. Es bestätigt die Pflicht zur Abklärung von Hilfsmitteln und verneint eine Bindungswirkung von Verwaltungsweisungen, was für die Suv"
+   },
+   {
+    "case_id": "8C_535/2024",
+    "label": "relevant",
+    "decision_date": "2025-11-10",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung",
+    "score": 54.1,
+    "apertus": 58.3,
+    "rules": 24.8,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Verwertbarkeit einer 100%igen Home-Office-Arbeitsfähigkeit auf dem ausgeglichenen Arbeitsmarkt, sofern sporadische Präsenz am Arbeitsort in Begleitung möglich ist. Für die Suva ist dies relevant, da die Invaliditätsbemessung nach ATSG auch im UVG gilt und die Frage der Verwe"
+   },
+   {
+    "case_id": "9C_690/2024",
+    "label": "relevant",
+    "decision_date": "2025-10-29",
+    "legal_field": "Assurance-invalidité",
+    "subject": "Assurance-invalidité (évaluation de l'invalidité)",
+    "score": 51.6,
+    "apertus": 56.7,
+    "rules": 19.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Rechtsprechung, dass versicherungsinterne medizinische Berichte beweistauglich sein können, wenn sie schlüssig sind und keine Zweifel bestehen. Es präzisiert, dass die fehlende persönliche Untersuchung eines SMR-Arztes nicht per se die Beweiskraft mindert. Für die Suva ist r"
+   },
+   {
+    "case_id": "9C_145/2025",
+    "label": "relevant",
+    "decision_date": "2026-03-16",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung",
+    "score": 50.7,
+    "apertus": 50.0,
+    "rules": 32.8,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Bedeutung des Beweiswerts von Gerichtsgutachten und präzisiert die Eintretensvoraussetzungen für die Anfechtung von Rückweisungsentscheiden. Für die Suva ist relevant, dass Rückweisungen zur weiteren Abklärung des Invalideneinkommens (hier Lohn während Weiterbeschäftigung) n"
+   },
+   {
+    "case_id": "9C_65/2025",
+    "label": "relevant",
+    "decision_date": "2026-01-29",
+    "legal_field": "Assicurazione per l'invalidità",
+    "subject": "Assicurazione per l'invalidità (diniego di giustizia e ritardata giustizia; spese giudiziarie in procedura cantonale)",
+    "score": 33.8,
+    "apertus": 30.0,
+    "rules": 17.2,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil betrifft primär die Kostenfrage bei einem Rechtsmittelverfahren wegen verfahrensrechtlicher Rügen (Denegata/ritardata giustizia) und nicht die materiellen Leistungsansprüche der Unfallversicherung. Es präzisiert zwar die Rechtsprechung zur Kostenfreiheit bei solchen Verfahren, hat aber ke"
+   }
+  ],
+  "top_false_positives_in_sample": [
+   {
+    "case_id": "8C_361/2025",
+    "label": "not on list",
+    "decision_date": "2026-03-11",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung",
+    "score": 89.5,
+    "apertus": 85.0,
+    "rules": 97.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass reine Aktenbeurteilungen versicherungsinterner Ärzte bei geäusserten Zweifeln und unvollständiger Aktenlage nicht genügen. Die Suva muss bei widersprüchlichen medizinischen Einschätzungen und unklarer Kausalität eine externe handchirurgische Begutachtung veranlassen, bevor"
+   },
+   {
+    "case_id": "8C_151/2025",
+    "label": "not on list",
+    "decision_date": "2025-11-03",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Integritätsentschädigung)",
+    "score": 88.5,
+    "apertus": 82.3,
+    "rules": 100.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert, dass eine Integritätsentschädigung auf dem aktuellen medizinischen Befund basiert und voraussehbare Verschlimmerungen bereits berücksichtigt werden müssen. Es bestätigt, dass versicherungsinterne Ärzte beweistauglich sind, wenn ihre Einschätzungen schlüssig sind, und dass priv"
+   },
+   {
+    "case_id": "8C_500/2025",
+    "label": "not on list",
+    "decision_date": "2026-03-02",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Berufskrankheit)",
+    "score": 88.0,
+    "apertus": 82.7,
+    "rules": 97.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert die Anforderungen an die Anerkennung einer Berufskrankheit bei HWS-Beschwerden nach häufigem Tragen schwerer Lasten und bestätigt die Bindungswirkung versicherungsinterner ärztlicher Beurteilungen bei fehlenden Zweifeln. Es setzt klare Massstäbe für die Suva bei der Prüfung von"
+   },
+   {
+    "case_id": "8C_201/2025",
+    "label": "not on list",
+    "decision_date": "2026-03-25",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
+    "score": 86.8,
+    "apertus": 82.3,
+    "rules": 93.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Pflicht der Suva, bei unklarer medizinischer Ausgangslage den Sachverhalt mittels externer Begutachtung abzuklären, bevor Leistungen eingestellt werden. Es präzisiert, dass fehlende organisch nachweisbare Befunde nicht automatisch einen Fallabschluss rechtfertigen, wenn Zwei"
+   },
+   {
+    "case_id": "8C_308/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-04",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Invalidenrente)",
+    "score": 86.8,
+    "apertus": 82.3,
+    "rules": 93.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass bei divergierenden medizinischen Einschätzungen und widersprüchlichen Ergebnissen aus Eingliederungsmassnahmen nicht auf versicherungsinterne Berichte abgestellt werden darf, ohne diese ärztlich zu verifizieren. Es verpflichtet die Suva, Parteigutachten und Eingliederungsb"
+   },
+   {
+    "case_id": "8C_56/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-09",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
+    "score": 85.8,
+    "apertus": 82.3,
+    "rules": 89.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass bei widersprüchlichen medizinischen Einschätzungen zur Unfallkausalität nicht ohne Weiteres auf versicherungsinterne Aktenberichte abgestellt werden darf. Es verpflichtet die Suva, bei auch nur geringen Zweifeln an versicherungsinternen Beurteilungen externe Gutachten einz"
+   },
+   {
+    "case_id": "8C_679/2024",
+    "label": "not on list",
+    "decision_date": "2025-10-03",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang, Noven)",
+    "score": 85.8,
+    "apertus": 82.3,
+    "rules": 89.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Rechtsprechung zum Beweiswert versicherungsinterner medizinischer Berichte und zum strengen Novenverbot im Beschwerdeverfahren. Es präzisiert, dass nachgewiesene Vorzustände und fehlende organische Befunde den Wegfall der Unfallkausalität begründen und die Adäquanzprüfung na"
+   },
+   {
+    "case_id": "8C_458/2025",
+    "label": "not on list",
+    "decision_date": "2025-11-18",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung",
+    "score": 85.2,
+    "apertus": 85.0,
+    "rules": 80.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil klärt präzise, dass das Notstandsabkommen seit Inkrafttreten der neuen Fassung von Art. 73 Abs. 2 UVG per 1. Januar 2017 neben der gesetzlichen Zuweisungspflicht der Ersatzkasse keine Geltung mehr hat. Es bestätigt die hoheitliche Natur der Zuweisung und die Pflicht der Ersatzkasse, für e"
+   },
+   {
+    "case_id": "8C_125/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-03",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
+    "score": 85.2,
+    "apertus": 80.0,
+    "rules": 93.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Rechtsprechung zur Adäquanzprüfung bei psychischen Unfallfolgen nach HWS-Distorsion und präzisiert, dass ein stabiler Gesundheitszustand auch dann angenommen werden kann, wenn noch eine Behandlungsbedürftigkeit besteht, solange keine namhafte Besserung der Arbeitsfähigkeit m"
+   },
+   {
+    "case_id": "8C_384/2025",
+    "label": "not on list",
+    "decision_date": "2026-01-07",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (rente d'invalidité; atteinte à l'intégrité)",
+    "score": 84.8,
+    "apertus": 82.3,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert die Anwendung von Art. 28 Abs. 4 UVV bei fortgeschrittenem Alter und bestätigt, dass bei fehlender Verwertung der Restarbeitsfähigkeit trotz medizinisch zumutbarer Tätigkeit das Einkommen eines Versicherten mittleren Alters heranzuziehen ist. Es bestätigt zudem die Rechtsprechu"
+   },
+   {
+    "case_id": "8C_555/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-10",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Prämien)",
+    "score": 84.8,
+    "apertus": 82.3,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Aufrechnung von Lohnzahlungen an inaktive Gesellschaften als massgebenden Lohn bei der Prämienberechnung, wenn diese als Beitragsumgehung zu werten sind. Es präzisiert, dass fehlende Geschäftstätigkeit und das Gesamtbild der Abwicklung für die sozialversicherungsrechtliche Q"
+   },
+   {
+    "case_id": "8C_803/2023",
+    "label": "not on list",
+    "decision_date": "2026-03-27",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung (Arbeitsunfähigkeit; Erwerbsunfähigkeit)",
+    "score": 84.0,
+    "apertus": 85.0,
+    "rules": 75.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass Observationsergebnisse allein keine genügende Grundlage für die Verneinung einer Arbeitsunfähigkeit bilden. Es verlangt eine vertiefte Prüfung anhand der Indikatoren gemäss BGE 141 V 281, wenn Hinweise auf Inkonsistenzen bestehen. Die Suva muss bei unklaren Schmerzfällen e"
+   },
+   {
+    "case_id": "8C_221/2025",
+    "label": "not on list",
+    "decision_date": "2025-11-10",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (indemnité pour atteinte à l'intégrité)",
+    "score": 83.2,
+    "apertus": 80.0,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert die Anforderungen an den Beweiswert von Gerichtsgutachten und versicherungsinternen ärztlichen Einschätzungen bei der Beurteilung des Anspruchs auf eine Integritätsentschädigung. Es bestätigt, dass eine reine abweichende Einschätzung eines Parteigutachtens ein Gerichtsgutachten"
+   },
+   {
+    "case_id": "8C_514/2025",
+    "label": "not on list",
+    "decision_date": "2026-03-24",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
+    "score": 83.2,
+    "apertus": 80.0,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Leistungseinstellung der Suva bei fehlendem unfallkausalem Kausalzusammenhang nach drei Monaten und bekräftigt die Beweiskraft versicherungsinterner ärztlicher Beurteilungen sowie die Zulässigkeit der antizipierten Beweiswürdigung. Es präzisiert, dass fehlende Vorunfallbesch"
+   },
+   {
+    "case_id": "8C_382/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-26",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (rechute)",
+    "score": 83.2,
+    "apertus": 80.0,
+    "rules": 85.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass eine Rechute nur Leistungen auslöst, wenn eine wesentliche Verschlechterung des unfallkausalen Zustands mit überwiegender Wahrscheinlichkeit erstellt ist. Es präzisiert, dass die Suva auf die Einschätzung ihrer versicherungsinternen Ärzte abstellen darf, solange keine konk"
+   },
+   {
+    "case_id": "8C_181/2025",
+    "label": "not on list",
+    "decision_date": "2026-01-15",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung (Invalidenrente; Meldepflichtverletzung)",
+    "score": 81.9,
+    "apertus": 82.3,
+    "rules": 73.4,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die rückwirkende Rentenaufhebung bei Meldepflichtverletzung und verneint eine invalidisierende Depression aufgrund widersprüchlichen Verhaltens im Observationsmaterial. Es präzisiert, dass eine wesentliche Verbesserung bereits bei 80%iger Arbeitsfähigkeit ausreicht und Observati"
+   },
+   {
+    "case_id": "8C_306/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-04",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung (Invalidenrente)",
+    "score": 80.8,
+    "apertus": 80.0,
+    "rules": 75.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Befristung einer Invalidenrente, weil nach Abschluss der Eingliederungsmassnahmen kein rentenbegründender Invaliditätsgrad mehr vorlag. Es präzisiert, dass bei zumutbarer Arbeitsfähigkeit in angepasster Tätigkeit und ohne rentenbegründende Erwerbseinbusse kein Rentenanspruch"
+   },
+   {
+    "case_id": "8C_489/2024",
+    "label": "not on list",
+    "decision_date": "2026-02-04",
+    "legal_field": "Invalidenversicherung",
+    "subject": "Invalidenversicherung (Invalidenrente; Revision)",
+    "score": 80.7,
+    "apertus": 82.3,
+    "rules": 68.6,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert, dass bei langjährigem Rentenbezug und fortgeschrittenem Alter Eingliederungsmassnahmen grundsätzlich vor Rentenaufhebung nötig sind, jedoch entfallen, wenn die subjektive Eingliederungsfähigkeit fehlt (krankheitsbedingte Überzeugung der Arbeitsunfähigkeit). Es bestätigt, dass "
+   },
+   {
+    "case_id": "8C_512/2025",
+    "label": "not on list",
+    "decision_date": "2025-12-17",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Fallabschluss)",
+    "score": 78.3,
+    "apertus": 82.3,
+    "rules": 59.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Leistungseinstellung per Fallabschluss und bekräftigt die hohe Beweiskraft von externen Gutachten gegenüber versicherungsinternen Aktenbeurteilungen, wenn diese widersprüchlich sind. Es präzisiert, dass redaktionelle Fehler im Gutachten nicht dessen Beweiswert mindern und da"
+   },
+   {
+    "case_id": "8C_246/2025",
+    "label": "not on list",
+    "decision_date": "2026-03-02",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Invalidenrente)",
+    "score": 78.3,
+    "apertus": 82.3,
+    "rules": 59.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert die Rechtsprechung zur Anpassung des Valideneinkommens an die branchenspezifische Nominallohnentwicklung und bestätigt, dass bei der Lohnentwicklung geschlechtsspezifisch und nach Wirtschaftszweig zu differenzieren ist. Für die Suva ist dies von zentraler Bedeutung, da es die B"
+   },
+   {
+    "case_id": "8C_9/2025",
+    "label": "not on list",
+    "decision_date": "2026-01-19",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Unfallähnliche Körperschädigung)",
+    "score": 78.2,
+    "apertus": 82.3,
+    "rules": 58.6,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt, dass eine unfallähnliche Körperschädigung nur dann leistungspflichtig ist, wenn sie nicht vorwiegend auf Abnützung oder Erkrankung zurückzuführen ist. Es präzisiert, dass bereits vorbestehende Kniebeschwerden und eine hohe sportliche Belastung die Annahme einer unfallähnlichen "
+   },
+   {
+    "case_id": "9C_406/2025",
+    "label": "not on list",
+    "decision_date": "2025-10-28",
+    "legal_field": "Assicurazione per l'invalidità",
+    "subject": "Assicurazione per l'invalidità (rendita d'invalidità)",
+    "score": 77.7,
+    "apertus": 82.3,
+    "rules": 56.8,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die hohe Beweiskraft versicherungsinterner medizinischer Einschätzungen und die Zurückhaltung gegenüber abweichenden Berichten behandelnder Ärzte. Es präzisiert, dass auch Erkenntnisse aus anderen Versicherungsverfahren (inkl. Suva) und aus Strafverfahren bei der Beurteilung der"
+   },
+   {
+    "case_id": "8C_564/2025",
+    "label": "not on list",
+    "decision_date": "2026-03-13",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (lien de causalité)",
+    "score": 77.3,
+    "apertus": 82.3,
+    "rules": 55.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil klärt, dass die Einstellung der Heilbehandlung und die Prüfung des Rentenanspruchs nach Art. 19 Abs. 1 UVG untrennbar sind. Die Vorinstanz hat den Anspruch auf Invalidenrente und Integritätsentschädigung nicht geprüft, obwohl dies zwingend erforderlich war. Für die Suva bedeutet dies, das"
+   },
+   {
+    "case_id": "9C_43/2025",
+    "label": "not on list",
+    "decision_date": "2026-01-29",
+    "legal_field": "9C_43/2025",
+    "subject": "9C_43/2025",
+    "score": 77.3,
+    "apertus": 82.3,
+    "rules": 55.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert, dass eine unterschiedliche Arbeitsfähigkeitseinschätzung oder Diagnosestellung allein keinen Revisionsgrund darstellt; eine wesentliche Veränderung des Gesundheitszustands muss objektiviert sein. Es betont die Bindung an medizinische Gutachten und die Notwendigkeit einer nachv"
+   },
+   {
+    "case_id": "8C_322/2025",
+    "label": "not on list",
+    "decision_date": "2026-01-28",
+    "legal_field": "Assurance-accidents",
+    "subject": "Assurance-accidents (maladie professionnelle)",
+    "score": 77.3,
+    "apertus": 82.3,
+    "rules": 55.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": false,
+    "procedural": false,
+    "reason": "Das Urteil präzisiert die Anwendung von Art. 9 Abs. 1 UVG bei Covid-19-Infektionen im Gesundheitswesen. Es bestätigt, dass bei Tätigkeiten mit engem Kontakt zu infizierten Patienten eine Krankheit als Berufskrankheit gilt und die Kausalität vermutet wird. Für die Suva ist dies relevant, da es die Ab"
+   }
+  ],
+  "missed_held_out_q3": []
+ },
+ "q2_windows": {
+  "published_rulings": 2011,
+  "published_scored": 2011,
+  "decided_rulings": 2096,
+  "published_high": [
+   "8C_516/2025",
+   "8C_739/2024",
+   "8C_441/2025",
+   "8C_459/2025",
+   "8C_201/2025",
+   "8C_234/2025",
+   "8C_802/2023",
+   "8C_442/2025",
+   "8C_703/2025",
+   "8C_119/2025",
+   "8C_605/2025",
+   "8C_654/2024",
+   "8C_525/2025",
+   "8C_256/2025",
+   "8C_349/2025",
+   "8C_419/2025",
+   "8C_681/2025",
+   "8C_686/2025",
+   "8C_213/2025",
+   "8C_493/2025",
+   "8C_803/2023",
+   "8C_470/2025",
+   "8C_644/2025",
+   "8C_184/2026",
+   "8C_66/2026",
+   "8C_418/2025",
+   "8C_514/2025",
+   "8C_613/2025",
+   "8C_340/2025",
+   "8C_689/2025",
+   "8C_448/2025",
+   "8C_189/2026",
+   "4A_562/2025",
+   "8C_137/2025",
+   "8C_564/2025",
+   "8C_571/2025",
+   "8C_508/2025",
+   "8C_724/2025",
+   "8C_3/2026",
+   "8C_298/2025",
+   "8C_552/2025",
+   "8C_503/2024",
+   "8C_688/2025",
+   "8C_130/2026",
+   "8C_526/2025",
+   "8C_608/2025",
+   "8C_484/2025",
+   "8C_431/2025",
+   "8C_753/2025",
+   "8C_551/2025",
+   "8C_103/2026",
+   "8C_554/2025",
+   "8C_395/2025",
+   "8C_261/2025",
+   "9C_137/2025",
+   "9C_213/2025",
+   "9C_229/2025",
+   "8C_281/2025",
+   "9C_348/2025",
+   "9C_85/2025",
+   "8C_679/2025",
+   "8C_559/2025",
+   "9C_309/2025",
+   "8C_453/2025",
+   "8C_344/2025",
+   "9C_311/2025",
+   "8C_201/2026",
+   "4A_283/2025",
+   "8C_444/2025",
+   "9C_16/2026",
+   "9C_683/2024",
+   "8C_501/2025",
+   "9C_219/2025",
+   "9C_497/2024",
+   "9C_597/2025",
+   "8C_27/2026",
+   "8C_307/2025",
+   "9C_241/2025",
+   "8C_672/2025",
+   "8C_353/2025",
+   "8C_727/2024",
+   "8C_149/2025",
+   "9C_173/2025"
+  ],
+  "published_moderate": [
+   "8C_657/2025",
+   "8C_601/2025",
+   "8C_729/2025",
+   "8C_10/2026",
+   "8C_718/2025",
+   "9C_336/2025",
+   "9C_86/2025",
+   "8C_460/2025",
+   "8C_590/2025",
+   "9C_305/2025",
+   "8C_557/2025",
+   "8C_700/2025",
+   "8C_72/2026",
+   "8C_107/2026",
+   "8C_563/2025",
+   "8C_480/2025",
+   "4A_241/2025",
+   "8C_279/2025",
+   "8F_3/2026",
+   "8C_617/2025",
+   "9C_247/2025",
+   "9C_355/2025",
+   "8C_255/2025",
+   "9C_8/2026",
+   "8F_22/2025",
+   "9C_145/2025",
+   "8C_207/2026",
+   "8C_482/2025",
+   "8C_580/2025",
+   "8C_434/2025",
+   "8C_518/2025",
+   "8C_454/2025",
+   "8C_732/2025",
+   "9C_368/2025",
+   "8C_71/2026",
+   "8C_602/2025",
+   "9C_192/2025",
+   "8C_314/2026",
+   "8C_354/2026",
+   "9C_619/2025"
+  ],
+  "decided_high": [
+   "8C_516/2025",
+   "8C_739/2024",
+   "8C_441/2025",
+   "8C_459/2025",
+   "8C_442/2025",
+   "8C_703/2025",
+   "8C_119/2025",
+   "8C_343/2025",
+   "8C_654/2024",
+   "8C_17/2026",
+   "8C_256/2025",
+   "8C_349/2025",
+   "8C_365/2025",
+   "8C_419/2025",
+   "8C_607/2025",
+   "8C_681/2025",
+   "8C_686/2025",
+   "8C_213/2025",
+   "8C_493/2025",
+   "8C_470/2025",
+   "8C_184/2026",
+   "8C_66/2026",
+   "8C_340/2025",
+   "8C_689/2025",
+   "8C_739/2025",
+   "8C_448/2025",
+   "8C_189/2026",
+   "4A_562/2025",
+   "8C_137/2025",
+   "8C_254/2025",
+   "8C_738/2025",
+   "8C_571/2025",
+   "8C_63/2026",
+   "8C_609/2025",
+   "8C_724/2025",
+   "8C_529/2025",
+   "8C_3/2026",
+   "8C_535/2025",
+   "8C_552/2025",
+   "8C_503/2024",
+   "8C_688/2025",
+   "8C_130/2026",
+   "8C_526/2025",
+   "8C_484/2025",
+   "8C_431/2025",
+   "8C_675/2025",
+   "8C_158/2025",
+   "8C_753/2025",
+   "8C_490/2024",
+   "8C_527/2025",
+   "9C_498/2025",
+   "8C_103/2026",
+   "8C_554/2025",
+   "8C_395/2025",
+   "8C_261/2025",
+   "9C_137/2025",
+   "9C_213/2025",
+   "8C_281/2025",
+   "9C_322/2025",
+   "9C_547/2025",
+   "9C_85/2025",
+   "8C_559/2025",
+   "9C_309/2025",
+   "8C_453/2025",
+   "8C_344/2025",
+   "8C_201/2026",
+   "9C_538/2024",
+   "4A_283/2025",
+   "8C_444/2025",
+   "9C_16/2026",
+   "9C_683/2024",
+   "8C_248/2024",
+   "9C_219/2025",
+   "9C_597/2025",
+   "8C_27/2026",
+   "8C_307/2025",
+   "9C_241/2025",
+   "8C_672/2025",
+   "8C_727/2024",
+   "9C_173/2025"
+  ],
+  "decided_moderate": [
+   "8C_657/2025",
+   "8C_729/2025",
+   "8C_10/2026",
+   "8C_718/2025",
+   "9C_336/2025",
+   "8C_460/2025",
+   "9C_73/2026",
+   "8C_701/2025",
+   "8C_590/2025",
+   "9C_208/2025",
+   "9C_305/2025",
+   "8C_700/2025",
+   "8C_72/2026",
+   "8C_107/2026",
+   "8C_563/2025",
+   "8C_480/2025",
+   "8C_714/2025",
+   "8F_3/2026",
+   "8C_283/2025",
+   "9C_374/2025",
+   "9C_247/2025",
+   "9C_355/2025",
+   "8C_255/2025",
+   "9C_8/2026",
+   "8F_22/2025",
+   "8C_207/2026",
+   "8C_482/2025",
+   "8C_580/2025",
+   "8C_454/2025",
+   "8C_676/2025",
+   "8C_113/2026",
+   "8C_732/2025",
+   "9C_368/2025",
+   "8C_602/2025",
+   "9C_192/2025",
+   "9C_197/2026",
+   "8C_314/2026",
+   "8C_354/2026",
+   "9C_619/2025"
+  ],
+  "high_in_both": 60,
+  "high_only_published": [
+   "8C_149/2025",
+   "8C_201/2025",
+   "8C_234/2025",
+   "8C_298/2025",
+   "8C_353/2025",
+   "8C_418/2025",
+   "8C_501/2025",
+   "8C_508/2025",
+   "8C_514/2025",
+   "8C_525/2025",
+   "8C_551/2025",
+   "8C_564/2025",
+   "8C_605/2025",
+   "8C_608/2025",
+   "8C_613/2025",
+   "8C_644/2025",
+   "8C_679/2025",
+   "8C_802/2023",
+   "8C_803/2023",
+   "9C_229/2025",
+   "9C_311/2025",
+   "9C_348/2025",
+   "9C_497/2024"
+  ],
+  "high_only_decided": [
+   "8C_158/2025",
+   "8C_17/2026",
+   "8C_248/2024",
+   "8C_254/2025",
+   "8C_343/2025",
+   "8C_365/2025",
+   "8C_490/2024",
+   "8C_527/2025",
+   "8C_529/2025",
+   "8C_535/2025",
+   "8C_607/2025",
+   "8C_609/2025",
+   "8C_63/2026",
+   "8C_675/2025",
+   "8C_738/2025",
+   "8C_739/2025",
+   "9C_322/2025",
+   "9C_498/2025",
+   "9C_538/2024",
+   "9C_547/2025"
+  ]
+ }
+}
