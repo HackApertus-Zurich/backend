@@ -32,6 +32,18 @@ print(c.chat.completions.create(model=os.environ["LLM_NAME"],
 - Public data; the existing crawler is `backend/src/crawler/bger.py`.
 - Daily "new decisions" list: `https://search.bger.ch/ext/eurospider/live/de/php/aza/http/index_aza.php?date=YYYYMMDD&lang=de&mode=news`
 - Respect robots.txt (2 s crawl delay).
+- bger.ch blocks the IP (HTTP 403) after a few hundred full-text downloads, so only
+  the daily index is taken from bger.ch; full texts come from the open-data mirror
+  entscheidsuche.ch (`backend/src/crawler/entscheidsuche.py`, same record format).
+
+```bash
+# 1. index of all judgements published in the period (~90 requests)
+.venv/bin/python -m src.crawler.bger --start 2026-04-01 --end 2026-06-30 --stage index
+# 2. full texts from entscheidsuche.ch (batched search API, a few minutes)
+.venv/bin/python -m src.crawler.entscheidsuche --data data/bger_2026-04-01_2026-06-30
+```
+
+Output: `data/bger_<start>_<end>/index.jsonl` and `docs/<case>.json` (git-ignored).
 
 ## 4. Sovereignty and model rules ([source](https://hackapertus.notion.site/zurich-challenges-model-requirements))
 1. **Apertus v1.5 (8B/70B) must do the core task**: triage/scoring and summarisation. Fine-tuned Apertus counts.
