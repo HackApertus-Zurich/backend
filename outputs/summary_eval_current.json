@@ -1,0 +1,41 @@
+{
+ "date": "2026-11-27",
+ "version": {
+  "de": "summary v4",
+  "fr": "summary v3"
+ },
+ "rubric": "judge rubric v2 (criteria defined)",
+ "note": "DE: v4 run (e29bf62). FR: v3 summaries rejudged with rubric v2; v4 FR was worse on facts/style and is not used.",
+ "aggregate": {
+  "de": {
+   "n": 8,
+   "rouge_l": 0.106,
+   "len_ratio": 1.38,
+   "citations_ok": 1.0,
+   "n_cites": 5.62,
+   "cite_recall": 0.567,
+   "judge_avg": {
+    "facts": 4.0,
+    "holding": 4.5,
+    "citations": 4.62,
+    "style": 3.5,
+    "terminology": 4.5
+   }
+  },
+  "fr": {
+   "n": 8,
+   "rouge_l": 0.187,
+   "len_ratio": 1.72,
+   "citations_ok": 1.0,
+   "judge_avg": {
+    "facts": 4.38,
+    "holding": 4.5,
+    "citations": 4.12,
+    "style": 3.5,
+    "terminology": 4.62
+   },
+   "n_cites": 2.0,
+   "cite_recall": 0.7
+  }
+ }
+}

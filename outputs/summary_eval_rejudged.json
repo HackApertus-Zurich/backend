@@ -1,0 +1,25 @@
+{
+ "source": "summary_eval.json",
+ "source_date": "2026-11-27",
+ "date": "2026-11-27",
+ "aggregate": {
+  "de": {
+   "facts": 3.88,
+   "holding": 4.5,
+   "citations": 4.0,
+   "style": 3.38,
+   "terminology": 4.5,
+   "n_cites": 3.38,
+   "cite_recall": 0.4
+  },
+  "fr": {
+   "facts": 4.38,
+   "holding": 4.5,
+   "citations": 4.12,
+   "style": 3.5,
+   "terminology": 4.62,
+   "n_cites": 2.0,
+   "cite_recall": 0.7
+  }
+ }
+}

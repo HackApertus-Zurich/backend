@@ -4,7 +4,9 @@
 
 ### Identification of relevant Federal Court judgements and preparation of a legal summary
 
-`[placeholder]`
+**Team: [placeholder]**
+
+> **Our solution: Urteilsradar.** Crawls new Federal Supreme Court rulings, scores each for relevance to Suva with a reason and quotes, and writes German and French summaries in Suva's style, all on Apertus v1.5. Run it with `cp .env.example .env` (fill in `LLM_NAME`, `LLM_BASE_URL`, `LLM_API_KEY`) and `docker compose up --build`, then open http://localhost:8000. Details, evaluation and the no-Docker path are in [technical_report.md](technical_report.md).
 <br>
 <br>
 

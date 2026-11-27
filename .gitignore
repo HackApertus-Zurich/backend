@@ -29,3 +29,7 @@ build/
 # Crawled judgements are committed so the team shares one dataset;
 # only crawl logs are ignored (re-create data with docs/SETUP.md)
 data/*.log
+
+# Frontend dependencies and build output
+node_modules/
+dist/
