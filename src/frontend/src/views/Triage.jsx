@@ -117,7 +117,7 @@ export default function Triage({ status, notify }) {
                   </td>
                   <td>{fmtDate(r.decision_date)}</td>
                   <td>{fmtDate(r.publication_date)}</td>
-                  <td><ScoreBar score={r.score} /></td>
+                  <td><ScoreBar score={r.score} tier={r.tier} /></td>
                   <td><TierChip tier={r.tier} override={r.override} /></td>
                   <td>
                     <div className="reason">{r.reason}</div>

@@ -99,10 +99,10 @@ export default function Detail({ caseId, notify }) {
         <div className="stack">
           <div className="card">
             <div className="row" style={{ gap: 18 }}>
-              <Dial score={t.score} />
+              <Dial score={t.score} tier={tier} />
               <div className="stack" style={{ marginTop: 0 }}>
                 <TierChip tier={tier} override={!!t.override_tier} />
-                <div className="faint">Modell {t.llm_score != null ? Math.round(t.llm_score) : '–'} · Merkmale {f.feature_score ?? '–'} · Ähnlichkeit {f.similarity ?? '–'}</div>
+                <div className="faint">Modell {t.llm_score != null ? Math.round(t.llm_score) : '–'} · Merkmale {f.feature_score != null ? Math.round(f.feature_score) : '–'} · Ähnlichkeit {f.sim_score != null ? Math.round(f.sim_score) : '–'}</div>
               </div>
             </div>
             <div className="row spread" style={{ marginTop: 16 }}>

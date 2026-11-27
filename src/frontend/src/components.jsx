@@ -11,9 +11,13 @@ export function TierChip({ tier, override }) {
   )
 }
 
-export function ScoreBar({ score }) {
+const TIER_COLOR = { high: 'var(--high)', moderate: 'var(--moderate)', low: 'var(--low)' }
+const colorFor = (tier, s) => TIER_COLOR[tier] || (s >= 64 ? 'var(--high)' : s >= 45 ? 'var(--moderate)' : 'var(--low)')
+
+// Colour follows the (possibly overridden) tier, so bar, dial and chip never disagree.
+export function ScoreBar({ score, tier }) {
   const s = Math.max(0, Math.min(100, score || 0))
-  const color = s >= 70 ? 'var(--high)' : s >= 45 ? 'var(--moderate)' : 'var(--low)'
+  const color = colorFor(tier, s)
   return (
     <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
       <div className="bar"><span style={{ width: `${s}%`, background: color }} /></div>
@@ -22,9 +26,9 @@ export function ScoreBar({ score }) {
   )
 }
 
-export function Dial({ score }) {
+export function Dial({ score, tier }) {
   const s = Math.max(0, Math.min(100, score || 0))
-  const color = s >= 70 ? 'var(--high)' : s >= 45 ? 'var(--moderate)' : 'var(--low)'
+  const color = colorFor(tier, s)
   return (
     <div className="dial" style={{ background: `conic-gradient(${color} ${s * 3.6}deg, transparent 0)` }}>
       <div className="inner" style={{ background: 'var(--surface)' }}>{Math.round(s)}</div>
