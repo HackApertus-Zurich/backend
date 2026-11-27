@@ -190,6 +190,15 @@ def override(chamber: str, rest: str, body: Override):
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/labels")
+def get_labels():
+    """Positive and confirmed-negative labels (Suva list + lawyer decisions) with counts per label and source."""
+    from collections import Counter
+
+    rows = feedback.labels(get_store())
+    return {"counts": {f"{k[0]}/{k[1]}": n for k, n in Counter((r["label"], r["source"]) for r in rows).items()}, "labels": rows}
+
+
 class Review(BaseModel):
     user: str
     verdict: str

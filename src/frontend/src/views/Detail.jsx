@@ -137,7 +137,7 @@ export default function Detail({ caseId, notify }) {
 
           <div className="card stack">
             <h3>Correct the tier</h3>
-            <div className="faint">Your correction and reason are used as guidance in future scoring.</div>
+            <div className="faint">Your correction and reason are used as guidance in future scoring. "Low" with a reason is stored as a confirmed negative, "Highly relevant" with a reason as a confirmed positive.</div>
             <select value={ovTier} onChange={(e) => setOvTier(e.target.value)}>
               <option value="">Keep model tier</option>
               <option value="high">Highly relevant</option>
