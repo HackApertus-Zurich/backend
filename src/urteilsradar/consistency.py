@@ -3,7 +3,8 @@
 Borderline = final score within ±10 points of the 'high' cutoff, or the two rubrics (A: app prompt, B: rubric_b)
 disagree by ≥ 30 points. Each run differs by temperature and a run tag in the request (so the cache keeps each
 run apart and a rerun is free). The spread (sd of the k model scores) is stored in triage.features as sc_sd,
-with sc_mean and sc_k; explain.confidence flags rulings with sd ≥ 10 as edge cases ("lawyer first").
+with sc_mean and sc_k. explain.confidence can flag rulings with a large sd as edge cases (SC_EDGE_SD); it is off by
+default because on the labelled quarters the sd did not separate wrong from right tiers (outputs/self_consistency.json).
 """
 from __future__ import annotations
 

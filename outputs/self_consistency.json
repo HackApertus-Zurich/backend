@@ -1,0 +1,3781 @@
+{
+ "borderline": 417,
+ "k": 5,
+ "temperature": 0.7,
+ "median_sd": 10.1,
+ "by_threshold": {
+  "10": {
+   "flagged_share": 0.504,
+   "flag_rate_errors": 0.485,
+   "flag_rate_correct": 0.542
+  },
+  "15": {
+   "flagged_share": 0.209,
+   "flag_rate_errors": 0.113,
+   "flag_rate_correct": 0.266
+  },
+  "20": {
+   "flagged_share": 0.091,
+   "flag_rate_errors": 0.021,
+   "flag_rate_correct": 0.125
+  }
+ },
+ "mean_sd_errors": 9.8,
+ "mean_sd_correct": 10.9,
+ "finding": "The spread of 5 runs at temperature 0.7 does not separate wrong from right tiers on the labelled quarters, so it is not a useful edge-case signal at this setting.",
+ "rulings": [
+  {
+   "case_id": "9C_488/2024",
+   "quarter": "Q4/2025",
+   "score": 50.5,
+   "llm_score": 55.0,
+   "sc_mean": 61.1,
+   "sc_sd": 16.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_600/2023",
+   "quarter": "Q4/2025",
+   "score": 11.2,
+   "llm_score": 0.0,
+   "sc_mean": 15.8,
+   "sc_sd": 18.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_103/2025",
+   "quarter": "Q4/2025",
+   "score": 62.7,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 73.1,
+   "sc_sd": 12.9,
+   "positive": false
+  },
+  {
+   "case_id": "1C_107/2025",
+   "quarter": "Q4/2025",
+   "score": 10.2,
+   "llm_score": 0.0,
+   "sc_mean": 1.0,
+   "sc_sd": 2.2,
+   "positive": false
+  },
+  {
+   "case_id": "1C_182/2025",
+   "quarter": "Q4/2025",
+   "score": 11.2,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_397/2025",
+   "quarter": "Q4/2025",
+   "score": 70.9,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 77.7,
+   "sc_sd": 7.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_126/2025",
+   "quarter": "Q4/2025",
+   "score": 55.9,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 73.5,
+   "sc_sd": 8.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_357/2025",
+   "quarter": "Q4/2025",
+   "score": 12.5,
+   "llm_score": 0.0,
+   "sc_mean": 0.7,
+   "sc_sd": 1.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_153/2025",
+   "quarter": "Q4/2025",
+   "score": 50.8,
+   "llm_score": 50.0,
+   "sc_mean": 70.8,
+   "sc_sd": 16.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_57/2025",
+   "quarter": "Q4/2025",
+   "score": 14.4,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 1.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_302/2025",
+   "quarter": "Q4/2025",
+   "score": 67.6,
+   "llm_score": 80.0,
+   "sc_mean": 60.7,
+   "sc_sd": 16.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_61/2025",
+   "quarter": "Q4/2025",
+   "score": 73.1,
+   "llm_score": 86.66666666666667,
+   "sc_mean": 82.8,
+   "sc_sd": 13.2,
+   "positive": true
+  },
+  {
+   "case_id": "9C_55/2024",
+   "quarter": "Q4/2025",
+   "score": 12.2,
+   "llm_score": 0.0,
+   "sc_mean": 41.7,
+   "sc_sd": 27.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_163/2025",
+   "quarter": "Q4/2025",
+   "score": 14.8,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_64/2025",
+   "quarter": "Q4/2025",
+   "score": 70.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 70.3,
+   "sc_sd": 15.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_214/2025",
+   "quarter": "Q4/2025",
+   "score": 67.1,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 74.8,
+   "sc_sd": 14.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_623/2024",
+   "quarter": "Q4/2025",
+   "score": 72.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.2,
+   "sc_sd": 5.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_237/2025",
+   "quarter": "Q4/2025",
+   "score": 73.6,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 77.7,
+   "sc_sd": 7.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_497/2025",
+   "quarter": "Q4/2025",
+   "score": 10.6,
+   "llm_score": 0.0,
+   "sc_mean": 13.3,
+   "sc_sd": 18.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_606/2023",
+   "quarter": "Q4/2025",
+   "score": 38.8,
+   "llm_score": 43.333333333333336,
+   "sc_mean": 44.1,
+   "sc_sd": 28.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_699/2024",
+   "quarter": "Q4/2025",
+   "score": 71.0,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 79.3,
+   "sc_sd": 9.8,
+   "positive": true
+  },
+  {
+   "case_id": "8C_160/2025",
+   "quarter": "Q4/2025",
+   "score": 71.5,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 57.5,
+   "sc_sd": 15.3,
+   "positive": false
+  },
+  {
+   "case_id": "1C_302/2023",
+   "quarter": "Q4/2025",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_406/2025",
+   "quarter": "Q4/2025",
+   "score": 67.5,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 61.7,
+   "sc_sd": 15.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_663/2024",
+   "quarter": "Q4/2025",
+   "score": 73.0,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 79.3,
+   "sc_sd": 13.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_270/2024",
+   "quarter": "Q4/2025",
+   "score": 48.5,
+   "llm_score": 55.0,
+   "sc_mean": 63.5,
+   "sc_sd": 19.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_450/2025",
+   "quarter": "Q4/2025",
+   "score": 12.1,
+   "llm_score": 0.0,
+   "sc_mean": 6.0,
+   "sc_sd": 11.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_92/2025",
+   "quarter": "Q4/2025",
+   "score": 68.3,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 72.1,
+   "sc_sd": 9.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_35/2025",
+   "quarter": "Q4/2025",
+   "score": 14.2,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_690/2024",
+   "quarter": "Q4/2025",
+   "score": 58.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 57.6,
+   "sc_sd": 13.0,
+   "positive": true
+  },
+  {
+   "case_id": "6B_475/2025",
+   "quarter": "Q4/2025",
+   "score": 12.1,
+   "llm_score": 0.0,
+   "sc_mean": 5.3,
+   "sc_sd": 11.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_684/2024",
+   "quarter": "Q4/2025",
+   "score": 48.2,
+   "llm_score": 50.0,
+   "sc_mean": 70.3,
+   "sc_sd": 10.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_76/2025",
+   "quarter": "Q4/2025",
+   "score": 63.7,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 73.6,
+   "sc_sd": 8.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_54/2025",
+   "quarter": "Q4/2025",
+   "score": 64.4,
+   "llm_score": 55.0,
+   "sc_mean": 71.1,
+   "sc_sd": 16.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_112/2025",
+   "quarter": "Q4/2025",
+   "score": 61.9,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 76.3,
+   "sc_sd": 8.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_394/2025",
+   "quarter": "Q4/2025",
+   "score": 13.6,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "6B_605/2025",
+   "quarter": "Q4/2025",
+   "score": 70.0,
+   "llm_score": 80.0,
+   "sc_mean": 47.0,
+   "sc_sd": 11.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_471/2025",
+   "quarter": "Q4/2025",
+   "score": 45.9,
+   "llm_score": 50.0,
+   "sc_mean": 42.9,
+   "sc_sd": 13.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_420/2025",
+   "quarter": "Q4/2025",
+   "score": 69.6,
+   "llm_score": 80.0,
+   "sc_mean": 57.9,
+   "sc_sd": 2.1,
+   "positive": false
+  },
+  {
+   "case_id": "6B_706/2024",
+   "quarter": "Q4/2025",
+   "score": 10.2,
+   "llm_score": 0.0,
+   "sc_mean": 10.0,
+   "sc_sd": 13.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_293/2025",
+   "quarter": "Q4/2025",
+   "score": 14.0,
+   "llm_score": 0.0,
+   "sc_mean": 1.7,
+   "sc_sd": 3.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_313/2024",
+   "quarter": "Q4/2025",
+   "score": 72.7,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.5,
+   "sc_sd": 14.5,
+   "positive": true
+  },
+  {
+   "case_id": "8C_320/2025",
+   "quarter": "Q4/2025",
+   "score": 62.7,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 58.6,
+   "sc_sd": 8.0,
+   "positive": false
+  },
+  {
+   "case_id": "6B_220/2025",
+   "quarter": "Q4/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_428/2025",
+   "quarter": "Q4/2025",
+   "score": 69.7,
+   "llm_score": 85.0,
+   "sc_mean": 85.8,
+   "sc_sd": 4.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_410/2024",
+   "quarter": "Q4/2025",
+   "score": 11.7,
+   "llm_score": 0.0,
+   "sc_mean": 31.3,
+   "sc_sd": 35.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_551/2025",
+   "quarter": "Q4/2025",
+   "score": 67.3,
+   "llm_score": 80.0,
+   "sc_mean": 69.5,
+   "sc_sd": 6.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_629/2024",
+   "quarter": "Q4/2025",
+   "score": 59.3,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 52.5,
+   "sc_sd": 18.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_531/2025",
+   "quarter": "Q4/2025",
+   "score": 70.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 71.6,
+   "sc_sd": 13.3,
+   "positive": true
+  },
+  {
+   "case_id": "8C_97/2025",
+   "quarter": "Q4/2025",
+   "score": 70.5,
+   "llm_score": 80.0,
+   "sc_mean": 80.1,
+   "sc_sd": 2.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_743/2024",
+   "quarter": "Q4/2025",
+   "score": 71.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 71.7,
+   "sc_sd": 13.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_458/2025",
+   "quarter": "Q4/2025",
+   "score": 85.2,
+   "llm_score": 85.0,
+   "sc_mean": 81.7,
+   "sc_sd": 3.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_234/2025",
+   "quarter": "Q4/2025",
+   "score": 70.2,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 83.0,
+   "sc_sd": 5.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_19/2025",
+   "quarter": "Q4/2025",
+   "score": 57.9,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 69.4,
+   "sc_sd": 13.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_692/2024",
+   "quarter": "Q4/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_583/2025",
+   "quarter": "Q4/2025",
+   "score": 61.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 80.5,
+   "sc_sd": 11.1,
+   "positive": false
+  },
+  {
+   "case_id": "6B_472/2025",
+   "quarter": "Q4/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_382/2025",
+   "quarter": "Q4/2025",
+   "score": 69.9,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 81.1,
+   "sc_sd": 6.5,
+   "positive": true
+  },
+  {
+   "case_id": "1C_660/2024",
+   "quarter": "Q4/2025",
+   "score": 10.1,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_358/2024",
+   "quarter": "Q4/2025",
+   "score": 66.4,
+   "llm_score": 76.66666666666667,
+   "sc_mean": 62.9,
+   "sc_sd": 7.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_174/2025",
+   "quarter": "Q4/2025",
+   "score": 52.2,
+   "llm_score": 55.0,
+   "sc_mean": 62.0,
+   "sc_sd": 19.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_604/2024",
+   "quarter": "Q4/2025",
+   "score": 39.5,
+   "llm_score": 35.0,
+   "sc_mean": 38.3,
+   "sc_sd": 25.8,
+   "positive": false
+  },
+  {
+   "case_id": "8F_10/2025",
+   "quarter": "Q4/2025",
+   "score": 43.5,
+   "llm_score": 35.0,
+   "sc_mean": 47.5,
+   "sc_sd": 19.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_572/2025",
+   "quarter": "Q4/2025",
+   "score": 72.1,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.0,
+   "sc_sd": 7.9,
+   "positive": false
+  },
+  {
+   "case_id": "4A_254/2025",
+   "quarter": "Q4/2025",
+   "score": 12.6,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 3.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_139/2025",
+   "quarter": "Q4/2025",
+   "score": 63.9,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 70.4,
+   "sc_sd": 12.8,
+   "positive": false
+  },
+  {
+   "case_id": "6B_261/2025",
+   "quarter": "Q4/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "6B_388/2025",
+   "quarter": "Q4/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_252/2025",
+   "quarter": "Q4/2025",
+   "score": 56.2,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 66.2,
+   "sc_sd": 17.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_619/2025",
+   "quarter": "Q4/2025",
+   "score": 62.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 60.8,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_210/2025",
+   "quarter": "Q4/2025",
+   "score": 63.9,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 70.3,
+   "sc_sd": 14.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_185/2025",
+   "quarter": "Q4/2025",
+   "score": 69.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 70.0,
+   "sc_sd": 14.3,
+   "positive": true
+  },
+  {
+   "case_id": "8C_286/2025",
+   "quarter": "Q4/2025",
+   "score": 70.4,
+   "llm_score": 82.66666666666667,
+   "sc_mean": 70.5,
+   "sc_sd": 12.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_592/2025",
+   "quarter": "Q4/2025",
+   "score": 65.5,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 65.1,
+   "sc_sd": 13.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_104/2025",
+   "quarter": "Q4/2025",
+   "score": 72.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.7,
+   "sc_sd": 6.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_22/2025",
+   "quarter": "Q4/2025",
+   "score": 13.2,
+   "llm_score": 0.0,
+   "sc_mean": 5.3,
+   "sc_sd": 11.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_400/2025",
+   "quarter": "Q4/2025",
+   "score": 63.1,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 68.0,
+   "sc_sd": 11.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_45/2025",
+   "quarter": "Q4/2025",
+   "score": 68.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 77.8,
+   "sc_sd": 4.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_638/2025",
+   "quarter": "Q4/2025",
+   "score": 50.6,
+   "llm_score": 50.0,
+   "sc_mean": 72.3,
+   "sc_sd": 13.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_268/2025",
+   "quarter": "Q4/2025",
+   "score": 52.5,
+   "llm_score": 52.333333333333336,
+   "sc_mean": 71.0,
+   "sc_sd": 11.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_240/2025",
+   "quarter": "Q4/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 1.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_369/2024",
+   "quarter": "Q4/2025",
+   "score": 58.5,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 65.2,
+   "sc_sd": 12.6,
+   "positive": false
+  },
+  {
+   "case_id": "1C_107/2024",
+   "quarter": "Q4/2025",
+   "score": 11.3,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_263/2025",
+   "quarter": "Q4/2025",
+   "score": 66.3,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 73.0,
+   "sc_sd": 12.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_69/2025",
+   "quarter": "Q4/2025",
+   "score": 62.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 64.9,
+   "sc_sd": 14.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_24/2025",
+   "quarter": "Q4/2025",
+   "score": 68.3,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 77.2,
+   "sc_sd": 12.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_315/2025",
+   "quarter": "Q4/2025",
+   "score": 70.0,
+   "llm_score": 80.0,
+   "sc_mean": 72.5,
+   "sc_sd": 12.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_465/2025",
+   "quarter": "Q4/2025",
+   "score": 11.5,
+   "llm_score": 0.0,
+   "sc_mean": 36.5,
+   "sc_sd": 26.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_386/2024",
+   "quarter": "Q1/2026",
+   "score": 11.3,
+   "llm_score": 0.0,
+   "sc_mean": 12.7,
+   "sc_sd": 26.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_368/2025",
+   "quarter": "Q1/2026",
+   "score": 55.1,
+   "llm_score": 36.666666666666664,
+   "sc_mean": 48.7,
+   "sc_sd": 26.3,
+   "positive": true
+  },
+  {
+   "case_id": "8C_202/2025",
+   "quarter": "Q1/2026",
+   "score": 13.2,
+   "llm_score": 0.0,
+   "sc_mean": 0.7,
+   "sc_sd": 1.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_450/2025",
+   "quarter": "Q1/2026",
+   "score": 74.2,
+   "llm_score": 85.0,
+   "sc_mean": 79.9,
+   "sc_sd": 4.4,
+   "positive": true
+  },
+  {
+   "case_id": "9C_590/2025",
+   "quarter": "Q4/2025",
+   "score": 11.7,
+   "llm_score": 0.0,
+   "sc_mean": 15.3,
+   "sc_sd": 32.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_59/2025",
+   "quarter": "Q1/2026",
+   "score": 71.5,
+   "llm_score": 85.0,
+   "sc_mean": 81.9,
+   "sc_sd": 11.5,
+   "positive": false
+  },
+  {
+   "case_id": "1C_642/2024",
+   "quarter": "Q1/2026",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 0.3,
+   "sc_sd": 0.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_351/2025",
+   "quarter": "Q1/2026",
+   "score": 59.4,
+   "llm_score": 55.0,
+   "sc_mean": 82.3,
+   "sc_sd": 7.2,
+   "positive": true
+  },
+  {
+   "case_id": "8C_86/2025",
+   "quarter": "Q1/2026",
+   "score": 70.6,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 83.3,
+   "sc_sd": 4.4,
+   "positive": false
+  },
+  {
+   "case_id": "6B_697/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_536/2025",
+   "quarter": "Q1/2026",
+   "score": 12.8,
+   "llm_score": 0.0,
+   "sc_mean": 0.7,
+   "sc_sd": 1.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_189/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 5.0,
+   "sc_sd": 11.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_660/2025",
+   "quarter": "Q1/2026",
+   "score": 59.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 68.0,
+   "sc_sd": 8.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_557/2025",
+   "quarter": "Q1/2026",
+   "score": 11.2,
+   "llm_score": 0.0,
+   "sc_mean": 26.0,
+   "sc_sd": 28.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_451/2025",
+   "quarter": "Q1/2026",
+   "score": 15.1,
+   "llm_score": 0.0,
+   "sc_mean": 18.1,
+   "sc_sd": 15.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_242/2025",
+   "quarter": "Q1/2026",
+   "score": 68.7,
+   "llm_score": 85.0,
+   "sc_mean": 83.5,
+   "sc_sd": 5.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_645/2025",
+   "quarter": "Q1/2026",
+   "score": 70.9,
+   "llm_score": 80.0,
+   "sc_mean": 64.7,
+   "sc_sd": 17.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_94/2025",
+   "quarter": "Q1/2026",
+   "score": 46.8,
+   "llm_score": 50.0,
+   "sc_mean": 41.3,
+   "sc_sd": 32.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_166/2025",
+   "quarter": "Q1/2026",
+   "score": 12.9,
+   "llm_score": 0.0,
+   "sc_mean": 28.3,
+   "sc_sd": 24.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_725/2024",
+   "quarter": "Q1/2026",
+   "score": 72.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 78.4,
+   "sc_sd": 3.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_757/2025",
+   "quarter": "Q1/2026",
+   "score": 60.1,
+   "llm_score": 45.0,
+   "sc_mean": 43.7,
+   "sc_sd": 22.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_704/2024",
+   "quarter": "Q1/2026",
+   "score": 74.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 83.9,
+   "sc_sd": 3.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_130/2025",
+   "quarter": "Q1/2026",
+   "score": 10.8,
+   "llm_score": 0.0,
+   "sc_mean": 5.5,
+   "sc_sd": 12.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_291/2025",
+   "quarter": "Q1/2026",
+   "score": 37.1,
+   "llm_score": 41.666666666666664,
+   "sc_mean": 54.0,
+   "sc_sd": 16.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_266/2025",
+   "quarter": "Q1/2026",
+   "score": 71.5,
+   "llm_score": 80.0,
+   "sc_mean": 81.8,
+   "sc_sd": 3.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_287/2025",
+   "quarter": "Q1/2026",
+   "score": 71.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 78.3,
+   "sc_sd": 6.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_524/2025",
+   "quarter": "Q1/2026",
+   "score": 64.4,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 78.4,
+   "sc_sd": 13.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_659/2024",
+   "quarter": "Q1/2026",
+   "score": 61.5,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 70.2,
+   "sc_sd": 13.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_156/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.3,
+   "sc_sd": 0.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_243/2025",
+   "quarter": "Q1/2026",
+   "score": 58.3,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 68.1,
+   "sc_sd": 17.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_231/2025",
+   "quarter": "Q1/2026",
+   "score": 59.5,
+   "llm_score": 55.0,
+   "sc_mean": 70.8,
+   "sc_sd": 12.2,
+   "positive": true
+  },
+  {
+   "case_id": "8C_296/2025",
+   "quarter": "Q1/2026",
+   "score": 48.0,
+   "llm_score": 50.0,
+   "sc_mean": 58.1,
+   "sc_sd": 12.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_170/2025",
+   "quarter": "Q1/2026",
+   "score": 61.8,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 68.5,
+   "sc_sd": 18.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_644/2024",
+   "quarter": "Q1/2026",
+   "score": 45.7,
+   "llm_score": 46.0,
+   "sc_mean": 60.2,
+   "sc_sd": 14.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_74/2025",
+   "quarter": "Q1/2026",
+   "score": 58.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 73.8,
+   "sc_sd": 11.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_449/2025",
+   "quarter": "Q1/2026",
+   "score": 14.8,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 3.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_96/2025",
+   "quarter": "Q1/2026",
+   "score": 10.4,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_628/2025",
+   "quarter": "Q1/2026",
+   "score": 42.9,
+   "llm_score": 46.666666666666664,
+   "sc_mean": 57.9,
+   "sc_sd": 29.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_127/2025",
+   "quarter": "Q1/2026",
+   "score": 60.4,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 64.7,
+   "sc_sd": 13.9,
+   "positive": false
+  },
+  {
+   "case_id": "6B_829/2024",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_155/2025",
+   "quarter": "Q1/2026",
+   "score": 13.1,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_306/2025",
+   "quarter": "Q1/2026",
+   "score": 72.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 57.5,
+   "sc_sd": 12.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_358/2025",
+   "quarter": "Q1/2026",
+   "score": 72.1,
+   "llm_score": 85.0,
+   "sc_mean": 83.9,
+   "sc_sd": 3.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_512/2024",
+   "quarter": "Q1/2026",
+   "score": 70.3,
+   "llm_score": 85.0,
+   "sc_mean": 79.9,
+   "sc_sd": 7.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_310/2025",
+   "quarter": "Q1/2026",
+   "score": 54.7,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 70.0,
+   "sc_sd": 11.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_105/2025",
+   "quarter": "Q1/2026",
+   "score": 66.4,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 67.0,
+   "sc_sd": 12.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_314/2025",
+   "quarter": "Q1/2026",
+   "score": 58.8,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 71.0,
+   "sc_sd": 7.2,
+   "positive": true
+  },
+  {
+   "case_id": "6B_686/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_274/2025",
+   "quarter": "Q1/2026",
+   "score": 55.9,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 71.0,
+   "sc_sd": 18.5,
+   "positive": false
+  },
+  {
+   "case_id": "4A_636/2025",
+   "quarter": "Q1/2026",
+   "score": 12.8,
+   "llm_score": 0.0,
+   "sc_mean": 2.0,
+   "sc_sd": 4.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_258/2025",
+   "quarter": "Q1/2026",
+   "score": 61.3,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 77.5,
+   "sc_sd": 8.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_40/2025",
+   "quarter": "Q1/2026",
+   "score": 73.2,
+   "llm_score": 80.0,
+   "sc_mean": 69.9,
+   "sc_sd": 3.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_182/2025",
+   "quarter": "Q1/2026",
+   "score": 73.2,
+   "llm_score": 80.0,
+   "sc_mean": 72.3,
+   "sc_sd": 5.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_377/2025",
+   "quarter": "Q1/2026",
+   "score": 74.0,
+   "llm_score": 85.0,
+   "sc_mean": 81.9,
+   "sc_sd": 6.2,
+   "positive": true
+  },
+  {
+   "case_id": "6B_994/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 4.0,
+   "sc_sd": 8.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_364/2025",
+   "quarter": "Q1/2026",
+   "score": 65.2,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 72.1,
+   "sc_sd": 13.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_27/2025",
+   "quarter": "Q1/2026",
+   "score": 68.0,
+   "llm_score": 85.0,
+   "sc_mean": 77.1,
+   "sc_sd": 14.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_289/2025",
+   "quarter": "Q1/2026",
+   "score": 12.9,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_379/2025",
+   "quarter": "Q1/2026",
+   "score": 54.1,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 62.3,
+   "sc_sd": 19.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_456/2025",
+   "quarter": "Q1/2026",
+   "score": 59.4,
+   "llm_score": 46.0,
+   "sc_mean": 30.9,
+   "sc_sd": 29.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_637/2025",
+   "quarter": "Q1/2026",
+   "score": 13.8,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_476/2025",
+   "quarter": "Q1/2026",
+   "score": 62.4,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 72.7,
+   "sc_sd": 9.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_186/2025",
+   "quarter": "Q1/2026",
+   "score": 54.2,
+   "llm_score": 36.666666666666664,
+   "sc_mean": 59.8,
+   "sc_sd": 37.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_606/2024",
+   "quarter": "Q1/2026",
+   "score": 18.8,
+   "llm_score": 0.0,
+   "sc_mean": 5.3,
+   "sc_sd": 10.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_272/2025",
+   "quarter": "Q1/2026",
+   "score": 72.2,
+   "llm_score": 80.0,
+   "sc_mean": 75.4,
+   "sc_sd": 9.6,
+   "positive": true
+  },
+  {
+   "case_id": "9C_466/2025",
+   "quarter": "Q1/2026",
+   "score": 12.4,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "7B_688/2023",
+   "quarter": "Q1/2026",
+   "score": 11.6,
+   "llm_score": 0.0,
+   "sc_mean": 1.7,
+   "sc_sd": 3.7,
+   "positive": false
+  },
+  {
+   "case_id": "1C_51/2026",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 10.3,
+   "sc_sd": 14.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_200/2025",
+   "quarter": "Q1/2026",
+   "score": 72.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 69.7,
+   "sc_sd": 13.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_239/2025",
+   "quarter": "Q1/2026",
+   "score": 70.5,
+   "llm_score": 80.0,
+   "sc_mean": 66.4,
+   "sc_sd": 11.1,
+   "positive": false
+  },
+  {
+   "case_id": "1C_122/2025",
+   "quarter": "Q1/2026",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 3.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_593/2025",
+   "quarter": "Q1/2026",
+   "score": 58.7,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 68.3,
+   "sc_sd": 10.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_411/2025",
+   "quarter": "Q1/2026",
+   "score": 70.9,
+   "llm_score": 80.0,
+   "sc_mean": 71.7,
+   "sc_sd": 14.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_7/2026",
+   "quarter": "Q1/2026",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 22.3,
+   "sc_sd": 17.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_268/2025",
+   "quarter": "Q1/2026",
+   "score": 47.9,
+   "llm_score": 50.0,
+   "sc_mean": 53.7,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_199/2025",
+   "quarter": "Q1/2026",
+   "score": 10.8,
+   "llm_score": 0.0,
+   "sc_mean": 31.3,
+   "sc_sd": 36.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_695/2025",
+   "quarter": "Q1/2026",
+   "score": 67.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 75.1,
+   "sc_sd": 5.6,
+   "positive": false
+  },
+  {
+   "case_id": "6B_151/2024",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_263/2025",
+   "quarter": "Q1/2026",
+   "score": 51.1,
+   "llm_score": 56.666666666666664,
+   "sc_mean": 58.5,
+   "sc_sd": 12.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_71/2026",
+   "quarter": "Q1/2026",
+   "score": 48.6,
+   "llm_score": 46.666666666666664,
+   "sc_mean": 46.0,
+   "sc_sd": 9.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_35/2026",
+   "quarter": "Q1/2026",
+   "score": 56.7,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 67.4,
+   "sc_sd": 16.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_86/2025",
+   "quarter": "Q1/2026",
+   "score": 55.6,
+   "llm_score": 56.666666666666664,
+   "sc_mean": 68.0,
+   "sc_sd": 13.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_537/2025",
+   "quarter": "Q1/2026",
+   "score": 70.8,
+   "llm_score": 80.0,
+   "sc_mean": 73.9,
+   "sc_sd": 14.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_145/2025",
+   "quarter": "Q1/2026",
+   "score": 64.8,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 69.6,
+   "sc_sd": 15.1,
+   "positive": true
+  },
+  {
+   "case_id": "8C_679/2025",
+   "quarter": "Q1/2026",
+   "score": 70.6,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 69.0,
+   "sc_sd": 5.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_279/2025",
+   "quarter": "Q1/2026",
+   "score": 13.7,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_253/2025",
+   "quarter": "Q1/2026",
+   "score": 15.3,
+   "llm_score": 0.0,
+   "sc_mean": 20.7,
+   "sc_sd": 16.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_457/2025",
+   "quarter": "Q1/2026",
+   "score": 18.6,
+   "llm_score": 0.0,
+   "sc_mean": 10.0,
+   "sc_sd": 17.8,
+   "positive": false
+  },
+  {
+   "case_id": "2C_129/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_229/2025",
+   "quarter": "Q1/2026",
+   "score": 71.2,
+   "llm_score": 85.0,
+   "sc_mean": 78.3,
+   "sc_sd": 11.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_348/2025",
+   "quarter": "Q1/2026",
+   "score": 71.1,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.2,
+   "sc_sd": 12.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_48/2026",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_135/2025",
+   "quarter": "Q1/2026",
+   "score": 11.3,
+   "llm_score": 0.0,
+   "sc_mean": 17.7,
+   "sc_sd": 24.3,
+   "positive": false
+  },
+  {
+   "case_id": "4A_127/2025",
+   "quarter": "Q1/2026",
+   "score": 11.1,
+   "llm_score": 0.0,
+   "sc_mean": 5.8,
+   "sc_sd": 11.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_518/2025",
+   "quarter": "Q1/2026",
+   "score": 70.5,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 68.9,
+   "sc_sd": 12.2,
+   "positive": false
+  },
+  {
+   "case_id": "1C_454/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 18.7,
+   "sc_sd": 26.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_311/2025",
+   "quarter": "Q1/2026",
+   "score": 69.4,
+   "llm_score": 85.0,
+   "sc_mean": 58.0,
+   "sc_sd": 34.8,
+   "positive": true
+  },
+  {
+   "case_id": "8C_279/2025",
+   "quarter": "Q1/2026",
+   "score": 43.1,
+   "llm_score": 40.0,
+   "sc_mean": 41.2,
+   "sc_sd": 6.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_551/2025",
+   "quarter": "Q1/2026",
+   "score": 72.1,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.8,
+   "sc_sd": 9.0,
+   "positive": false
+  },
+  {
+   "case_id": "6B_462/2025",
+   "quarter": "Q1/2026",
+   "score": 10.3,
+   "llm_score": 0.0,
+   "sc_mean": 1.0,
+   "sc_sd": 1.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_608/2025",
+   "quarter": "Q1/2026",
+   "score": 73.2,
+   "llm_score": 85.0,
+   "sc_mean": 82.3,
+   "sc_sd": 4.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_149/2025",
+   "quarter": "Q1/2026",
+   "score": 64.6,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 78.1,
+   "sc_sd": 8.3,
+   "positive": true
+  },
+  {
+   "case_id": "8C_617/2025",
+   "quarter": "Q1/2026",
+   "score": 54.6,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 65.8,
+   "sc_sd": 16.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_205/2025",
+   "quarter": "Q1/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_497/2024",
+   "quarter": "Q1/2026",
+   "score": 67.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 80.0,
+   "sc_sd": 11.6,
+   "positive": false
+  },
+  {
+   "case_id": "4A_241/2025",
+   "quarter": "Q1/2026",
+   "score": 54.2,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 32.3,
+   "sc_sd": 21.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_601/2025",
+   "quarter": "Q1/2026",
+   "score": 70.1,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 77.5,
+   "sc_sd": 4.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_482/2025",
+   "quarter": "Q2/2026",
+   "score": 50.0,
+   "llm_score": 50.0,
+   "sc_mean": 56.5,
+   "sc_sd": 17.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_395/2025",
+   "quarter": "Q2/2026",
+   "score": 71.8,
+   "llm_score": 85.0,
+   "sc_mean": 84.3,
+   "sc_sd": 2.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_522/2025",
+   "quarter": "Q2/2026",
+   "score": 13.2,
+   "llm_score": 0.0,
+   "sc_mean": 3.0,
+   "sc_sd": 4.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_85/2025",
+   "quarter": "Q2/2026",
+   "score": 70.6,
+   "llm_score": 86.66666666666667,
+   "sc_mean": 76.2,
+   "sc_sd": 12.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_353/2025",
+   "quarter": "Q1/2026",
+   "score": 72.7,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 78.7,
+   "sc_sd": 7.8,
+   "positive": false
+  },
+  {
+   "case_id": "6B_991/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_281/2025",
+   "quarter": "Q2/2026",
+   "score": 55.0,
+   "llm_score": 55.0,
+   "sc_mean": 66.3,
+   "sc_sd": 16.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_729/2025",
+   "quarter": "Q2/2026",
+   "score": 63.6,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 67.5,
+   "sc_sd": 15.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_347/2025",
+   "quarter": "Q2/2026",
+   "score": 38.0,
+   "llm_score": 35.0,
+   "sc_mean": 69.0,
+   "sc_sd": 21.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_324/2025",
+   "quarter": "Q2/2026",
+   "score": 11.9,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_307/2025",
+   "quarter": "Q2/2026",
+   "score": 67.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 72.7,
+   "sc_sd": 4.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_110/2026",
+   "quarter": "Q2/2026",
+   "score": 45.3,
+   "llm_score": 50.0,
+   "sc_mean": 60.2,
+   "sc_sd": 17.0,
+   "positive": false
+  },
+  {
+   "case_id": "9G_1/2026",
+   "quarter": "Q2/2026",
+   "score": 42.4,
+   "llm_score": 46.0,
+   "sc_mean": 38.1,
+   "sc_sd": 29.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_277/2025",
+   "quarter": "Q2/2026",
+   "score": 13.6,
+   "llm_score": 0.0,
+   "sc_mean": 5.3,
+   "sc_sd": 11.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_552/2025",
+   "quarter": "Q2/2026",
+   "score": 63.0,
+   "llm_score": 50.0,
+   "sc_mean": 50.8,
+   "sc_sd": 8.4,
+   "positive": false
+  },
+  {
+   "case_id": "4A_283/2025",
+   "quarter": "Q2/2026",
+   "score": 68.2,
+   "llm_score": 80.0,
+   "sc_mean": 80.6,
+   "sc_sd": 1.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_360/2025",
+   "quarter": "Q2/2026",
+   "score": 14.8,
+   "llm_score": 0.0,
+   "sc_mean": 14.0,
+   "sc_sd": 17.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_657/2025",
+   "quarter": "Q2/2026",
+   "score": 70.2,
+   "llm_score": 60.0,
+   "sc_mean": 52.3,
+   "sc_sd": 7.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_303/2025",
+   "quarter": "Q2/2026",
+   "score": 13.1,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "6B_75/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 7.5,
+   "sc_sd": 15.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_168/2026",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 10.7,
+   "sc_sd": 14.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_44/2026",
+   "quarter": "Q2/2026",
+   "score": 12.1,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_688/2025",
+   "quarter": "Q2/2026",
+   "score": 73.2,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 72.9,
+   "sc_sd": 9.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_597/2025",
+   "quarter": "Q2/2026",
+   "score": 66.7,
+   "llm_score": 76.66666666666667,
+   "sc_mean": 78.6,
+   "sc_sd": 6.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_397/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8F_22/2025",
+   "quarter": "Q2/2026",
+   "score": 50.5,
+   "llm_score": 45.0,
+   "sc_mean": 56.8,
+   "sc_sd": 21.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_575/2025",
+   "quarter": "Q2/2026",
+   "score": 12.5,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_431/2025",
+   "quarter": "Q2/2026",
+   "score": 72.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 82.8,
+   "sc_sd": 4.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_753/2025",
+   "quarter": "Q2/2026",
+   "score": 72.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 85.3,
+   "sc_sd": 1.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_724/2025",
+   "quarter": "Q2/2026",
+   "score": 75.5,
+   "llm_score": 85.0,
+   "sc_mean": 79.5,
+   "sc_sd": 6.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_316/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "6B_780/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 7.7,
+   "sc_sd": 11.3,
+   "positive": false
+  },
+  {
+   "case_id": "4A_562/2025",
+   "quarter": "Q2/2026",
+   "score": 59.5,
+   "llm_score": 55.0,
+   "sc_mean": 71.9,
+   "sc_sd": 12.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_453/2025",
+   "quarter": "Q2/2026",
+   "score": 68.1,
+   "llm_score": 80.0,
+   "sc_mean": 80.1,
+   "sc_sd": 2.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_691/2025",
+   "quarter": "Q2/2026",
+   "score": 13.1,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_261/2025",
+   "quarter": "Q2/2026",
+   "score": 71.5,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 81.0,
+   "sc_sd": 7.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_208/2026",
+   "quarter": "Q2/2026",
+   "score": 31.7,
+   "llm_score": 31.666666666666668,
+   "sc_mean": 60.9,
+   "sc_sd": 20.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_107/2026",
+   "quarter": "Q2/2026",
+   "score": 62.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 72.7,
+   "sc_sd": 12.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_72/2026",
+   "quarter": "Q2/2026",
+   "score": 62.6,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 68.3,
+   "sc_sd": 13.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_219/2025",
+   "quarter": "Q2/2026",
+   "score": 69.2,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 65.9,
+   "sc_sd": 11.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_130/2026",
+   "quarter": "Q2/2026",
+   "score": 73.2,
+   "llm_score": 80.0,
+   "sc_mean": 75.0,
+   "sc_sd": 8.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_503/2024",
+   "quarter": "Q2/2026",
+   "score": 73.7,
+   "llm_score": 85.0,
+   "sc_mean": 83.9,
+   "sc_sd": 4.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_10/2026",
+   "quarter": "Q2/2026",
+   "score": 71.2,
+   "llm_score": 80.0,
+   "sc_mean": 79.3,
+   "sc_sd": 11.6,
+   "positive": false
+  },
+  {
+   "case_id": "1C_64/2024",
+   "quarter": "Q2/2026",
+   "score": 11.7,
+   "llm_score": 0.0,
+   "sc_mean": 2.3,
+   "sc_sd": 4.3,
+   "positive": false
+  },
+  {
+   "case_id": "2C_506/2024",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_580/2025",
+   "quarter": "Q2/2026",
+   "score": 30.9,
+   "llm_score": 0.0,
+   "sc_mean": 37.3,
+   "sc_sd": 5.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_305/2025",
+   "quarter": "Q2/2026",
+   "score": 58.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 64.3,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_16/2026",
+   "quarter": "Q2/2026",
+   "score": 62.1,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 66.0,
+   "sc_sd": 18.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_718/2025",
+   "quarter": "Q2/2026",
+   "score": 72.9,
+   "llm_score": 76.66666666666667,
+   "sc_mean": 45.8,
+   "sc_sd": 27.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_590/2025",
+   "quarter": "Q2/2026",
+   "score": 69.2,
+   "llm_score": 80.0,
+   "sc_mean": 66.7,
+   "sc_sd": 10.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_173/2025",
+   "quarter": "Q2/2026",
+   "score": 64.1,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 70.8,
+   "sc_sd": 1.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_3/2026",
+   "quarter": "Q2/2026",
+   "score": 74.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.1,
+   "sc_sd": 11.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_460/2025",
+   "quarter": "Q2/2026",
+   "score": 62.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 75.1,
+   "sc_sd": 5.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_667/2025",
+   "quarter": "Q2/2026",
+   "score": 12.5,
+   "llm_score": 0.0,
+   "sc_mean": 18.0,
+   "sc_sd": 24.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_137/2025",
+   "quarter": "Q2/2026",
+   "score": 71.5,
+   "llm_score": 85.0,
+   "sc_mean": 80.2,
+   "sc_sd": 6.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_166/2025",
+   "quarter": "Q2/2026",
+   "score": 68.5,
+   "llm_score": 85.0,
+   "sc_mean": 80.5,
+   "sc_sd": 3.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_309/2025",
+   "quarter": "Q2/2026",
+   "score": 69.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 80.5,
+   "sc_sd": 2.0,
+   "positive": false
+  },
+  {
+   "case_id": "2C_210/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_692/2025",
+   "quarter": "Q2/2026",
+   "score": 13.4,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_258/2026",
+   "quarter": "Q2/2026",
+   "score": 50.8,
+   "llm_score": 30.0,
+   "sc_mean": 32.8,
+   "sc_sd": 11.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_554/2025",
+   "quarter": "Q2/2026",
+   "score": 71.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 68.2,
+   "sc_sd": 8.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_541/2025",
+   "quarter": "Q2/2026",
+   "score": 13.6,
+   "llm_score": 0.0,
+   "sc_mean": 20.3,
+   "sc_sd": 10.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_484/2025",
+   "quarter": "Q2/2026",
+   "score": 72.7,
+   "llm_score": 85.0,
+   "sc_mean": 70.2,
+   "sc_sd": 29.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_664/2025",
+   "quarter": "Q2/2026",
+   "score": 12.1,
+   "llm_score": 0.0,
+   "sc_mean": 1.7,
+   "sc_sd": 2.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_104/2026",
+   "quarter": "Q2/2026",
+   "score": 56.4,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 66.9,
+   "sc_sd": 11.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_137/2026",
+   "quarter": "Q2/2026",
+   "score": 42.4,
+   "llm_score": 45.0,
+   "sc_mean": 65.8,
+   "sc_sd": 14.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_336/2025",
+   "quarter": "Q2/2026",
+   "score": 61.9,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 66.5,
+   "sc_sd": 13.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_366/2025",
+   "quarter": "Q2/2026",
+   "score": 48.2,
+   "llm_score": 55.0,
+   "sc_mean": 67.7,
+   "sc_sd": 13.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_213/2025",
+   "quarter": "Q2/2026",
+   "score": 71.5,
+   "llm_score": 85.0,
+   "sc_mean": 83.6,
+   "sc_sd": 2.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_98/2026",
+   "quarter": "Q2/2026",
+   "score": 30.9,
+   "llm_score": 28.333333333333332,
+   "sc_mean": 38.7,
+   "sc_sd": 20.5,
+   "positive": false
+  },
+  {
+   "case_id": "4A_571/2025",
+   "quarter": "Q2/2026",
+   "score": 14.8,
+   "llm_score": 0.0,
+   "sc_mean": 31.5,
+   "sc_sd": 18.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_201/2026",
+   "quarter": "Q2/2026",
+   "score": 69.2,
+   "llm_score": 80.0,
+   "sc_mean": 71.5,
+   "sc_sd": 12.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_255/2025",
+   "quarter": "Q2/2026",
+   "score": 52.1,
+   "llm_score": 55.0,
+   "sc_mean": 76.2,
+   "sc_sd": 13.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_241/2025",
+   "quarter": "Q2/2026",
+   "score": 66.4,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 78.8,
+   "sc_sd": 6.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_344/2025",
+   "quarter": "Q2/2026",
+   "score": 69.6,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 64.8,
+   "sc_sd": 13.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_39/2026",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_705/2025",
+   "quarter": "Q2/2026",
+   "score": 37.1,
+   "llm_score": 31.666666666666668,
+   "sc_mean": 52.3,
+   "sc_sd": 12.2,
+   "positive": false
+  },
+  {
+   "case_id": "6B_940/2024",
+   "quarter": "Q2/2026",
+   "score": 10.4,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 3.0,
+   "positive": false
+  },
+  {
+   "case_id": "8F_3/2026",
+   "quarter": "Q2/2026",
+   "score": 52.7,
+   "llm_score": 40.0,
+   "sc_mean": 41.0,
+   "sc_sd": 16.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_27/2026",
+   "quarter": "Q2/2026",
+   "score": 67.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 64.2,
+   "sc_sd": 12.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_563/2025",
+   "quarter": "Q2/2026",
+   "score": 64.3,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 74.3,
+   "sc_sd": 11.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_732/2025",
+   "quarter": "Q2/2026",
+   "score": 48.9,
+   "llm_score": 50.0,
+   "sc_mean": 50.7,
+   "sc_sd": 16.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_727/2024",
+   "quarter": "Q2/2026",
+   "score": 64.7,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 78.3,
+   "sc_sd": 3.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_246/2026",
+   "quarter": "Q2/2026",
+   "score": 39.2,
+   "llm_score": 36.666666666666664,
+   "sc_mean": 39.3,
+   "sc_sd": 24.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_701/2025",
+   "quarter": "Q2/2026",
+   "score": 69.8,
+   "llm_score": 80.0,
+   "sc_mean": 78.1,
+   "sc_sd": 8.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_29/2026",
+   "quarter": "Q2/2026",
+   "score": 46.5,
+   "llm_score": 50.0,
+   "sc_mean": 39.4,
+   "sc_sd": 33.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_159/2026",
+   "quarter": "Q2/2026",
+   "score": 11.4,
+   "llm_score": 0.0,
+   "sc_mean": 0.8,
+   "sc_sd": 1.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_490/2024",
+   "quarter": "Q2/2026",
+   "score": 72.2,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 74.0,
+   "sc_sd": 14.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_526/2025",
+   "quarter": "Q2/2026",
+   "score": 73.1,
+   "llm_score": 86.66666666666667,
+   "sc_mean": 81.7,
+   "sc_sd": 12.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_700/2025",
+   "quarter": "Q2/2026",
+   "score": 55.0,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 72.5,
+   "sc_sd": 10.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_208/2025",
+   "quarter": "Q2/2026",
+   "score": 60.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 72.1,
+   "sc_sd": 9.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_675/2025",
+   "quarter": "Q2/2026",
+   "score": 72.4,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 81.5,
+   "sc_sd": 2.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_280/2025",
+   "quarter": "Q2/2026",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 8.3,
+   "sc_sd": 14.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_436/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_78/2026",
+   "quarter": "Q2/2026",
+   "score": 12.8,
+   "llm_score": 0.0,
+   "sc_mean": 19.7,
+   "sc_sd": 20.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_672/2025",
+   "quarter": "Q2/2026",
+   "score": 66.2,
+   "llm_score": 85.0,
+   "sc_mean": 65.8,
+   "sc_sd": 14.6,
+   "positive": false
+  },
+  {
+   "case_id": "2C_479/2025",
+   "quarter": "Q2/2026",
+   "score": 11.7,
+   "llm_score": 0.0,
+   "sc_mean": 4.7,
+   "sc_sd": 10.4,
+   "positive": false
+  },
+  {
+   "case_id": "1C_370/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_283/2025",
+   "quarter": "Q2/2026",
+   "score": 72.5,
+   "llm_score": 85.0,
+   "sc_mean": 66.8,
+   "sc_sd": 17.8,
+   "positive": false
+  },
+  {
+   "case_id": "6B_966/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_8/2026",
+   "quarter": "Q2/2026",
+   "score": 13.2,
+   "llm_score": 0.0,
+   "sc_mean": 8.7,
+   "sc_sd": 19.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_683/2024",
+   "quarter": "Q2/2026",
+   "score": 68.0,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 81.2,
+   "sc_sd": 5.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_547/2025",
+   "quarter": "Q2/2026",
+   "score": 70.7,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 81.2,
+   "sc_sd": 3.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_94/2026",
+   "quarter": "Q2/2026",
+   "score": 11.6,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_249/2026",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_527/2025",
+   "quarter": "Q2/2026",
+   "score": 70.6,
+   "llm_score": 80.0,
+   "sc_mean": 76.2,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_111/2026",
+   "quarter": "Q2/2026",
+   "score": 13.6,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_322/2025",
+   "quarter": "Q2/2026",
+   "score": 70.9,
+   "llm_score": 85.0,
+   "sc_mean": 85.0,
+   "sc_sd": 3.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_498/2025",
+   "quarter": "Q2/2026",
+   "score": 72.1,
+   "llm_score": 85.0,
+   "sc_mean": 81.9,
+   "sc_sd": 3.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_676/2025",
+   "quarter": "Q2/2026",
+   "score": 43.9,
+   "llm_score": 41.666666666666664,
+   "sc_mean": 40.0,
+   "sc_sd": 7.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_300/2026",
+   "quarter": "Q2/2026",
+   "score": 33.4,
+   "llm_score": 31.666666666666668,
+   "sc_mean": 53.9,
+   "sc_sd": 19.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_538/2024",
+   "quarter": "Q2/2026",
+   "score": 69.0,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 84.0,
+   "sc_sd": 3.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_690/2025",
+   "quarter": "Q2/2026",
+   "score": 14.3,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_600/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_263/2026",
+   "quarter": "Q2/2026",
+   "score": 68.0,
+   "llm_score": 85.0,
+   "sc_mean": 80.7,
+   "sc_sd": 4.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_559/2025",
+   "quarter": "Q2/2026",
+   "score": 70.0,
+   "llm_score": 80.0,
+   "sc_mean": 66.7,
+   "sc_sd": 9.4,
+   "positive": false
+  },
+  {
+   "case_id": "6B_42/2026",
+   "quarter": "Q2/2026",
+   "score": 11.5,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_714/2025",
+   "quarter": "Q2/2026",
+   "score": 53.8,
+   "llm_score": 50.0,
+   "sc_mean": 66.7,
+   "sc_sd": 5.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_78/2026",
+   "quarter": "Q2/2026",
+   "score": 12.5,
+   "llm_score": 0.0,
+   "sc_mean": 1.0,
+   "sc_sd": 2.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_118/2026",
+   "quarter": "Q2/2026",
+   "score": 13.7,
+   "llm_score": 0.0,
+   "sc_mean": 7.7,
+   "sc_sd": 12.8,
+   "positive": false
+  },
+  {
+   "case_id": "6B_147/2026",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_438/2024",
+   "quarter": "Q2/2026",
+   "score": 11.2,
+   "llm_score": 0.0,
+   "sc_mean": 0.3,
+   "sc_sd": 0.7,
+   "positive": false
+  },
+  {
+   "case_id": "1C_337/2025",
+   "quarter": "Q2/2026",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 1.0,
+   "sc_sd": 2.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_615/2025",
+   "quarter": "Q2/2026",
+   "score": 57.3,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 66.5,
+   "sc_sd": 13.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_710/2025",
+   "quarter": "Q2/2026",
+   "score": 10.3,
+   "llm_score": 0.0,
+   "sc_mean": 0.7,
+   "sc_sd": 1.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_386/2026",
+   "quarter": "Q2/2026",
+   "score": 41.7,
+   "llm_score": 31.666666666666668,
+   "sc_mean": 50.0,
+   "sc_sd": 20.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_248/2024",
+   "quarter": "Q2/2026",
+   "score": 67.3,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 64.2,
+   "sc_sd": 9.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_73/2026",
+   "quarter": "Q2/2026",
+   "score": 62.1,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 79.3,
+   "sc_sd": 4.7,
+   "positive": false
+  },
+  {
+   "case_id": "1C_20/2025",
+   "quarter": "Q3/2025",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_158/2025",
+   "quarter": "Q2/2026",
+   "score": 72.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 76.0,
+   "sc_sd": 11.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_375/2024",
+   "quarter": "Q3/2025",
+   "score": 13.8,
+   "llm_score": 0.0,
+   "sc_mean": 9.3,
+   "sc_sd": 10.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_336/2024",
+   "quarter": "Q3/2025",
+   "score": 68.7,
+   "llm_score": 85.0,
+   "sc_mean": 75.3,
+   "sc_sd": 9.4,
+   "positive": false
+  },
+  {
+   "case_id": "8F_6/2025",
+   "quarter": "Q3/2025",
+   "score": 50.4,
+   "llm_score": 50.0,
+   "sc_mean": 53.9,
+   "sc_sd": 8.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_431/2024",
+   "quarter": "Q3/2025",
+   "score": 10.8,
+   "llm_score": 0.0,
+   "sc_mean": 6.7,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_526/2024",
+   "quarter": "Q3/2025",
+   "score": 62.0,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 73.8,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_282/2024",
+   "quarter": "Q3/2025",
+   "score": 61.0,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 73.9,
+   "sc_sd": 12.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_60/2024",
+   "quarter": "Q3/2025",
+   "score": 11.8,
+   "llm_score": 0.0,
+   "sc_mean": 1.3,
+   "sc_sd": 3.0,
+   "positive": false
+  },
+  {
+   "case_id": "4A_618/2024",
+   "quarter": "Q3/2025",
+   "score": 11.1,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_103/2025",
+   "quarter": "Q3/2025",
+   "score": 70.5,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 79.3,
+   "sc_sd": 9.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_430/2023",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 5.7,
+   "sc_sd": 10.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_25/2025",
+   "quarter": "Q3/2025",
+   "score": 67.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 64.7,
+   "sc_sd": 10.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_729/2024",
+   "quarter": "Q3/2025",
+   "score": 51.8,
+   "llm_score": 31.666666666666668,
+   "sc_mean": 46.0,
+   "sc_sd": 17.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_511/2024",
+   "quarter": "Q3/2025",
+   "score": 60.3,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 73.3,
+   "sc_sd": 11.3,
+   "positive": false
+  },
+  {
+   "case_id": "9C_661/2024",
+   "quarter": "Q3/2025",
+   "score": 68.2,
+   "llm_score": 85.0,
+   "sc_mean": 86.9,
+   "sc_sd": 5.0,
+   "positive": false
+  },
+  {
+   "case_id": "4A_621/2024",
+   "quarter": "Q3/2025",
+   "score": 11.2,
+   "llm_score": 0.0,
+   "sc_mean": 8.3,
+   "sc_sd": 18.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_1/2025",
+   "quarter": "Q3/2025",
+   "score": 11.2,
+   "llm_score": 0.0,
+   "sc_mean": 6.0,
+   "sc_sd": 12.5,
+   "positive": false
+  },
+  {
+   "case_id": "1C_121/2024",
+   "quarter": "Q3/2025",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 0.3,
+   "sc_sd": 0.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_548/2024",
+   "quarter": "Q3/2025",
+   "score": 14.6,
+   "llm_score": 0.0,
+   "sc_mean": 18.7,
+   "sc_sd": 15.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_145/2025",
+   "quarter": "Q3/2025",
+   "score": 57.0,
+   "llm_score": 58.333333333333336,
+   "sc_mean": 64.3,
+   "sc_sd": 19.1,
+   "positive": true
+  },
+  {
+   "case_id": "9C_719/2024",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_652/2024",
+   "quarter": "Q3/2025",
+   "score": 66.7,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 68.5,
+   "sc_sd": 9.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_281/2024",
+   "quarter": "Q3/2025",
+   "score": 10.9,
+   "llm_score": 0.0,
+   "sc_mean": 10.0,
+   "sc_sd": 14.1,
+   "positive": false
+  },
+  {
+   "case_id": "9C_372/2024",
+   "quarter": "Q3/2025",
+   "score": 10.6,
+   "llm_score": 0.0,
+   "sc_mean": 7.2,
+   "sc_sd": 12.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_446/2024",
+   "quarter": "Q3/2025",
+   "score": 60.9,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 81.6,
+   "sc_sd": 4.3,
+   "positive": false
+  },
+  {
+   "case_id": "9F_10/2025",
+   "quarter": "Q3/2025",
+   "score": 39.6,
+   "llm_score": 41.666666666666664,
+   "sc_mean": 30.4,
+   "sc_sd": 7.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_143/2025",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_369/2025",
+   "quarter": "Q3/2025",
+   "score": 59.6,
+   "llm_score": 45.0,
+   "sc_mean": 29.2,
+   "sc_sd": 10.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_188/2025",
+   "quarter": "Q3/2025",
+   "score": 65.3,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 74.8,
+   "sc_sd": 6.7,
+   "positive": false
+  },
+  {
+   "case_id": "4A_106/2025",
+   "quarter": "Q3/2025",
+   "score": 14.1,
+   "llm_score": 0.0,
+   "sc_mean": 14.7,
+   "sc_sd": 17.4,
+   "positive": true
+  },
+  {
+   "case_id": "9C_232/2025",
+   "quarter": "Q3/2025",
+   "score": 70.5,
+   "llm_score": 85.0,
+   "sc_mean": 81.1,
+   "sc_sd": 10.2,
+   "positive": false
+  },
+  {
+   "case_id": "8C_426/2024",
+   "quarter": "Q3/2025",
+   "score": 65.3,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 82.5,
+   "sc_sd": 0.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_149/2025",
+   "quarter": "Q3/2025",
+   "score": 70.9,
+   "llm_score": 85.0,
+   "sc_mean": 73.9,
+   "sc_sd": 8.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_42/2025",
+   "quarter": "Q3/2025",
+   "score": 71.8,
+   "llm_score": 85.0,
+   "sc_mean": 86.0,
+   "sc_sd": 3.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_152/2025",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_417/2025",
+   "quarter": "Q3/2025",
+   "score": 47.4,
+   "llm_score": 50.0,
+   "sc_mean": 47.7,
+   "sc_sd": 27.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_275/2025",
+   "quarter": "Q3/2025",
+   "score": 10.3,
+   "llm_score": 0.0,
+   "sc_mean": 11.7,
+   "sc_sd": 13.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_695/2024",
+   "quarter": "Q3/2025",
+   "score": 64.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 79.3,
+   "sc_sd": 6.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_750/2024",
+   "quarter": "Q3/2025",
+   "score": 82.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 80.2,
+   "sc_sd": 6.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_666/2024",
+   "quarter": "Q3/2025",
+   "score": 18.8,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_240/2025",
+   "quarter": "Q3/2025",
+   "score": 10.3,
+   "llm_score": 0.0,
+   "sc_mean": 7.1,
+   "sc_sd": 12.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_411/2024",
+   "quarter": "Q3/2025",
+   "score": 70.5,
+   "llm_score": 85.0,
+   "sc_mean": 74.2,
+   "sc_sd": 13.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_581/2024",
+   "quarter": "Q3/2025",
+   "score": 58.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 73.7,
+   "sc_sd": 15.9,
+   "positive": true
+  },
+  {
+   "case_id": "8C_423/2025",
+   "quarter": "Q3/2025",
+   "score": 58.8,
+   "llm_score": 45.0,
+   "sc_mean": 43.9,
+   "sc_sd": 9.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_733/2024",
+   "quarter": "Q3/2025",
+   "score": 65.2,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 77.1,
+   "sc_sd": 7.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_99/2025",
+   "quarter": "Q3/2025",
+   "score": 65.2,
+   "llm_score": 71.66666666666667,
+   "sc_mean": 75.6,
+   "sc_sd": 5.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_135/2025",
+   "quarter": "Q3/2025",
+   "score": 73.5,
+   "llm_score": 80.0,
+   "sc_mean": 69.6,
+   "sc_sd": 7.0,
+   "positive": true
+  },
+  {
+   "case_id": "9C_120/2025",
+   "quarter": "Q3/2025",
+   "score": 45.5,
+   "llm_score": 49.333333333333336,
+   "sc_mean": 75.9,
+   "sc_sd": 5.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_372/2025",
+   "quarter": "Q3/2025",
+   "score": 72.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 72.7,
+   "sc_sd": 5.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_241/2025",
+   "quarter": "Q3/2025",
+   "score": 64.6,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 58.6,
+   "sc_sd": 11.0,
+   "positive": true
+  },
+  {
+   "case_id": "9C_530/2024",
+   "quarter": "Q3/2025",
+   "score": 11.1,
+   "llm_score": 0.0,
+   "sc_mean": 2.7,
+   "sc_sd": 6.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_524/2024",
+   "quarter": "Q3/2025",
+   "score": 72.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 71.3,
+   "sc_sd": 13.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_560/2024",
+   "quarter": "Q3/2025",
+   "score": 67.5,
+   "llm_score": 73.33333333333333,
+   "sc_mean": 67.9,
+   "sc_sd": 22.6,
+   "positive": false
+  },
+  {
+   "case_id": "8C_504/2024",
+   "quarter": "Q3/2025",
+   "score": 82.3,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 85.6,
+   "sc_sd": 4.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_44/2025",
+   "quarter": "Q3/2025",
+   "score": 64.4,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 79.0,
+   "sc_sd": 4.9,
+   "positive": true
+  },
+  {
+   "case_id": "8C_728/2024",
+   "quarter": "Q3/2025",
+   "score": 65.3,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 66.2,
+   "sc_sd": 10.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_15/2025",
+   "quarter": "Q3/2025",
+   "score": 63.4,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 81.1,
+   "sc_sd": 5.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_93/2025",
+   "quarter": "Q3/2025",
+   "score": 72.8,
+   "llm_score": 85.0,
+   "sc_mean": 79.5,
+   "sc_sd": 6.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_753/2024",
+   "quarter": "Q3/2025",
+   "score": 13.4,
+   "llm_score": 0.0,
+   "sc_mean": 4.7,
+   "sc_sd": 6.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_484/2024",
+   "quarter": "Q3/2025",
+   "score": 11.7,
+   "llm_score": 0.0,
+   "sc_mean": 24.1,
+   "sc_sd": 27.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_40/2025",
+   "quarter": "Q3/2025",
+   "score": 11.1,
+   "llm_score": 0.0,
+   "sc_mean": 2.7,
+   "sc_sd": 4.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_280/2025",
+   "quarter": "Q3/2025",
+   "score": 66.8,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 72.5,
+   "sc_sd": 11.5,
+   "positive": false
+  },
+  {
+   "case_id": "8C_689/2024",
+   "quarter": "Q3/2025",
+   "score": 53.5,
+   "llm_score": 55.0,
+   "sc_mean": 47.9,
+   "sc_sd": 17.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_488/2024",
+   "quarter": "Q3/2025",
+   "score": 61.2,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 83.3,
+   "sc_sd": 7.1,
+   "positive": false
+  },
+  {
+   "case_id": "8C_53/2025",
+   "quarter": "Q3/2025",
+   "score": 14.4,
+   "llm_score": 0.0,
+   "sc_mean": 2.7,
+   "sc_sd": 3.7,
+   "positive": false
+  },
+  {
+   "case_id": "9C_460/2024",
+   "quarter": "Q3/2025",
+   "score": 12.4,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8F_7/2025",
+   "quarter": "Q3/2025",
+   "score": 35.5,
+   "llm_score": 35.0,
+   "sc_mean": 60.1,
+   "sc_sd": 12.2,
+   "positive": false
+  },
+  {
+   "case_id": "6B_90/2025",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_323/2025",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_51/2025",
+   "quarter": "Q3/2025",
+   "score": 70.0,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 74.6,
+   "sc_sd": 12.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_327/2025",
+   "quarter": "Q3/2025",
+   "score": 10.8,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_572/2024",
+   "quarter": "Q3/2025",
+   "score": 36.0,
+   "llm_score": 35.0,
+   "sc_mean": 43.2,
+   "sc_sd": 17.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_128/2025",
+   "quarter": "Q3/2025",
+   "score": 10.6,
+   "llm_score": 0.0,
+   "sc_mean": 4.3,
+   "sc_sd": 9.7,
+   "positive": false
+  },
+  {
+   "case_id": "8C_722/2024",
+   "quarter": "Q3/2025",
+   "score": 43.9,
+   "llm_score": 41.666666666666664,
+   "sc_mean": 37.7,
+   "sc_sd": 12.4,
+   "positive": false
+  },
+  {
+   "case_id": "9C_782/2023",
+   "quarter": "Q3/2025",
+   "score": 11.8,
+   "llm_score": 0.0,
+   "sc_mean": 41.1,
+   "sc_sd": 23.8,
+   "positive": false
+  },
+  {
+   "case_id": "9C_98/2025",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "9C_781/2023",
+   "quarter": "Q3/2025",
+   "score": 13.0,
+   "llm_score": 0.0,
+   "sc_mean": 40.4,
+   "sc_sd": 30.2,
+   "positive": false
+  },
+  {
+   "case_id": "4A_193/2025",
+   "quarter": "Q3/2025",
+   "score": 15.6,
+   "llm_score": 0.0,
+   "sc_mean": 16.0,
+   "sc_sd": 24.9,
+   "positive": false
+  },
+  {
+   "case_id": "9C_680/2024",
+   "quarter": "Q3/2025",
+   "score": 12.4,
+   "llm_score": 0.0,
+   "sc_mean": 0.7,
+   "sc_sd": 1.5,
+   "positive": false
+  },
+  {
+   "case_id": "9C_713/2024",
+   "quarter": "Q3/2025",
+   "score": 69.6,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 82.3,
+   "sc_sd": 4.6,
+   "positive": false
+  },
+  {
+   "case_id": "6B_767/2024",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.6,
+   "sc_sd": 1.0,
+   "positive": false
+  },
+  {
+   "case_id": "5A_534/2024",
+   "quarter": "Q3/2025",
+   "score": 19.8,
+   "llm_score": 0.0,
+   "sc_mean": 10.6,
+   "sc_sd": 18.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_323/2025",
+   "quarter": "Q3/2025",
+   "score": 83.8,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 61.1,
+   "sc_sd": 13.9,
+   "positive": false
+  },
+  {
+   "case_id": "8C_49/2025",
+   "quarter": "Q3/2025",
+   "score": 70.5,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 80.9,
+   "sc_sd": 6.6,
+   "positive": false
+  },
+  {
+   "case_id": "9C_269/2025",
+   "quarter": "Q3/2025",
+   "score": 14.9,
+   "llm_score": 0.0,
+   "sc_mean": 32.0,
+   "sc_sd": 9.2,
+   "positive": false
+  },
+  {
+   "case_id": "9C_668/2024",
+   "quarter": "Q3/2025",
+   "score": 71.7,
+   "llm_score": 82.33333333333333,
+   "sc_mean": 70.9,
+   "sc_sd": 8.7,
+   "positive": false
+  },
+  {
+   "case_id": "2C_352/2024",
+   "quarter": "Q3/2025",
+   "score": 10.0,
+   "llm_score": 0.0,
+   "sc_mean": 0.0,
+   "sc_sd": 0.0,
+   "positive": false
+  },
+  {
+   "case_id": "8C_667/2024",
+   "quarter": "Q3/2025",
+   "score": 63.5,
+   "llm_score": 72.33333333333333,
+   "sc_mean": 76.1,
+   "sc_sd": 13.8,
+   "positive": false
+  },
+  {
+   "case_id": "8C_318/2025",
+   "quarter": "Q3/2025",
+   "score": 59.1,
+   "llm_score": 55.0,
+   "sc_mean": 74.2,
+   "sc_sd": 10.5,
+   "positive": true
+  },
+  {
+   "case_id": "9C_317/2025",
+   "quarter": "Q3/2025",
+   "score": 47.6,
+   "llm_score": 36.666666666666664,
+   "sc_mean": 42.3,
+   "sc_sd": 6.4,
+   "positive": false
+  },
+  {
+   "case_id": "8C_176/2025",
+   "quarter": "Q3/2025",
+   "score": 67.1,
+   "llm_score": 66.66666666666667,
+   "sc_mean": 70.5,
+   "sc_sd": 10.3,
+   "positive": true
+  },
+  {
+   "case_id": "9C_691/2024",
+   "quarter": "Q3/2025",
+   "score": 66.6,
+   "llm_score": 80.0,
+   "sc_mean": 69.9,
+   "sc_sd": 12.3,
+   "positive": false
+  },
+  {
+   "case_id": "8C_229/2024",
+   "quarter": "Q3/2025",
+   "score": 68.1,
+   "llm_score": 76.66666666666667,
+   "sc_mean": 67.2,
+   "sc_sd": 12.8,
+   "positive": false
+  }
+ ]
+}

@@ -56,7 +56,9 @@ def confidence(t: dict, th: dict | None = None) -> dict:
         flags.append("no usable model answer (rules + similarity)")
     if not t.get("prefilter_pass") and (f.get("suva_party") or f.get("uvg_articles")):
         flags.append("pre-filter rejected despite Suva/UVG signals")
-    if (f.get("sc_sd") or 0) >= 10:
+    import os
+    sd_edge = float(os.environ.get("SC_EDGE_SD", "0") or 0)  # off by default: the sd did not predict errors (outputs/self_consistency.json)
+    if sd_edge and (f.get("sc_sd") or 0) >= sd_edge:
         flags.append(f"unstable model judgement (sd {f['sc_sd']:.0f} over {f.get('sc_k')} runs)")
     if t.get("override_tier") and t.get("override_tier") != t.get("tier"):
         flags.append("re-tiered by a lawyer")
