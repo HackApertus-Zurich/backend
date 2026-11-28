@@ -30,7 +30,7 @@ Rank every Federal Supreme Court ruling of a quarter by relevance for Suva's acc
 
 ## Cutoff (scripts/choose_cutoff.py)
 - Leave-one-quarter-out held-out F2: fit Q4 → Q1 0.612 [0.491, 0.728], fit Q1 → Q4 0.703 [0.578, 0.792]; mean 0.657.
-- Chosen threshold 44 (mean per-quarter F2 0.630, Q3 recall 0.913, floor 0.9); Q2 list size 124.
+- Best threshold under the Q3 recall floor: 44 (mean per-quarter F2 0.630, Q3 recall 0.913, floor 0.9); Q2 list size 124. The app default stays 64.0 until the team changes it.
 
 ## Date window (scripts/window_union.py)
 - 533 rulings were published Apr–Jun but decided earlier; 26 of them score high, 11 of those are already on Suva's Q1 list.
