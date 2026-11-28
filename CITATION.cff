@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use iudicatum, please cite it as below."
+title: "iudicatum: relevance triage and bilingual summaries of Swiss Federal Supreme Court rulings with Apertus"
+type: software
+authors:
+  - name: "iudicatum contributors"
+repository-code: "https://github.com/HackApertus-Zurich/backend"
+url: "https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io"
+license: Apache-2.0
+date-released: 2026-11-28
+keywords:
+  - legal NLP
+  - Apertus
+  - Swiss Federal Supreme Court
+  - summarisation
+  - relevance ranking
