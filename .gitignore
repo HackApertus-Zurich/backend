@@ -39,3 +39,7 @@ data/urteilsradar.sqlite
 data/urteilsradar.sqlite-*
 data/*.part
 data_heldout/
+
+# Snapshot marker and backups next to the database (store.restore_seed_db)
+data/*.seed-sha256
+data/*.bak-*
