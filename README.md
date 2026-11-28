@@ -11,7 +11,7 @@
 [![Sovereignty and tests](https://github.com/HackApertus-Zurich/backend/actions/workflows/sovereignty.yml/badge.svg)](https://github.com/HackApertus-Zurich/backend/actions/workflows/sovereignty.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Live demo](https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io) · [Frontend](https://github.com/HackApertus-Zurich/frontend) · [Technical report](technical_report.md) · [Model card](docs/MODEL_CARD.md) · [Contributing](CONTRIBUTING.md)
+[Demo video](https://drive.google.com/file/d/16yLDHxqZSHJIFaGXoRG-MGKC5uDowKVb/view?usp=sharing) · [Live demo](https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io) · [Frontend](https://github.com/HackApertus-Zurich/frontend) · [Technical report](technical_report.md) · [Model card](docs/MODEL_CARD.md) · [Contributing](CONTRIBUTING.md)
 
 **Team [placeholder]:** Tomas Strnadel, Daria Horica, Reazul Islam, Sophia Khavtasi, Victor Bonilla
 

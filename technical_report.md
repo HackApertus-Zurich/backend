@@ -7,7 +7,7 @@ numbers say.
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
 - **Team:** [placeholder] — Tomas Strnadel, Daria Horica, Reazul Islam, Sophia Khavtasi, Victor Bonilla
-- **Demo:** [docs/demo/urteilsradar-demo.mp4](docs/demo/urteilsradar-demo.mp4) (2:00: the problem, then a narrated walkthrough of the platform)
+- **Demo:** [video (2:00)](https://drive.google.com/file/d/16yLDHxqZSHJIFaGXoRG-MGKC5uDowKVb/view?usp=sharing) · copy in the repo: [docs/demo/urteilsradar-demo.mp4](docs/demo/urteilsradar-demo.mp4)
 
 ## 1. Summary
 
