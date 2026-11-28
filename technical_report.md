@@ -7,7 +7,7 @@ numbers say.
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
 - **Team:** [placeholder] — `member`, `member`, `member`
-- **Demo:** `link to video`
+- **Demo:** [docs/demo/urteilsradar-demo.mp4](docs/demo/urteilsradar-demo.mp4) (1:47, narrated walkthrough of the platform)
 
 ## 1. Summary
 
@@ -157,6 +157,8 @@ We did not tune on these findings, because that would make the 60 in-sample ruli
 Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (held out of the examples), with every criterion defined (rubric v2). The first rubric left "citations" undefined and gave 2.6 (DE) and 3.1 (FR) at random, e.g. 0 for a summary with five correct considerations. We therefore also measure citations deterministically: the share of the articles, considerations and BGE in Suva's summary that ours also cite, and whether every citation exists in the ruling (100%). Giving the model the key references from the ruling (v4) raised this to 57% in German; in French it cost facts and style, so French keeps v3. Terminology scores 4.5 (DE) and 4.6 (FR). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Our summaries are longer than Suva's (×1.4 DE, ×1.7 FR) even with word targets and a shortening round.
 
 **Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 82 rated high (the hit list, sorted by score), 42 moderate; DE + FR summaries for 43 rulings. The earlier 80-ruling list (before the wider gate) is kept in `outputs/fallback_v1/`. The list by publication date is above.
+
+**Review of the top 15 summaries.** Suva's lawyers check the summaries of our top-ranked rulings, so we reviewed the first 15 rows of the Q2 ranking (all high tier, scores 77 to 89) the way a lawyer would. For each of the 30 texts we read the full ruling and wrote review notes: lower court and dates, the consideration numbers and leading cases (BGE/ATF), the rule stated first, the exact outcome (dismissed, upheld, sent back to the Suva or to the cantonal court), DE/FR terminology (ATSG/LPGA, UVV/OLAA, E./consid.) and no cost sentences. Apertus 70B then rewrote each text from these notes (`summarise(..., instruction=notes)`), followed by targeted correction rounds at temperature 0, and every result passed the verifier again. The first drafts were mostly right on the outcome but had concrete errors that this round removed, for example a French text saying a case was sent back to the Suva when the appeal was dismissed (8C_739/2024), a German one saying the insured person fell from a roof when he slipped on it (8C_442/2025), a wrong invalidity degree (8C_419/2025) and German abbreviations in French texts. The review notes are the same kind of instruction a lawyer can give in the app, where each paragraph can be rewritten with an instruction. The reviewed set is in `outputs/top15_summaries_2026-04-01_2026-06-30.md` and in the Suva export HTML files.
 
 ## 7. Limitations
 
