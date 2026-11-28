@@ -197,7 +197,7 @@ def main(argv=None):
     sp.set_defaults(f=cmd_daily)
     sp = sub.add_parser("check-data", help="check that every ruling is stored once (no duplicates, no orphans)")
     sp.set_defaults(f=cmd_check_data)
-    sp = sub.add_parser("coverage", help="compare stored rulings with the court's daily publication lists (exit 2 if < 99%)")
+    sp = sub.add_parser("coverage", help="compare stored rulings with the court's daily publication lists (exit 2 if < 99%%)")
     sp.add_argument("lists", nargs="*"); sp.set_defaults(f=cmd_coverage)
     sp = sub.add_parser("drift", help="weekly high-tier share per chamber vs its 8-week band; source format check (exit 2 on alert)")
     sp.add_argument("--week", help="ISO week like 2026-W20 (default: latest)"); sp.add_argument("--by", default="publication_date",
