@@ -59,7 +59,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 
 Every number on screen can be traced back to its parts: the ruling page shows the breakdown below, and *Relevance & style* lets lawyers change the weights.
 
-**Step 1: pre-filter (rules, must lose nothing).** A ruling goes on if it is from chamber 8C (accident insurance), names Suva as a party, falls in the accident-insurance legal field, cites a UVG/UVV (LAA/OLAA) article, falls in the invalidity-insurance (IV/AI) legal area, or comes from a neighbouring chamber (9C, 4A, 2C, 1C, 6B) with a weighted keyword score ≥ 6. In the backtest it keeps 651 of 3,934 rulings and all 58 of Suva's, so it never decides what is relevant, only what the model reads. Rejected rulings keep at most 20 points.
+**Step 1: pre-filter (rules, must lose nothing).** A ruling goes on if it is from chamber 8C (accident insurance), names Suva as a party, falls in the accident-insurance legal field, cites a UVG/UVV (LAA/OLAA) article, comes from chamber 9C or the invalidity-insurance (IV/AI) legal area, or comes from a neighbouring chamber (9C, 4A, 2C, 1C, 6B) with a weighted keyword score ≥ 6. In the backtest it keeps 855 of 3,934 rulings and all 58 of Suva's, so it never decides what is relevant, only what the model reads. Rejected rulings keep at most 20 points.
 
 **Step 2: rule score (0–100, transparent).** Suva party +30, accident-insurance field +20, IV ruling on invalidity or evidence +10, chamber 8C +10, UVG articles ×4 (max 25), weighted terms such as *Integritätsentschädigung* or *status quo sine* ×0.6 (max 25), only procedural (inadmissibility) −25, off-topic terms up to −20.
 
@@ -119,13 +119,13 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 | Apertus only | 0.84 [0.73–0.92] | 0.68 [0.61–0.75] | 0.81 [0.69–0.89] | 0.64 [0.57–0.72] | 0.65 [0.45–0.81] | 0.17 |
 | Rules only | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.61 [0.41–0.78] | 0.48 |
 | Rules + similarity (no model) | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.81 [0.69–0.89] | 0.60 [0.52–0.67] | 0.61 [0.41–0.78] | 0.48 |
-| Pre-filter (gate) | 1.00 (58/58) | 0.33 | | | 1.00 (23/23) | |
+| Pre-filter (gate) | 1.00 (58/58) | 0.27 | | | 1.00 (23/23) | |
 
 ![Recall by configuration and setting](outputs/honest_eval/recall_by_setting.png)
 
 *How to read it.* The honest in-period number is cross-quarter: F2 0.63 for the blend. Its recall drops to 0.71 because re-fitting weights on 27–31 positives over-fits (the two folds pick 0.70/0.10/0.20 and 0.40/0.30/0.30); with the shipped weights fixed and only the cutoff re-fitted, recall is 0.84 [0.73–0.92], F2 0.66. The held-out quarter is the headline because nothing was tuned on it. Its precision is only a lower bound: Suva summarises roughly half of the rulings it lists (31 of 58 in Q4/Q1), so unlabelled true positives count as false positives. Recall on the summarised subset in-sample is 0.87, close to the full list (0.86), so summarised rulings are not markedly easier to find.
 
-*Cutoff.* Chosen from the cross-quarter folds, not in-sample: the F2-best cutoff is 69 when fitted on Q4 alone and 58 on Q1 alone; their mean, 64, is the shipped cutoff. Per quarter at 64: Q4 recall 0.93 / F2 0.76, Q1 0.81 / 0.63, held-out Q3 0.70 / 0.47 (recall@100 1.00, 0.94, 0.87). The wider gate (every invalidity-insurance ruling goes to the model, +30 rulings in Q4/Q1, +18 in Q3) changed none of these numbers; in Q2 it adds two high-tier rulings (9C_166/2025, 9C_263/2026).
+*Cutoff.* Chosen from the cross-quarter folds, not in-sample: the F2-best cutoff is 69 when fitted on Q4 alone and 58 on Q1 alone; their mean, 64, is the shipped cutoff. Per quarter at 64: Q4 recall 0.93 / F2 0.76, Q1 0.81 / 0.63, held-out Q3 0.70 / 0.47 (recall@100 1.00, 0.94, 0.87). The wider gate (every 9C and invalidity-insurance ruling goes to the model: +234 rulings in Q4/Q1, +118 in Q3, almost all scored low) changed none of these numbers; in Q2 it adds two high-tier rulings (9C_166/2025, 9C_263/2026).
 
 *Held-out result.* On Q3 2025 the shipped blend finds 16 of 23 in the high tier (recall 0.70, flagging 78 of 1,749 rulings) and 21 of 23 with the moderate tier. That is lower than in-sample (0.86) and in line with cross-quarter (0.71): the tuning gain did not carry over, but the pipeline did not collapse either. F2 on Q3 is 0.47 [0.34–0.59], a lower bound since only summarised rulings are labelled.
 
@@ -175,7 +175,9 @@ python -m urteilsradar backtest             # Q4 2025 + Q1 2026 against Suva's l
 python -m urteilsradar.honest_eval report   # section 6: three settings, intervals, ablation, errors (no model calls)
 python -m urteilsradar run --skip-crawl     # Q2 2026: triage, top-30 summaries, export
 python -m urteilsradar eval-summaries --n 8
-bash ../scripts/heldout_q3.sh               # held-out Q3 2025 with Apertus (~270 calls, on a copy of the data snapshot)
+bash ../scripts/heldout_q3.sh               # held-out Q3 2025 with Apertus (~380 calls, on a copy of the data snapshot)
+cd .. && python -m pytest tests -q         # gate, audit, drift, sovereignty and label tests
+python scripts/eval_harness.py <scores.csv> --cutoff 64   # same metrics for any pipeline's scores (e.g. the teammate's)
 ```
 
 Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt` (both readings of Q2), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/honest_eval/` (evaluation and `errors.tsv`), `outputs/summary_eval.json`.

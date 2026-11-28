@@ -16,5 +16,5 @@ mkdir -p data_heldout
 export PYTHONPATH=src DATA_DIR=data_heldout OUTPUTS_DIR=outputs SQLITE_JOURNAL_MODE=DELETE
 # same model as the stored Q4/Q1 triage (70B), whatever .env says about a smaller triage model
 export LLM_NAME=apertus-v1-5-70b LLM_TRIAGE_NAME=
-python -m urteilsradar.honest_eval heldout --parquet "$PARQUET" --llm   # ~270 Apertus calls, resumable
+python -m urteilsradar.honest_eval heldout --parquet "$PARQUET" --llm   # ~380 Apertus calls, resumable
 python -m urteilsradar.honest_eval report                              # writes outputs/honest_eval/

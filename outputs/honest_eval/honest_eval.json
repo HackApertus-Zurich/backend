@@ -18,8 +18,8 @@
   "q1_gold": 31,
   "q3_rulings": 1749,
   "q3_gold": 23,
-  "q3_gate_pass": 284,
-  "q3_apertus_scored": 281
+  "q3_gate_pass": 384,
+  "q3_apertus_scored": 380
  },
  "configs": {
   "full blend": {
@@ -137,13 +137,13 @@
      0.844
     ],
     "f2_ci": [
-     0.34,
-     0.586
+     0.343,
+     0.587
     ],
     "note": "precision and F2 are lower bounds: only summarised Q3 rulings are labelled",
     "recall_at_30": 0.435,
     "recall_at_60": 0.652,
-    "average_precision_lower_bound": 0.348,
+    "average_precision_lower_bound": 0.347,
     "missed": [
      "4A_106/2025",
      "8C_145/2025",
@@ -250,8 +250,8 @@
      0.812
     ],
     "f2_ci": [
-     0.318,
-     0.577
+     0.325,
+     0.579
     ],
     "note": "precision and F2 are lower bounds: only summarised Q3 rulings are labelled",
     "recall_at_30": 0.174,
@@ -364,8 +364,8 @@
      0.778
     ],
     "f2_ci": [
-     0.308,
-     0.606
+     0.306,
+     0.602
     ],
     "note": "precision and F2 are lower bounds: only summarised Q3 rulings are labelled",
     "recall_at_30": 0.478,
@@ -479,13 +479,13 @@
      0.778
     ],
     "f2_ci": [
-     0.31,
-     0.608
+     0.308,
+     0.605
     ],
     "note": "precision and F2 are lower bounds: only summarised Q3 rulings are labelled",
     "recall_at_30": 0.478,
     "recall_at_60": 0.652,
-    "average_precision_lower_bound": 0.293,
+    "average_precision_lower_bound": 0.292,
     "missed": [
      "4A_106/2025",
      "8C_135/2025",
@@ -592,27 +592,27 @@
    "recall_at_30": 0.435,
    "recall_at_60": 0.652,
    "recall_at_100": 0.87,
-   "average_precision": 0.348,
+   "average_precision": 0.347,
    "gate_recall": 1.0,
    "high_or_moderate_recall": 0.913
   }
  },
  "gate": {
   "in_sample": {
-   "predicted": 651,
+   "predicted": 855,
    "gold": 58,
    "tp": 58,
-   "precision": 0.089,
+   "precision": 0.068,
    "recall": 1.0,
-   "f2": 0.328
+   "f2": 0.267
   },
   "held_out_q3": {
-   "predicted": 284,
+   "predicted": 384,
    "gold": 23,
    "tp": 23,
-   "precision": 0.081,
+   "precision": 0.06,
    "recall": 1.0,
-   "f2": 0.306
+   "f2": 0.242
   }
  },
  "errors": {
@@ -845,21 +845,6 @@
     "reason": "Das Urteil bestätigt, dass bei widersprüchlichen medizinischen Einschätzungen zur Unfallkausalität nicht ohne Weiteres auf versicherungsinterne Aktenberichte abgestellt werden darf. Es verpflichtet die Suva, bei auch nur geringen Zweifeln an versicherungsinternen Beurteilungen externe Gutachten einz"
    },
    {
-    "case_id": "8C_125/2025",
-    "label": "not on list",
-    "decision_date": "2026-02-03",
-    "legal_field": "Unfallversicherung",
-    "subject": "Unfallversicherung (Kausalzusammenhang)",
-    "score": 85.2,
-    "apertus": 80.0,
-    "rules": 93.0,
-    "similarity": 100.0,
-    "gate": 1,
-    "suva_party": true,
-    "procedural": false,
-    "reason": "Das Urteil bestätigt die Rechtsprechung zur Adäquanzprüfung bei psychischen Unfallfolgen nach HWS-Distorsion und präzisiert, dass ein stabiler Gesundheitszustand auch dann angenommen werden kann, wenn noch eine Behandlungsbedürftigkeit besteht, solange keine namhafte Besserung der Arbeitsfähigkeit m"
-   },
-   {
     "case_id": "8C_458/2025",
     "label": "not on list",
     "decision_date": "2025-11-18",
@@ -873,6 +858,21 @@
     "suva_party": false,
     "procedural": false,
     "reason": "Das Urteil klärt präzise, dass das Notstandsabkommen seit Inkrafttreten der neuen Fassung von Art. 73 Abs. 2 UVG per 1. Januar 2017 neben der gesetzlichen Zuweisungspflicht der Ersatzkasse keine Geltung mehr hat. Es bestätigt die hoheitliche Natur der Zuweisung und die Pflicht der Ersatzkasse, für e"
+   },
+   {
+    "case_id": "8C_125/2025",
+    "label": "not on list",
+    "decision_date": "2026-02-03",
+    "legal_field": "Unfallversicherung",
+    "subject": "Unfallversicherung (Kausalzusammenhang)",
+    "score": 85.2,
+    "apertus": 80.0,
+    "rules": 93.0,
+    "similarity": 100.0,
+    "gate": 1,
+    "suva_party": true,
+    "procedural": false,
+    "reason": "Das Urteil bestätigt die Rechtsprechung zur Adäquanzprüfung bei psychischen Unfallfolgen nach HWS-Distorsion und präzisiert, dass ein stabiler Gesundheitszustand auch dann angenommen werden kann, wenn noch eine Behandlungsbedürftigkeit besteht, solange keine namhafte Besserung der Arbeitsfähigkeit m"
    },
    {
     "case_id": "8C_555/2025",
