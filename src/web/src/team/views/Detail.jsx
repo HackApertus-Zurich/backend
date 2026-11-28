@@ -589,6 +589,13 @@ export default function Detail({
                 Export (Suva format)
               </a>
             )}
+            <a
+              className="btn mt-4 ml-2 inline-block"
+              href={`/api/audit/${path}`}
+              title="Data hash, gate, scores, prompt and model versions, reviewer actions"
+            >
+              Download audit
+            </a>
           </StudySummary>
         }
       />
@@ -598,7 +605,9 @@ export default function Detail({
           <div className="card stack">
             <h3>Correct the tier</h3>
             <div className="faint">
-              Your correction and reason are used as guidance in future scoring.
+              Your correction and reason are used as guidance in future scoring. "Low" with a reason
+              is stored as a confirmed negative, "Highly relevant" with a reason as a confirmed
+              positive.
             </div>
             <select value={ovTier} onChange={(e) => setOvTier(e.target.value)}>
               <option value="">Keep model tier</option>

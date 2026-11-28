@@ -279,6 +279,17 @@ export default function Evaluation({ status, notify }) {
                 Q2 · {m}: {n}
               </span>
             ))}
+            {cov.court_lists &&
+              Object.entries(cov.court_lists.months).map(([m, v]) => (
+                <span
+                  key={"c" + m}
+                  className={`tag ${v.alert ? "tier-low" : ""}`}
+                  title={v.missing.join(", ")}
+                >
+                  published {m}: {(v.coverage * 100).toFixed(1)}% of the court&apos;s list
+                  {v.alert ? " ⚠ below 99%" : ""}
+                </span>
+              ))}
           </div>
         </div>
       )}
