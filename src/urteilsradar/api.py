@@ -198,6 +198,14 @@ def review_queue(start: str = "2026-04-01", end: str = "2026-06-30", n_uncertain
     return queue.build(start, end, get_store(), n_uncertain=n_uncertain, low_share=low_share)
 
 
+@app.get("/api/miss-rate")
+def miss_rate(start: str = "2026-04-01", end: str = "2026-06-30"):
+    """Estimated relevant rulings left in the low tier, from labels on the random low-tier sample."""
+    from . import queue
+
+    return queue.miss_rate(start, end, get_store())
+
+
 @app.get("/api/labels")
 def get_labels():
     """Positive and confirmed-negative labels (Suva list + lawyer decisions) with counts per label and source."""

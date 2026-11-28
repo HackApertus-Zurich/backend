@@ -42,7 +42,8 @@ def build(start: str, end: str, store: Store | None = None, n_uncertain: int = 2
     rest.sort(key=lambda t: -uncertainty(t))
     items += [{"case_id": t["case_id"], "source": "uncertain", "score": t["score"], "uncertainty": uncertainty(t),
                "flags": confidence(t, th)["flags"]} for t in rest[:n_uncertain]]
-    low = sorted(t["case_id"] for t in tri if effective_tier(t) == "low")
+    # model tier, not the lawyer's override: the sample must not move when lawyers label it
+    low = sorted(t["case_id"] for t in tri if (t.get("tier") or "low") == "low")
     rnd = random.Random(seed if seed is not None else int(hashlib.sha256(f"{start}|{end}".encode()).hexdigest()[:8], 16))
     k = max(1, round(low_share * len(low))) if low else 0
     sample = rnd.sample(low, k) if k else []
@@ -56,3 +57,29 @@ def build(start: str, end: str, store: Store | None = None, n_uncertain: int = 2
 def _has(st: Store, table: str) -> bool:
     with st.tx() as c:
         return bool(c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone())
+
+
+def miss_rate(start: str, end: str, store: Store | None = None, low_share: float = 0.02) -> dict:
+    """Estimated number of relevant rulings in the low tier (missed), from lawyer labels on the random low sample.
+
+    estimate = (positives in labelled sample / labelled sample size) x low-tier size, with a Wilson 95% interval.
+    Only the 'random_low' items count: labels from the high or uncertain sources are not a random sample.
+    """
+    import math
+
+    st = store or get_store()
+    q = build(start, end, st, low_share=low_share)
+    sample = [i["case_id"] for i in q["items"] if i["source"] == "random_low"]
+    lab = {r["case_id"]: r["label"] for r in st.all("labels")} if _has(st, "labels") else {}
+    done = [c for c in sample if c in lab]
+    n, k = len(done), sum(1 for c in done if lab[c] == "pos")
+    if not n:
+        return {"window": [start, end], "sample": len(sample), "labelled": 0, "estimate": None,
+                "note": "label the random low-tier sample in the queue first"}
+    z = 1.96
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    N = q["low_tier_size"]
+    return {"window": [start, end], "sample": len(sample), "labelled": n, "positives": k, "low_tier_size": N,
+            "estimate": round(p * N, 1), "ci95": [round(max(0, centre - half) * N, 1), round((centre + half) * N, 1)]}
