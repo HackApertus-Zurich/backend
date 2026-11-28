@@ -6,7 +6,7 @@ Manual redeploy: GitHub → Actions → *Deploy to Azure* → *Run workflow*.
 
 | | URL |
 |---|---|
-| App (frontend) | https://urteilsradar-web.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io |
+| App (frontend) | https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io |
 | API (+ backend's built-in UI) | https://urteilsradar-api.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io |
 
 ## Resources
@@ -15,10 +15,10 @@ Subscription *Azure subscription 1*, resource group **`zuri-apertus-rg`**, regio
 
 | Resource | Name | Notes |
 |---|---|---|
-| Container registry | `zuriapertussnnbi` | images `urteilsradar-api:<sha>`, `urteilsradar-web:<sha>` |
+| Container registry | `zuriapertussnnbi` | images `urteilsradar-api:<sha>`, `urteilsradar-web:<sha>` (the frontend image keeps its name) |
 | Container Apps environment | `zuri-apertus-env` | logs in Log Analytics `workspace-zuriapertusrgwC4C` |
 | Container app (backend) | `urteilsradar-api` | port 8000, **exactly 1 replica** (SQLite + daily scheduler), 1 CPU / 2 GiB |
-| Container app (frontend) | `urteilsradar-web` | port 3000, 1–2 replicas; forwards `/api/*` to the backend (`URTEILSRADAR_API_URL`) |
+| Container app (frontend) | `iudicatum` | port 3000, 1–2 replicas; forwards `/api/*` to the backend (`URTEILSRADAR_API_URL`); pulls from ACR with its system identity (`AcrPull`, granted once by an Owner). Replaced `urteilsradar-web` on 28.11. |
 | Storage account / file share | `zuriapertussnnbi` / `urteilsradar-data` | mounted at `/mnt/data` in the backend: SQLite DB and outputs survive redeploys |
 | Deploy identity | Entra app `zuri-apertus-github-deploy` | OIDC federated credentials for `HackApertus-Zurich/{backend,frontend}` `main` only; Contributor on this resource group only |
 
