@@ -51,9 +51,27 @@ def override_relevance(case_id: str, tier: str | None, note: str = "", store: St
         notes = store.kv_get("relevance_notes", []) or []
         notes.append(f"{case_id} ({topics}) ist für die Suva '{tier}': {note}")
         store.kv_set("relevance_notes", notes[-50:])
+    # A re-tier with a reason is an explicit label: low = confirmed negative, high = confirmed positive.
+    if tier in ("high", "low") and (note or "").strip():
+        store.upsert("labels", {"case_id": case_id, "label": "pos" if tier == "high" else "neg", "source": "lawyer",
+                                "reviewer": user, "reason": note.strip(), "created_at": now()})
+    elif not tier:
+        with store.tx() as c:
+            c.execute("DELETE FROM labels WHERE case_id=? AND source='lawyer'", (case_id,))
     prev = (store.get("triage", case_id) or {}).get("tier")
     store.log("relevance_override", case_id, {"tier": tier, "note": note, "comment": note, "user": user, "model_tier": prev})
     return store.get("triage", case_id)
+
+
+def labels(store: Store | None = None) -> list[dict]:
+    """All labels: Suva's list (pos, source suva_list) plus lawyer-confirmed pos/neg from the UI.
+    A lawyer label wins over the list for the same ruling (e.g. a listed ruling judged not relevant)."""
+    store = store or get_store()
+    out = {r["case_id"]: {"case_id": r["case_id"], "label": "pos", "source": "suva_list", "reviewer": "", "reason": r.get("quarter") or "",
+                          "created_at": r.get("created")} for r in store.all("positives")}
+    for r in store.all("labels"):
+        out[r["case_id"]] = r
+    return sorted(out.values(), key=lambda r: r["case_id"])
 
 
 def review(case_id: str, user: str, verdict: str, comment: str = "", tier: str | None = None, store: Store | None = None) -> dict:

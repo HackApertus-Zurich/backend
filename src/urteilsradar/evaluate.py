@@ -67,6 +67,50 @@ def backtest(start: str = "2025-10-01", end: str = "2026-03-31", store: Store | 
     return result
 
 
+SCORE_COLUMNS = ["case_id", "decision_date", "publication_date", "chamber", "legal_field", "rule_score", "llm_score",
+                 "llm_overall", "topic_fit", "guidance", "similarity", "score", "tier", "effective_tier", "passed_prefilter",
+                 "passed_prefilter_narrow", "suva_positive", "suva_quarter",
+                 "rb_score", "rb_uvg_kern", "rb_uebertragbar", "rb_praejudiz", "rb_praxis", "rb_nur_formell", "rb_category"]
+
+
+def scores_csv(start: str, end: str, path: Path | None = None, store: Store | None = None) -> Path:
+    """One row per ruling in the window with every score component, for the shared eval harness (scripts/eval_harness.py)."""
+    import csv
+    from . import caseids
+
+    store = store or get_store()
+    pos = {r["case_id"]: r.get("quarter") or "" for r in store.all("positives")}
+    rulings = store.rulings_between(start, end, cols="case_id, decision_date, publication_date, legal_field")
+    tri = {t["case_id"]: t for t in store.all("triage")}
+    from . import rubric_b
+    rubric_b.ensure_table(store)
+    rb = {r["case_id"]: r for r in store.all("rubric_b")}
+    path = Path(path) if path else settings.outputs_dir / f"backtest_scores_{start}_{end}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for r in rulings:
+        t = tri.get(r["case_id"]) or {}
+        f = t.get("features") or {}
+        rows.append({
+            "case_id": r["case_id"], "decision_date": r.get("decision_date"), "publication_date": r.get("publication_date"),
+            "chamber": caseids.chamber(r["case_id"]), "legal_field": r.get("legal_field") or "",
+            "rule_score": f.get("feature_score"), "llm_score": t.get("llm_score"), "llm_overall": f.get("llm_overall"),
+            "topic_fit": f.get("topic_fit"), "guidance": f.get("guidance"), "similarity": f.get("sim_score"),
+            "score": t.get("score"), "tier": t.get("tier"), "effective_tier": effective_tier(t) if t else "",
+            "passed_prefilter": t.get("prefilter_pass"),
+            "passed_prefilter_narrow": int(bool(f.get("gate_narrow"))) if "gate_narrow" in f else "", "suva_positive": int(r["case_id"] in pos),
+            "suva_quarter": pos.get(r["case_id"], ""),
+            **{("rb_" + k[2:] if k.startswith("r_") else "rb_" + k): (rb.get(r["case_id"]) or {}).get(k)
+               for k in ("score", "r_uvg_kern", "r_uebertragbar", "r_praejudiz", "r_praxis", "r_nur_formell", "category")},
+        })
+    rows.sort(key=lambda x: -(x["score"] or 0))
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=SCORE_COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    return path
+
+
 def _lcs(a: list[str], b: list[str]) -> int:
     if not a or not b:
         return 0

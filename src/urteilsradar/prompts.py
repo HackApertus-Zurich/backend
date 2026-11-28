@@ -31,4 +31,4 @@ def glossary(store: Store | None = None) -> list[tuple[str, str]]:
     return rows
 
 
-EDITABLE = ["triage_system.md", "triage_user.md", "style_de.md", "style_fr.md", "glossary.tsv"]
+EDITABLE = ["triage_system.md", "triage_user.md", "rubric_b.md", "style_de.md", "style_fr.md", "glossary.tsv"]

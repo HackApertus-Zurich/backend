@@ -123,6 +123,7 @@ def score_ruling(ruling: dict, store: Store | None = None, use_llm: bool = True)
     store = store or get_store()
     f = features(ruling, store)
     ok = passes(ruling, f)
+    f["gate_narrow"] = passes(ruling, f, wide=False)  # gate before the IV widening, to compare with backtest v3
     fs = feature_score(f)
     idx = retrieval.index(store)
     sim_raw = idx.max_similarity((ruling.get("subject") or "") + " " + (ruling.get("text") or "")[:6000], exclude=ruling["case_id"])

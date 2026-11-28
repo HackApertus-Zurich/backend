@@ -66,6 +66,14 @@ CREATE TABLE IF NOT EXISTS positives (
     created TEXT,
     raw_title TEXT
 );
+CREATE TABLE IF NOT EXISTS labels (
+    case_id TEXT PRIMARY KEY,
+    label TEXT,                        -- pos | neg (confirmed by a lawyer; Suva's list is read from positives)
+    source TEXT,                       -- lawyer
+    reviewer TEXT,
+    reason TEXT,
+    created_at TEXT
+);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS llm_cache (key TEXT PRIMARY KEY, response TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS feedback_log (

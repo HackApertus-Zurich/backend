@@ -1,0 +1,23 @@
+Q2/2026 hit list (decision date, tier high >= 64): fallback v3 80 IDs -> v4 84 IDs
+in both: 75
+
+added in v4 (9):
+  8C_718/2025  score 72.9  gate_narrow=1  
+  8C_283/2025  score 72.5  gate_narrow=1  Invalidenversicherung
+  8C_10/2026  score 71.2  gate_narrow=1  
+  8C_657/2025  score 70.2  gate_narrow=1  
+  8C_701/2025  score 69.8  gate_narrow=1  
+  8C_590/2025  score 69.2  gate_narrow=1  
+  9C_166/2025  score 68.5  gate_narrow=0  
+  9C_263/2026  score 68.0  gate_narrow=0  
+  8C_563/2025  score 64.3  gate_narrow=1  
+
+removed in v4 (5):
+  4A_562/2025  score 59.5  
+  8C_281/2025  score 55.0  Invalidenversicherung
+  8C_444/2025  score 51.8  
+  8C_552/2025  score 63.0  
+  9C_16/2026  score 62.1  
+
+v4 = Apertus 70B on the OpenCaseLaw texts with the IV-widened gate. Changes come from (a) newly gated 9C/IV rulings
+and (b) run-to-run variation of the model on slightly different texts. The submitted list stays v3 until the team decides.

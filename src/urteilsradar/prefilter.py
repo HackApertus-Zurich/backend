@@ -13,6 +13,11 @@ from .store import Store, get_store
 # Chambers: 8C = IV. öffentlich-rechtliche Abteilung (accident insurance, IV, unemployment ...),
 # 9C = III. öffentlich-rechtliche Abteilung (IV, BVG, AHV, health insurance), 4A = I. zivilrechtliche (VVG)
 CORE_CHAMBERS = {"8C"}
+# Every disability-insurance (IV) ruling goes to the model: IV rulings often decide questions Suva shares
+# (income comparison, medical evidence, causality) without any accident keyword. 9C is mostly IV.
+IV_CHAMBERS = {"9C"}
+IV_FIELD_RE = re.compile(
+    r"invalidenversicherung|assurance[- ]invalidit|assicurazione (?:per l'|contro l'|)invalidit", re.I)
 SIDE_CHAMBERS = {"9C", "4A", "2C", "1C", "6B"}
 
 DEFAULT_KEYWORDS = {
@@ -58,7 +63,7 @@ def features(ruling: dict, store: Store | None = None) -> dict:
     suva_party = bool(re.search(r"\bsuva\b|schweizerische unfallversicherungsanstalt|caisse nationale suisse d'assurance", text[:4000], re.I))
     uvg_articles = len(re.findall(r"Art\.\s*\d+[a-z]*\s*(?:Abs\.\s*\d+\s*)?(?:UVG|UVV|LAA|OLAA)\b", text))
     field_hit = bool(re.search(r"unfall|accident|infortun", head, re.I))
-    iv_field = bool(re.search(r"invalidenversicherung|assurance-invalidit|assicurazione per l'invalidit", head, re.I))
+    iv_field = bool(IV_FIELD_RE.search(head))
     from .textutil import split_ruling
     disp = split_ruling(text)["ruling"].lower()
     inadmissible = bool(re.search(r"nicht eingetreten|n'est pas entré en matière|irrecevable|non si entra|inammissibile", disp)) \
@@ -94,14 +99,13 @@ def feature_score(f: dict) -> float:
     return max(0.0, min(100.0, s))
 
 
-def passes(ruling: dict, f: dict | None = None) -> bool:
+def passes(ruling: dict, f: dict | None = None, wide: bool = True) -> bool:
+    """Recall gate. wide=False is the gate before the IV widening (kept to reproduce backtest v3)."""
     f = f or features(ruling)
     if f["chamber"] in CORE_CHAMBERS:
         return True
-    if f["suva_party"] or f["field_hit"] or f["uvg_articles"]:
+    if wide and (f["chamber"] in IV_CHAMBERS or f.get("iv_field")):
         return True
-    # Every disability-insurance (IV/AI) ruling goes to the model, whatever its wording: Suva follows IV case law
-    # on medical evidence, income comparison and work capacity, and keyword rules missed such rulings (9C_166/2025).
-    if f.get("iv_field"):
+    if f["suva_party"] or f["field_hit"] or f["uvg_articles"]:
         return True
     return f["chamber"] in SIDE_CHAMBERS and f["keyword_score"] >= 6

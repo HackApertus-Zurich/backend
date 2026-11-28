@@ -258,6 +258,21 @@ def ruling(chamber: str, rest: str):
             "suva_example": s.get("examples", cid)}
 
 
+@app.get("/api/audit/{chamber}/{rest:path}")
+def audit_record(chamber: str, rest: str):
+    """Download the audit record of one ruling (data hash, gate, scores, prompt + model versions, reviewer actions)."""
+    from fastapi.responses import JSONResponse
+
+    from . import audit
+
+    cid = f"{chamber}/{rest}"
+    rec = audit.record(cid, get_store())
+    if not rec:
+        raise HTTPException(404, f"{cid} not found")
+    fname = "audit_" + cid.replace("/", "_") + ".json"
+    return JSONResponse(rec, headers={"Content-Disposition": f'attachment; filename="{fname}"'})
+
+
 # ---------- actions ----------
 class AddRuling(BaseModel):
     case_id: str | None = None
@@ -330,6 +345,15 @@ def override(chamber: str, rest: str, body: Override):
         return feedback.override_relevance(f"{chamber}/{rest}", body.tier, body.note, user=body.user)
     except ValueError as e:
         raise HTTPException(400, str(e))
+
+
+@app.get("/api/labels")
+def get_labels():
+    """Positive and confirmed-negative labels (Suva list + lawyer decisions) with counts per label and source."""
+    from collections import Counter
+
+    rows = feedback.labels(get_store())
+    return {"counts": {f"{k[0]}/{k[1]}": n for k, n in Counter((r["label"], r["source"]) for r in rows).items()}, "labels": rows}
 
 
 class Review(BaseModel):

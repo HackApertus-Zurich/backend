@@ -26,6 +26,33 @@ class LLMConfigError(LLMError):
     """Wrong key, model name or URL: retrying does not help."""
 
 
+# Sovereignty rule: the app talks only to Apertus / open-weights endpoints we host or the challenge gateway.
+# Closed model APIs are refused even if someone points LLM_BASE_URL at them.
+BLOCKED_HOSTS = ("openai.com", "anthropic.com", "googleapis.com", "deepl.com", "openai.azure.com",
+                 "cohere.ai", "cohere.com", "mistral.ai", "x.ai", "groq.com")
+
+
+def allowed_hosts() -> set[str]:
+    """Hosts the client may call: the configured LLM_BASE_URL host plus LLM_ALLOWED_HOSTS (comma-separated)."""
+    import os
+    from urllib.parse import urlparse
+
+    hosts = {h.strip().lower() for h in os.environ.get("LLM_ALLOWED_HOSTS", "").split(",") if h.strip()}
+    if settings.llm_base_url:
+        hosts.add((urlparse(settings.llm_base_url).hostname or "").lower())
+    return hosts
+
+
+def check_host(url: str) -> None:
+    from urllib.parse import urlparse
+
+    host = (urlparse(url).hostname or "").lower()
+    if any(host == b or host.endswith("." + b) for b in BLOCKED_HOSTS):
+        raise LLMConfigError(f"refusing closed-model API host {host}: only Apertus / open-weights endpoints are allowed")
+    if host not in allowed_hosts():
+        raise LLMConfigError(f"host {host} is not on the allow-list (LLM_BASE_URL host or LLM_ALLOWED_HOSTS)")
+
+
 def _endpoint() -> str:
     base = settings.llm_base_url.rstrip("/")
     if not base:
@@ -34,7 +61,9 @@ def _endpoint() -> str:
         return base
     if not base.endswith("/v1"):
         base = base + "/v1" if not re.search(r"/v\d+$", base) else base
-    return base + "/chat/completions"
+    url = base + "/chat/completions"
+    check_host(url)
+    return url
 
 
 def chat(

@@ -1,0 +1,60 @@
+{
+ "cutoff": "tier high (>= 64.0)",
+ "published_apr_jun": 2012,
+ "decided_q2": 2096,
+ "decided_q2_and_published_apr_jun": 1479,
+ "extra_published_apr_jun_decided_before": 533,
+ "extra_pass_gate": 122,
+ "extra_high": 26,
+ "extra_moderate": 7,
+ "extra_high_already_on_suva_q1_list": [
+  "8C_149/2025",
+  "8C_234/2025",
+  "8C_418/2025",
+  "8C_508/2025",
+  "8C_525/2025",
+  "8C_605/2025",
+  "8C_613/2025",
+  "8C_644/2025",
+  "8C_802/2023",
+  "9C_145/2025",
+  "9C_311/2025"
+ ],
+ "extra_any_tier_on_suva_q1_list": [
+  "8C_149/2025",
+  "8C_234/2025",
+  "8C_418/2025",
+  "8C_508/2025",
+  "8C_525/2025",
+  "8C_605/2025",
+  "8C_613/2025",
+  "8C_644/2025",
+  "8C_802/2023",
+  "9C_145/2025",
+  "9C_311/2025"
+ ],
+ "extra_published_after_suva_q1_closed": 19,
+ "post_close_slice_high_not_on_q1_list": [],
+ "list_sizes": {
+  "a_decision": 84,
+  "b_union": 110,
+  "hedge_decision_plus_post_close": 84
+ },
+ "assumed_from_q1_backtest": {
+  "precision_high": 0.321,
+  "recall_high": 0.839
+ },
+ "expected_f2": {
+  "labels_by_decision_date": {
+   "a_decision": 0.634,
+   "b_union": 0.565,
+   "hedge": 0.634
+  },
+  "labels_by_publication_date": {
+   "a_decision": 0.489,
+   "b_union": 0.539,
+   "hedge": 0.489
+  }
+ },
+ "note": "Expected values under the stated precision/recall assumption; Q2 labels do not exist yet. Suva's Q4/Q1 list supports labels by decision date (11 March-decided, April-published rulings filed under Q1)."
+}

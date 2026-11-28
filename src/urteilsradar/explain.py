@@ -56,6 +56,8 @@ def confidence(t: dict, th: dict | None = None) -> dict:
         flags.append("no usable model answer (rules + similarity)")
     if not t.get("prefilter_pass") and (f.get("suva_party") or f.get("uvg_articles")):
         flags.append("pre-filter rejected despite Suva/UVG signals")
+    if (f.get("sc_sd") or 0) >= 10:
+        flags.append(f"unstable model judgement (sd {f['sc_sd']:.0f} over {f.get('sc_k')} runs)")
     if t.get("override_tier") and t.get("override_tier") != t.get("tier"):
         flags.append("re-tiered by a lawyer")
     label = "high" if value >= 70 else "medium" if value >= 45 else "low"
@@ -189,7 +191,8 @@ def kpis(start: str, end: str, store: Store | None = None) -> dict:
         "coverage": {"total_rulings": total_rulings[0], "decided_from": total_rulings[1], "decided_to": total_rulings[2],
                      "sources": dict(sources), "per_month": dict(sorted(months.items())),
                      "suva_listed": len(gold), "suva_listed_found": len(gold & all_ids),
-                     "suva_listed_missing": sorted(gold - all_ids)},
+                     "suva_listed_missing": sorted(gold - all_ids),
+                     "court_lists": store.kv_get("coverage_check")},
         "summary_eval": se.get("aggregate"), "summary_eval_date": se.get("date"),
         "summary_eval_version": se.get("version"), "summary_eval_rubric": se.get("rubric"),
         "backtest": store.kv_get("last_backtest"),
