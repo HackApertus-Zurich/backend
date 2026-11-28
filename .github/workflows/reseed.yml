@@ -1,0 +1,85 @@
+# One-off, manual: replace the backend's database on the Azure file share with the bundled data snapshot.
+# Use after deploying an image that contains data/seed/ (store.restore_seed_db only unpacks it when
+# no database exists). The old database is kept on the share as urteilsradar.sqlite.bak-<UTC time>.
+name: Reseed Azure database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  AZURE_CLIENT_ID: 0cefd11d-c285-4666-80ce-641c8563fed6
+  AZURE_TENANT_ID: 901b7fc9-2d4b-4a3a-892a-8597d7b8ce2c
+  AZURE_SUBSCRIPTION_ID: 0a8ed2ac-7759-4b60-bd17-7b1aaaa62fe7
+  RG: zuri-apertus-rg
+  SA: zuriapertussnnbi
+  SHARE: urteilsradar-data
+  APP: urteilsradar-api
+  DB: urteilsradar.sqlite
+
+jobs:
+  reseed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Back up and remove the current database
+        run: |
+          set -euo pipefail
+          KEY=$(az storage account keys list -g "$RG" -n "$SA" --query "[0].value" -o tsv)
+          echo "::add-mask::$KEY"
+          S="--account-name $SA --account-key $KEY"
+          az storage file list -s "$SHARE" $S --query "[].{name:name,size:properties.contentLength}" -o table
+          if [ "$(az storage file exists -s "$SHARE" -p "$DB" $S --query exists -o tsv)" != "true" ]; then
+            echo "No $DB on the share: the next start restores the snapshot."; exit 0
+          fi
+          BAK="$DB.bak-$(date -u +%Y%m%dT%H%M%SZ)"
+          az storage file copy start --source-share "$SHARE" --source-path "$DB" \
+            --destination-share "$SHARE" --destination-path "$BAK" $S -o none
+          for i in $(seq 1 60); do
+            st=$(az storage file show -s "$SHARE" -p "$BAK" $S --query properties.copy.status -o tsv)
+            echo "backup copy: $st"; [ "$st" = "success" ] && break
+            [ "$st" = "failed" ] && { echo "::error::backup copy failed"; exit 1; }
+            sleep 5
+          done
+          [ "$st" = "success" ] || { echo "::error::backup copy did not finish"; exit 1; }
+          echo "Backup: $BAK"
+          for f in "$DB" "$DB-journal" "$DB-wal" "$DB-shm"; do
+            if [ "$(az storage file exists -s "$SHARE" -p "$f" $S --query exists -o tsv)" = "true" ]; then
+              az storage share close-handle -n "$SHARE" -p "$f" --close-all $S -o none || true
+              az storage file delete -s "$SHARE" -p "$f" $S -o none
+              echo "removed $f"
+            fi
+          done
+
+      - name: Restart the backend (unpacks the snapshot on start)
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          REV=$(az containerapp show -n "$APP" -g "$RG" --query properties.latestRevisionName -o tsv)
+          az containerapp revision restart -n "$APP" -g "$RG" --revision "$REV" -o none
+          echo "restarted $REV"
+
+      - name: Check that Q2 rulings are there
+        run: |
+          URL=https://$(az containerapp show -n "$APP" -g "$RG" --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 48); do
+            body=$(curl -s -m 15 "$URL/api/kpi") || body=""
+            n=$(echo "$body" | python3 -c "import sys,json; print(json.load(sys.stdin).get('rulings',0))" 2>/dev/null || echo 0)
+            if [ "${n:-0}" -gt 0 ]; then
+              echo "$body" | head -c 400; echo; echo "Q2 rulings: $n"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$URL/api/kpi still shows 0 Q2 rulings"; exit 1
