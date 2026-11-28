@@ -71,15 +71,31 @@ jobs:
       - name: Update Container App
         run: |
           az extension add --name containerapp --upgrade --only-show-errors
-          az containerapp update -n "$APP" -g "$RG" --image "$ACR.azurecr.io/$APP:$TAG" -o none
+          # LOCAL_DB_DIR: work on a local copy of the SQLite DB (Azure Files is too slow for it), synced back to /mnt/data.
+          # SEED_AUTO_REPLACE: when data/seed/ changed, back up the DB on the share and restore the new snapshot.
+          az containerapp update -n "$APP" -g "$RG" --image "$ACR.azurecr.io/$APP:$TAG" -o none \
+            --set-env-vars LOCAL_DB_DIR=/tmp/urteilsradar-db SEED_AUTO_REPLACE=1 DB_SYNC_SECONDS=60
 
-      - name: Health check
+      - name: Health check (new revision serves the Q2 data)
         run: |
           URL=https://$(az containerapp show -n "$APP" -g "$RG" --query properties.configuration.ingress.fqdn -o tsv)
           REV=$(az containerapp show -n "$APP" -g "$RG" --query properties.latestRevisionName -o tsv)
           echo "revision $REV, image tag $TAG"
           for i in $(seq 1 36); do
-            body=$(curl -s -m 15 "$URL/api/status") && echo "$body" | grep -q '"examples"' && { echo "$body" | head -c 300; echo; echo "Deployed: $URL"; exit 0; }
+            ready=$(az containerapp show -n "$APP" -g "$RG" --query properties.latestReadyRevisionName -o tsv)
+            [ "$ready" = "$REV" ] && break
             sleep 10
           done
-          echo "::error::$URL/api/status did not answer after the update"; exit 1
+          [ "$ready" = "$REV" ] || { echo "::error::revision $REV did not become ready"; exit 1; }
+          for i in $(seq 1 36); do
+            body=$(curl -s -m 30 "$URL/api/kpi?start=2026-04-01&end=2026-06-30") || body=""
+            if echo "$body" | python3 -c "
+          import json, sys
+          k = json.load(sys.stdin)
+          c = k['coverage']
+          print(f\"Q2 rulings {k['rulings']}, scored {k['scored']}, tiers {k['tiers']}, all rulings {c['total_rulings']}, Suva-listed found {c['suva_listed_found']}/{c['suva_listed']}\")
+          sys.exit(0 if k['rulings'] > 0 and k['scored'] > 0 and c['suva_listed_found'] > 0 else 1)
+          " 2>/dev/null; then echo "Deployed: $URL"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::$URL/api/kpi shows no Q2 rulings (empty database?) or did not answer"; echo "$body" | head -c 500; exit 1
