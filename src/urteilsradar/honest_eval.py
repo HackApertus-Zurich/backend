@@ -332,6 +332,31 @@ def report(store: Store | None = None, out_dir: Path | None = None) -> dict:
             c["held_out_q3"] = None if not needs_llm else "pending: Q3 2025 not yet scored by Apertus"
         res["configs"][name] = c
 
+    # cutoff choice (plan item 5): fit the F2-best cutoff on each quarter alone and average the fold optima.
+    # Choosing the cutoff that is best on Q4+Q1 together would be in-sample again.
+    w = DEFAULT_WEIGHTS
+    k4, k1 = fit_cut(rq4, g4, w), fit_cut(rq1, g1, w)
+    chosen = round((k4 + k1) / 2)
+    res["cutoff_choice"] = {
+        "method": "F2-best cutoff fitted on each quarter separately (shipped weights), averaged",
+        "fit_q4": k4, "fit_q1": k1, "chosen": chosen, "shipped": DEFAULT_THRESHOLDS["high"],
+        "f2_curve_q4": {c: prf(predict(rq4, w, c), g4)["f2"] for c in range(40, 81, 2)},
+        "f2_curve_q1": {c: prf(predict(rq1, w, c), g1)["f2"] for c in range(40, 81, 2)},
+    }
+
+    # one comparable table per quarter (plan item 3): shipped blend, same definitions everywhere
+    def per_q(rows, gold):
+        ranked = sorted(rows, key=lambda x: -score(rows[x], w))
+        m = prf(predict(rows, w, DEFAULT_THRESHOLDS["high"]), gold)
+        m.update({f"recall_at_{k}": round(len(set(ranked[:k]) & gold) / len(gold), 3) if gold else None for k in (30, 60, 100)})
+        m["average_precision"] = average_precision(ranked, gold)
+        m["gate_recall"] = round(len({c for c in gold if rows[c].get("prefilter_pass")}) / len(gold), 3) if gold else None
+        m["high_or_moderate_recall"] = round(len(predict(rows, w, DEFAULT_THRESHOLDS["moderate"]) & gold) / len(gold), 3) if gold else None
+        return m
+    res["per_quarter"] = {"2025Q4": per_q(rq4, g4), "2026Q1": per_q(rq1, g1)}
+    if q3_llm:
+        res["per_quarter"]["2025Q3_heldout"] = per_q(rq3, g3)
+
     # gate (pre-filter) recall: an upper bound on any configuration's recall
     res["gate"] = {"in_sample": prf({c for c, t in rin.items() if t.get("prefilter_pass")}, gin),
                    "held_out_q3": prf({c for c, t in rq3.items() if t.get("prefilter_pass")}, g3) if rq3 else None}
