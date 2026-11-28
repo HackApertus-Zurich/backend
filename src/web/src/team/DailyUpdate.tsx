@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { api, getUser } from "./api";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 type Config = {
   enabled: boolean;
@@ -126,9 +127,11 @@ export function DailyUpdate({
   if (!info) {
     return (
       <section id="daily-update" className="card" aria-label="Daily update">
-        <p role="status">
-          {error ? "Daily update status is unavailable." : "Loading daily update…"}
-        </p>
+        {error ? (
+          <p role="status">Daily update status is unavailable.</p>
+        ) : (
+          <SkeletonText title lines={2} label="Loading daily update…" />
+        )}
         {error && (
           <button type="button" className="btn mt-2" onClick={() => retry((n) => n + 1)}>
             Retry

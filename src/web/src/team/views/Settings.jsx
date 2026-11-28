@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { History } from "../explain.jsx";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 const PROMPT_LABEL = {
   "triage_system.md": "Relevance criteria (system prompt)",
@@ -192,10 +193,12 @@ function WeightsCard({ s, notify, reload }) {
               </tbody>
             </table>
           </div>
-        ) : (
+        ) : previewError ? (
           <p className="faint" role="status">
-            {previewError ? "Preview unavailable." : "Loading preview…"}
+            Preview unavailable.
           </p>
+        ) : (
+          <SkeletonText lines={3} label="Loading preview…" />
         )}
         {p?.q2 && (
           <p className="settings-preview-note">
@@ -264,11 +267,11 @@ export default function Settings({ notify, dailySettingsRevision }) {
   if (!s)
     return (
       <section id="relevance-settings" className="card" aria-label="Relevance and style">
-        <p role="status">
-          {loadError
-            ? "Could not load relevance and style settings."
-            : "Loading relevance and style settings…"}
-        </p>
+        {loadError ? (
+          <p role="status">Could not load relevance and style settings.</p>
+        ) : (
+          <SkeletonText title lines={5} label="Loading relevance and style settings…" />
+        )}
         {loadError && (
           <button className="btn mt-3" onClick={load}>
             Retry

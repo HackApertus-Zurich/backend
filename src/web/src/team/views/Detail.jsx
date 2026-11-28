@@ -15,6 +15,7 @@ import { matches } from "@/lib/evidence";
 import { api, fmtDate, getUser } from "../api.js";
 import { Check, Paragraphs, TierChip } from "../components.jsx";
 import { ConfidenceChip, History, ReviewPanel, ScoreExplain } from "../explain.jsx";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 function highlight(text, quotes) {
   if (!text) return [];
@@ -242,7 +243,13 @@ export default function Detail({
       <StudyPanes
         view={view}
         onViewChange={setView}
-        status={error ? <p role="alert">{error}</p> : <p role="status">Loading {caseId}…</p>}
+        status={
+          error ? (
+            <p role="alert">{error}</p>
+          ) : (
+            <SkeletonText title lines={6} label={`Loading ${caseId}…`} />
+          )
+        }
         source={view === "case" && recovery}
         summary={
           view === "notebook" &&

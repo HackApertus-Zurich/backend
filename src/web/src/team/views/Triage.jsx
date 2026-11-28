@@ -24,6 +24,7 @@ import { findHistoricalJudgments } from "@/lib/judgment-search";
 import { useNotebook } from "@/lib/use-notebook";
 import { api, WINDOWS, fmtDate } from "../api.js";
 import { VerifiedBadge } from "../explain.jsx";
+import { Skeleton, SkeletonTable } from "@/components/ui/skeleton";
 
 const COLS = [
   ["case_id", "No."],
@@ -655,7 +656,13 @@ export default function Triage({
                     aria-pressed={tier === key}
                     onClick={() => setTier(key)}
                   >
-                    <div className="n">{rowsByFilter[key].length}</div>
+                    <div className="n">
+                      {rows === null && !error ? (
+                        <Skeleton className="h-7 w-9" />
+                      ) : (
+                        rowsByFilter[key].length
+                      )}
+                    </div>
                     <div className="l">{label}</div>
                   </button>
                 ))}
@@ -941,7 +948,7 @@ export default function Triage({
             </button>
           </div>
         ) : rows === null ? (
-          <div className="empty">Loading…</div>
+          <SkeletonTable />
         ) : view.length === 0 ? (
           <div className="empty">
             {tier === "new"

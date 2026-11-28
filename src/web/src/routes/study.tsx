@@ -13,6 +13,7 @@ import { matches, type Passage } from "@/lib/evidence";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { api } from "@/team/api";
+import { SkeletonText } from "@/components/ui/skeleton";
 
 type Dataset = "reference" | "web";
 type WebJudgment = { case_id: string };
@@ -147,13 +148,13 @@ function Study() {
             view={view}
             onViewChange={setView}
             status={
-              <p role="status">
-                {webError
-                  ? "Web dataset unavailable."
-                  : web === null
-                    ? "Loading Web dataset…"
-                    : "No judgments in Web dataset."}
-              </p>
+              web === null && !webError ? (
+                <SkeletonText title lines={6} label="Loading Web dataset…" />
+              ) : (
+                <p role="status">
+                  {webError ? "Web dataset unavailable." : "No judgments in Web dataset."}
+                </p>
+              )
             }
           />
         )}
@@ -320,7 +321,7 @@ function StudyCase({
           ) : (
             <>
               <StudySummaryHeader />
-              <p className="p-8 text-sm">Loading notebook…</p>
+              <SkeletonText className="p-8" lines={5} label="Loading notebook…" />
             </>
           )
         }
