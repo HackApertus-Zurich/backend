@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowUpRight,
+  ChartNoAxesColumn,
   LayoutDashboard,
   Layers,
   BookOpen,
@@ -9,6 +10,7 @@ import {
   Plus,
   Settings2,
 } from "lucide-react";
+import { ReviewerProfiles } from "@/components/ReviewerProfiles";
 import { JudgmentSearch } from "@/components/JudgmentSearch";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +33,7 @@ const tabs = [
   { to: "/go", name: "Go", icon: Layers },
   { to: "/list", name: "Triage", icon: List },
   { to: "/study", name: "Summary", icon: BookOpen },
+  { to: "/evaluation", name: "Evaluation", icon: ChartNoAxesColumn },
   { to: "/settings", name: "Settings", icon: Settings2 },
 ] as const;
 export function Toolbar() {
@@ -97,6 +100,7 @@ export function Toolbar() {
           >
             <Plus />
           </Button>
+          <ReviewerProfiles />
         </div>
       </div>
       <Dialog open={addOpen} onOpenChange={setAddOpen}>

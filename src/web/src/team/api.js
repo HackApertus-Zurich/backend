@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 async function req(method, url, body, signal) {
   const r = await fetch(url, {
     method,
@@ -44,8 +46,22 @@ export const getUser = () => {
 export const setUser = (u) => {
   try {
     localStorage.setItem("user", u);
+    window.dispatchEvent(new Event("reviewer-change"));
   } catch {}
 };
+function subscribeReviewer(callback) {
+  window.addEventListener("reviewer-change", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("reviewer-change", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+export function useReviewer() {
+  return useSyncExternalStore(subscribeReviewer, getUser, () => "");
+}
+
 export const fmtTs = (ts) => {
   if (!ts) return "–";
   const d = new Date(ts.endsWith("Z") || ts.includes("+") ? ts : ts + "Z");

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { studyLink, api, fmtTs, getUser, TIER_LABEL } from "./api.js";
+import { studyLink, api, fmtTs, useReviewer, TIER_LABEL } from "./api.js";
 
 const PART_COLOR = { model: "var(--accent)", rules: "var(--moderate)", sim: "#7a8ca3" };
 
@@ -142,7 +142,7 @@ export function ScoreExplain({ x, score, signals, prefilterPass }) {
 /** Four-eyes review: a second lawyer agrees or disagrees, with a comment. */
 export function ReviewPanel({ path, review, tier, onDone, notify }) {
   const [comment, setComment] = useState("");
-  const user = getUser();
+  const user = useReviewer();
   const send = async (verdict) => {
     try {
       await api.post(`/api/review/${path}`, { user, verdict, comment, tier });
@@ -169,7 +169,7 @@ export function ReviewPanel({ path, review, tier, onDone, notify }) {
         <div className="faint neg">Objection by: {review.disagree.join(", ")}</div>
       )}
       {!user ? (
-        <div className="faint">Please enter your name at the top first.</div>
+        <div className="faint">Choose a reviewer profile in the header to submit a review.</div>
       ) : (
         <>
           <input

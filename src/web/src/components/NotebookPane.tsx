@@ -19,6 +19,7 @@ import {
   type SummaryLayout,
 } from "@/components/StudySummary";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 function AutoText({
   value,
@@ -61,23 +62,37 @@ export function Segmented<T extends string>({
   label,
 }: {
   value: T;
-  options: { v: T; l: string }[];
+  options: { v: T; l: string; tooltip?: string }[];
   onChange: (v: T) => void;
   label: string;
 }) {
   return (
     <div role="group" aria-label={label} className="glass inline-flex rounded-full p-1 text-sm">
-      {options.map((o) => (
-        <Button
-          variant="ghost"
-          key={o.v}
-          aria-pressed={value === o.v}
-          onClick={() => onChange(o.v)}
-          className={`h-auto rounded-full border border-transparent px-5 py-1.5 font-medium ${value === o.v ? "segment-active" : "hover:bg-secondary/50"}`}
-        >
-          {o.l}
-        </Button>
-      ))}
+      {options.map((o) => {
+        const button = (
+          <Button
+            variant="ghost"
+            key={o.v}
+            aria-pressed={value === o.v}
+            onClick={() => onChange(o.v)}
+            className={`h-auto rounded-full border border-transparent px-5 py-1.5 font-medium ${value === o.v ? "segment-active" : "hover:bg-secondary/50"}`}
+          >
+            {o.l}
+          </Button>
+        );
+        return o.tooltip ? (
+          <TooltipProvider key={o.v}>
+            <Tooltip>
+              <TooltipTrigger asChild>{button}</TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-xs">
+                {o.tooltip}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        ) : (
+          button
+        );
+      })}
     </div>
   );
 }

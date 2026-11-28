@@ -240,6 +240,7 @@
   padding: 28px 40px 12px;
 }
 .app-header {
+  --nav-item-height: 36px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -256,9 +257,12 @@
   flex: 1 1 12rem;
   max-width: 14rem;
 }
+.header-search > label {
+  min-height: var(--nav-item-height);
+}
 .header-search label:focus-within {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
 }
 .header-search-results {
   position: absolute;
@@ -281,7 +285,7 @@
   border-radius: 999px;
   font-size: 12px;
   padding: 10px 16px;
-  height: 36px;
+  height: var(--nav-item-height);
 }
 .nav-item svg {
   width: 14px;
@@ -466,7 +470,7 @@
   touch-action: pan-y;
   user-select: none;
 }
-html:has(.study-main) {
+html:has(.dataset-workspace) {
   scrollbar-gutter: stable;
 }
 .study-judgment-body {
@@ -509,22 +513,24 @@ html:has(.study-main) {
   block-size: 1.5rem;
   overflow: auto;
 }
-.study-main {
+.dataset-workspace {
   position: relative;
   margin-top: var(--workspace-top-gap);
+}
+.study-main {
   overflow-anchor: none;
 }
-.study-dataset-toolbar {
+.dataset-toolbar {
   display: flex;
   justify-content: center;
   margin-bottom: 1rem;
 }
-.study-dataset-toolbar button {
+.dataset-toolbar button {
   padding: 0.25rem 0.875rem;
   font-size: 0.8125rem;
 }
 @media (min-width: 768px) {
-  .study-dataset-toolbar {
+  .dataset-toolbar {
     position: absolute;
     inset-inline: 0;
     top: calc(var(--workspace-top-gap) / -2);
@@ -532,7 +538,7 @@ html:has(.study-main) {
     margin-bottom: 0;
     pointer-events: none;
   }
-  .study-dataset-toolbar > * {
+  .dataset-toolbar > * {
     pointer-events: auto;
   }
   .study-status {
@@ -544,7 +550,7 @@ html:has(.study-main) {
   }
 }
 @media (min-width: 641px) and (max-width: 767px) {
-  .study-main {
+  .dataset-workspace {
     margin-top: 22px;
   }
 }
@@ -864,7 +870,7 @@ html:has(.study-main) {
   .split-page {
     grid-template-columns: 1fr;
   }
-  .study-main {
+  .dataset-workspace {
     margin-top: 22px;
   }
   .study-grid {

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Segmented } from "@/components/NotebookPane";
 import { TeamWorkspace } from "@/team/TeamWorkspace";
 import { reviewStatuses } from "@/lib/use-notebook";
 import { pageHead } from "@/lib/page-head";
@@ -34,19 +35,43 @@ export const Route = createFileRoute("/list")({
 
 function ListPage() {
   const filters = Route.useSearch();
+  const navigate = Route.useNavigate();
   // Older dashboard and library links used status and sort without specifying a source.
   const historical =
     filters.source === "local" ||
     (!filters.source && (filters.status !== undefined || filters.sort !== undefined));
 
+  const source = historical ? "local" : "team";
+
   return (
-    <TeamWorkspace
-      page="triage"
-      caseId={filters.caseId ?? ""}
-      query={filters.q ?? ""}
-      historical={historical}
-      historicalSort={filters.sort ?? "relevance"}
-      historicalStatus={filters.status ?? "All"}
-    />
+    <div className="dataset-workspace">
+      <TeamWorkspace
+        renderToolbar={(modelStatus) => (
+          <div className="dataset-toolbar">
+            <Segmented
+              label="Judgment data set"
+              value={source}
+              options={[
+                { v: "local", l: "Reference data set" },
+                { v: "team", l: "Web dataset", tooltip: `Web dataset · ${modelStatus}` },
+              ]}
+              onChange={(value) => {
+                if (value === source) return;
+                void navigate({
+                  search: { source: value, ...(filters.q ? { q: filters.q } : {}) },
+                  resetScroll: false,
+                });
+              }}
+            />
+          </div>
+        )}
+        page="triage"
+        caseId={filters.caseId ?? ""}
+        query={filters.q ?? ""}
+        historical={historical}
+        historicalSort={filters.sort ?? "relevance"}
+        historicalStatus={filters.status ?? "All"}
+      />
+    </div>
   );
 }

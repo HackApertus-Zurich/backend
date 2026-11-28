@@ -2,9 +2,9 @@ import type { StudySourceTab } from "@/components/StudySourceTabs";
 import type { SummaryLayout } from "@/components/StudySummary";
 import type { StudyPane } from "@/components/StudyPanes";
 import { BackdropSettings } from "@/components/BackdropSettings";
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { api, getUser, setUser } from "./api";
+import { useEffect, useState, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { api } from "./api";
 import AddRuling from "./views/AddRuling";
 import Detail from "./views/Detail";
 import Evaluation from "./views/Evaluation";
@@ -24,6 +24,7 @@ type TeamPage = "triage" | "detail" | "intake" | "settings" | "evaluation";
 
 export function TeamWorkspace({
   page,
+  renderToolbar,
   caseId = "",
   query = "",
   historical = false,
@@ -37,6 +38,7 @@ export function TeamWorkspace({
   onSummaryLayoutChange,
 }: {
   page: TeamPage;
+  renderToolbar?: (modelStatus: string) => ReactNode;
   caseId?: string;
   query?: string;
   historical?: boolean;
@@ -55,14 +57,11 @@ export function TeamWorkspace({
     "connecting",
   );
   const [message, notify] = useState("");
-  const [user, setName] = useState("");
   const [ready, setReady] = useState(false);
-  const [runRevision, setRunRevision] = useState(0);
   const [settingsRevision, setSettingsRevision] = useState(0);
 
   useEffect(() => {
     let active = true;
-    setName(getUser());
     setReady(true);
     const load = async () => {
       try {
@@ -91,64 +90,25 @@ export function TeamWorkspace({
 
   const openCase = (id: string) => void navigate({ to: "/study", search: { caseId: id } });
 
+  const modelStatus =
+    connection === "unavailable"
+      ? "Team backend unavailable"
+      : status
+        ? `${status.mock ? "Offline model" : status.model} · ${status.rulings.toLocaleString("en-GB")} judgments · ${status.summaries} summaries`
+        : "Connecting to the team backend…";
+
   const session = (
-    <div className="row team-session">
-      <p className="faint" role="status">
-        {connection === "unavailable"
-          ? "Team backend unavailable"
-          : status
-            ? `${status.mock ? "Offline model" : status.model} · ${status.rulings.toLocaleString("en-GB")} judgments · ${status.summaries} summaries`
-            : "Connecting to the team backend…"}
-      </p>
-      {page !== "settings" && (
-        <label className="who" title="Used in the history of reviews and edits">
-          Reviewer name
-          <input
-            value={user}
-            autoComplete="name"
-            onChange={(event) => {
-              setName(event.target.value);
-              setUser(event.target.value);
-            }}
-          />
-        </label>
-      )}
-    </div>
+    <p className="faint" role="status">
+      {modelStatus}
+    </p>
   );
 
-  return (
+  const workspace = (
     <main
       className={`team-workspace${page === "settings" ? " settings-workspace" : ""}${page === "detail" ? " study-workspace" : ""}`}
       aria-label={page === "settings" ? "Settings" : undefined}
     >
-      {page !== "settings" && page !== "detail" && (
-        <header className="team-toolbar input-glass">
-          {page === "triage" && (
-            <div className="row">
-              <label className="row">
-                Judgment source
-                <select
-                  value={historical ? "local" : "team"}
-                  onChange={(event) => {
-                    const source = event.target.value === "local" ? "local" : "team";
-                    void navigate({
-                      to: "/list",
-                      search: { source, ...(query ? { q: query } : {}) },
-                    });
-                  }}
-                >
-                  <option value="team">Web dataset</option>
-                  <option value="local">Reference data set</option>
-                </select>
-              </label>
-              <Link className="btn" to="/evaluation">
-                Evaluation
-              </Link>
-            </div>
-          )}
-          {session}
-        </header>
-      )}
+      {page === "intake" && <header className="team-toolbar input-glass">{session}</header>}
 
       {page === "settings" && (
         <>
@@ -164,7 +124,6 @@ export function TeamWorkspace({
             <div className="settings-sections">
               <BackdropSettings />
               <DailyUpdate
-                mode="settings"
                 running={Boolean(status?.jobs["daily"]?.running)}
                 rulingCount={status?.rulings}
                 notify={notify}
@@ -185,14 +144,6 @@ export function TeamWorkspace({
       )}
       {ready && (
         <>
-          {page === "triage" && !historical && !caseId && (
-            <DailyUpdate
-              mode="status"
-              running={Boolean(status?.jobs["daily"]?.running)}
-              notify={notify}
-              onRunFinished={() => setRunRevision((n) => n + 1)}
-            />
-          )}
           {page === "triage" && !historical && (
             <Triage
               key={JSON.stringify([caseId, query])}
@@ -201,7 +152,6 @@ export function TeamWorkspace({
               onOpen={openCase}
               caseId={caseId}
               query={query}
-              runRevision={runRevision}
             />
           )}
           {page === "intake" && <AddRuling notify={notify} onOpen={openCase} />}
@@ -230,5 +180,12 @@ export function TeamWorkspace({
         </p>
       )}
     </main>
+  );
+
+  return (
+    <>
+      {renderToolbar?.(modelStatus)}
+      {workspace}
+    </>
   );
 }

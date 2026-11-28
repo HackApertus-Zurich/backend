@@ -75,7 +75,7 @@ export function useNotebook() {
     caseState,
     lang: s.lang,
     savedAt: s.savedAt,
-    status: (id: string) => s.statuses[id] ?? "Pending",
+    status: useCallback((id: string) => s.statuses[id] ?? "Pending", [s.statuses]),
     undoReview: s.undo
       ? () => {
           const undo = state.undo;

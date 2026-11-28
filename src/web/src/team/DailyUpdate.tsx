@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { api, getUser } from "./api";
 
 type Config = {
@@ -66,19 +65,15 @@ function DailyWidget({ title, children }: { title: string; children: ReactNode }
 }
 
 export function DailyUpdate({
-  mode,
   running,
   rulingCount,
   notify,
   onSettingsSaved,
-  onRunFinished,
 }: {
-  mode: "status" | "settings";
   running: boolean;
   rulingCount?: number | undefined;
   notify: (text: string) => void;
   onSettingsSaved?: () => void;
-  onRunFinished?: () => void;
 }) {
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [draft, setDraft] = useState<Config | null>(null);
@@ -87,7 +82,6 @@ export function DailyUpdate({
   const [revision, retry] = useState(0);
   const [pendingRun, setPendingRun] = useState<{ previous: string | undefined } | null>(null);
   const [saving, setSaving] = useState(false);
-  const previousRun = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -116,14 +110,6 @@ export function DailyUpdate({
     if (error || (info && pendingRun.previous !== info.last_run?.started)) setPendingRun(null);
   }, [error, info, pendingRun]);
 
-  useEffect(() => {
-    if (!info) return;
-    const finished = info.last_run?.started ?? null;
-    const changed = previousRun.current !== undefined && previousRun.current !== finished;
-    previousRun.current = finished;
-    if (changed && finished) onRunFinished?.();
-  }, [info, onRunFinished]);
-
   const checking = running || Boolean(pendingRun);
   const runNow = async () => {
     setPendingRun({ previous: info?.last_run?.started });
@@ -139,11 +125,7 @@ export function DailyUpdate({
 
   if (!info) {
     return (
-      <section
-        id={mode === "settings" ? "daily-update" : undefined}
-        className="card"
-        aria-label="Daily update"
-      >
+      <section id="daily-update" className="card" aria-label="Daily update">
         <p role="status">
           {error ? "Daily update status is unavailable." : "Loading daily update…"}
         </p>
@@ -158,45 +140,6 @@ export function DailyUpdate({
 
   const cfg = draft ?? info.settings;
   const last = info.last_run;
-  const runButton = (
-    <button type="button" className="btn" disabled={checking} onClick={() => void runNow()}>
-      {checking ? "Checking…" : "Check for new rulings now"}
-    </button>
-  );
-
-  if (mode === "status") {
-    return (
-      <section
-        className="input-glass row spread my-5 rounded-3xl p-4"
-        aria-labelledby="daily-status-title"
-      >
-        <div>
-          <h3 id="daily-status-title">Daily update</h3>
-          <p className="muted" role="status">
-            {checking
-              ? "Fetching, scoring and summarising new rulings…"
-              : last
-                ? `Last run ${formatTime(last.finished ?? last.started)} · ${last.new.length} new · ${last.high.length} highly relevant · ${last.moderate.length} moderate · ${last.summarised.length} summarised`
-                : "No runs yet."}
-          </p>
-          {last && (
-            <p className={last.error || last.integrity_ok === false ? "badge-warn" : "faint"}>
-              {runStatus(last)}
-            </p>
-          )}
-          <p className="faint">
-            {info.settings.enabled
-              ? `Next run ${formatTime(info.next_run)} · Zurich time`
-              : "Automatic updates are off."}{" "}
-            <Link className="underline" to="/settings" hash="daily-update">
-              Change schedule
-            </Link>
-          </p>
-        </div>
-        {runButton}
-      </section>
-    );
-  }
 
   function change<K extends keyof Config>(key: K, value: Config[K]) {
     setDraft({ ...cfg, [key]: value });
@@ -370,19 +313,31 @@ export function DailyUpdate({
         <p className="faint" role="status">
           {dirty ? "Unsaved changes" : ""}
         </p>
-        <div className="row">
-          {runButton}
-          <button
-            type="button"
-            className="btn primary"
-            disabled={!dirty || !valid || saving}
-            onClick={() => void save()}
-          >
-            {saving ? "Saving…" : "Save daily settings"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!dirty || !valid || saving}
+          onClick={() => void save()}
+        >
+          {saving ? "Saving…" : "Save daily settings"}
+        </button>
       </div>
-      <h3 className="settings-subheading">Recent runs</h3>
+      <div className="row spread settings-subheading">
+        <h3>Recent runs</h3>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={checking}
+          onClick={() => void runNow()}
+        >
+          {checking ? "Checking…" : "Update now"}
+        </button>
+      </div>
+      {checking && (
+        <p className="muted" role="status">
+          Fetching, scoring and summarising new rulings…
+        </p>
+      )}
       {info.runs.length ? (
         <div className="overflow-x-auto">
           <table className="mini">

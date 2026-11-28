@@ -77,8 +77,8 @@ function Study() {
   };
 
   return (
-    <div className="study-main">
-      <div className="study-dataset-toolbar">
+    <div className="study-main dataset-workspace">
+      <div className="dataset-toolbar">
         <Segmented
           label="Judgment data set"
           value={source}
