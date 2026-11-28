@@ -56,6 +56,8 @@ def confidence(t: dict, th: dict | None = None) -> dict:
         flags.append("no usable model answer (rules + similarity)")
     if not t.get("prefilter_pass") and (f.get("suva_party") or f.get("uvg_articles")):
         flags.append("pre-filter rejected despite Suva/UVG signals")
+    if (f.get("sc_sd") or 0) >= 10:
+        flags.append(f"unstable model judgement (sd {f['sc_sd']:.0f} over {f.get('sc_k')} runs)")
     if t.get("override_tier") and t.get("override_tier") != t.get("tier"):
         flags.append("re-tiered by a lawyer")
     label = "high" if value >= 70 else "medium" if value >= 45 else "low"

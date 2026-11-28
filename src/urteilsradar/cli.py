@@ -126,6 +126,12 @@ def cmd_rubric_b(a):
     print(f"rubric B: {rubric_b.run(ids)} of {len(ids)} rulings judged")
 
 
+def cmd_consistency(a):
+    from . import consistency
+    ids = a.case_ids or consistency.borderline(start=a.start, end=a.end)
+    print(f"self-consistency: {consistency.run(ids, k=a.k)} of {len(ids)} borderline rulings")
+
+
 def cmd_rejudge(a):
     print(json.dumps(evaluate.rejudge(a.path), ensure_ascii=False, indent=1))
 
@@ -189,6 +195,8 @@ def main(argv=None):
                     choices=["publication_date", "decision_date"]); sp.set_defaults(f=cmd_drift)
     sp = sub.add_parser("rubric-b", help="second Apertus judgement (5 criteria) for every gated ruling in the window"); window(sp)
     sp.add_argument("case_ids", nargs="*"); sp.set_defaults(f=cmd_rubric_b)
+    sp = sub.add_parser("consistency", help="k extra runs at temperature 0.7 for borderline rulings; stores mean and sd"); window(sp)
+    sp.add_argument("--k", type=int, default=5); sp.add_argument("case_ids", nargs="*"); sp.set_defaults(f=cmd_consistency)
     sp = sub.add_parser("rejudge", help="judge existing summaries (outputs/summary_eval.json) with the current rubric")
     sp.add_argument("--path", default=None); sp.set_defaults(f=cmd_rejudge)
     sp = sub.add_parser("serve", help="start the web app")
