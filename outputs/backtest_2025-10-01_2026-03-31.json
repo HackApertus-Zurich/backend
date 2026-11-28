@@ -8,12 +8,12 @@
   "gold_in_window": 58,
   "gold_not_in_crawl": [],
   "prefilter": {
-    "predicted": 651,
+    "predicted": 855,
     "gold": 58,
     "tp": 58,
-    "precision": 0.089,
+    "precision": 0.068,
     "recall": 1.0,
-    "f2": 0.328
+    "f2": 0.267
   },
   "tier_high": {
     "predicted": 133,
