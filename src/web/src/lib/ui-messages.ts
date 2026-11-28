@@ -157,6 +157,7 @@ export const uiMessages: Record<string, { de: string; fr: string }> = Object.fro
       ["Details", "Details", "Détails"],
       ["Explanation", "Begründung", "Explication"],
       ["Topics", "Themen", "Thèmes"],
+      ["Keywords found", "Gefundene Schlüsselwörter", "Mots-clés trouvés"],
       ["Relevance explanation", "Relevanzbegründung", "Motif de la pertinence"],
       ["Assessment details", "Bewertungsdetails", "Détails de l’évaluation"],
       ["Legal area", "Rechtsgebiet", "Domaine juridique"],
@@ -187,6 +188,8 @@ export const uiMessages: Record<string, { de: string; fr: string }> = Object.fro
       ["Dark", "Dunkel", "Sombre"],
       ["System", "System", "Système"],
       ["Background", "Hintergrund", "Arrière-plan"],
+      ["Filters", "Filter", "Filtres"],
+      ["judgments", "Urteile", "arrêts"],
     ] as const
   ).map(([en, de, fr]) => [en, { de, fr }]),
 );

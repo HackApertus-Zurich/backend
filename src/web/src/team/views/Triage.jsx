@@ -9,6 +9,7 @@ import {
   CircleAlert,
   CircleCheck,
   Search,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -24,6 +25,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { JudgmentUsers } from "@/components/JudgmentUsers";
 import { findHistoricalJudgments } from "@/lib/judgment-search";
+import { foundKeywords } from "@/lib/relevance-explain";
 import { useNotebook } from "@/lib/use-notebook";
 import { api, WINDOWS, fmtDate } from "../api.js";
 import { VerifiedBadge } from "../explain.jsx";
@@ -127,9 +129,40 @@ function SummaryStatus({ ruling }) {
   );
 }
 
+// scoring_signals keys -> labels in the translation table (lib/ui-messages)
+const SIGNAL_LABELS = { model: "Model", rules: "Rules", similarity: "Similarity" };
+
+function RatingSignals({ ruling }) {
+  const signals = Object.entries(ruling.scoring_signals ?? {}).filter(([, value]) =>
+    Number.isFinite(value),
+  );
+  return (
+    <span className="ruling-signals">
+      {signals.length ? (
+        signals.map(([label, value]) => (
+          <span key={label} className="ruling-signal">
+            <Ui>{SIGNAL_LABELS[label] ?? label}</Ui> <strong>{Math.round(value)}</strong>
+          </span>
+        ))
+      ) : (
+        <Ui>{ruling.reason ? "Explanation" : "Details"}</Ui>
+      )}
+    </span>
+  );
+}
+
 const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
+  const title = r.subject || r.legal_field || "—";
+  const studyUrl = `/study?dataset=${historical ? "reference" : "web"}&caseId=${encodeURIComponent(r.case_id)}`;
+
+  function openStudy(event) {
+    event.stopPropagation();
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onOpen(r.case_id);
+  }
 
   function activate() {
     if (expanded) onOpen(r.case_id);
@@ -138,15 +171,17 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
 
   return (
     <>
-      <tr className="r" onClick={activate}>
+      <tr
+        className="r"
+        onClick={() => {
+          if (matchMedia("(max-width: 767px)").matches) setExpanded((open) => !open);
+          else activate();
+        }}
+      >
         <td className="c-case">
           <div className="case">
             <a
-              href={
-                historical
-                  ? "/study?dataset=reference"
-                  : `/study?caseId=${encodeURIComponent(r.case_id)}`
-              }
+              href={studyUrl}
               onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
                   event.stopPropagation();
@@ -154,7 +189,8 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
                 }
                 event.preventDefault();
                 event.stopPropagation();
-                activate();
+                if (matchMedia("(max-width: 767px)").matches) onOpen(r.case_id);
+                else activate();
               }}
             >
               {r.case_id}
@@ -167,7 +203,30 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
           </div>
         </td>
         <td className="c-title">
-          <div className="ruling-title">{r.subject || r.legal_field || "—"}</div>
+          <TooltipProvider delayDuration={250}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="ruling-title triage-desktop-title"
+                  aria-expanded={expanded}
+                  aria-controls={expanded ? detailsId : undefined}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setExpanded((open) => !open);
+                  }}
+                >
+                  {title}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="triage-title-tooltip">
+                {title}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          <a className="ruling-title triage-mobile-title" href={studyUrl} onClick={openStudy}>
+            {title}
+          </a>
           {r.suva_party && (
             <span className="tag">
               <Ui>{"Suva is party"}</Ui>
@@ -180,6 +239,11 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
           <span className="ruling-score">{r.score == null ? "—" : Math.round(r.score)}</span>
         </td>
         <td className="c-tier">
+          {r.score != null && (
+            <span className="triage-mobile-score" aria-label="Score">
+              {Math.round(r.score)}
+            </span>
+          )}
           {r.tier ? (
             <span
               className={`ruling-tier tier-${r.tier}`}
@@ -205,20 +269,9 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
               setExpanded((open) => !open);
             }}
           >
-            <span className="ruling-signals">
-              {Object.entries(r.scoring_signals ?? {})
-                .filter(([, value]) => Number.isFinite(value))
-                .map(([label, value]) => (
-                  <span key={label} className="ruling-signal">
-                    <span>
-                      <Ui>{label}</Ui>
-                    </span>{" "}
-                    <strong>{Math.round(value)}</strong>
-                  </span>
-                ))}
-              {!Object.values(r.scoring_signals ?? {}).some(Number.isFinite) && (
-                <span>{r.reason ? "Explanation" : "Details"}</span>
-              )}
+            <RatingSignals ruling={r} />
+            <span className="triage-mobile-detail-label">
+              <Ui>Details</Ui>
             </span>
             <ChevronDown size={15} aria-hidden="true" />
           </button>
@@ -247,14 +300,38 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
         </td>
       </tr>
       {expanded && (
-        <tr id={detailsId} className="ruling-details" onClick={() => onOpen(r.case_id)}>
+        <tr
+          id={detailsId}
+          className="ruling-details"
+          onClick={() => {
+            if (!matchMedia("(max-width: 767px)").matches) onOpen(r.case_id);
+          }}
+        >
           <td colSpan={COLS.length}>
             <div className="ruling-detail-layout">
               <div className="ruling-detail-section">
+                <p className="triage-expanded-title">{title}</p>
                 <h4>
                   <Ui>{"Relevance explanation"}</Ui>
                 </h4>
-                <p className="reason">{r.reason || "No relevance explanation available."}</p>
+                <div className="triage-mobile-detail-data">
+                  <dl>
+                    <div>
+                      <dt>
+                        <Ui>Decided</Ui>
+                      </dt>
+                      <dd>{fmtDate(r.decision_date)}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Ui>Published</Ui>
+                      </dt>
+                      <dd>{fmtDate(r.publication_date)}</dd>
+                    </div>
+                  </dl>
+                  <RatingSignals ruling={r} />
+                </div>
+                <p className="reason">{r.reason || <Ui>No relevance explanation available.</Ui>}</p>
                 {r.topics?.length > 0 && (
                   <div className="ruling-detail-topics">
                     <h4>
@@ -264,6 +341,20 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
                       {r.topics.map((topic) => (
                         <li key={topic} className="tag">
                           {topic}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {foundKeywords(r.top_keywords).length > 0 && (
+                  <div className="ruling-detail-topics">
+                    <h4>
+                      <Ui>{"Keywords found"}</Ui> (<Ui>{"Rules"}</Ui>)
+                    </h4>
+                    <ul className="row">
+                      {foundKeywords(r.top_keywords).map((keyword) => (
+                        <li key={keyword} className="tag" lang="de">
+                          {keyword}
                         </li>
                       ))}
                     </ul>
@@ -311,6 +402,9 @@ const Row = memo(function Row({ r, onOpen, historical = false, toStudy = false }
                   )}
                 </div>
               )}
+              <a className="btn triage-mobile-open" href={studyUrl} onClick={openStudy}>
+                <Ui>Open in Summary</Ui>
+              </a>
             </div>
           </td>
         </tr>
@@ -423,6 +517,7 @@ function referenceRows(notebook, caseId, query, reviewStatus, rankings, users) {
       ...judgment.summaries.de,
       ...judgment.summaries.fr,
       ranking?.reason,
+      ...foundKeywords(ranking?.top_keywords),
     ]
       .join(" ")
       .toLowerCase();
@@ -446,6 +541,7 @@ function referenceRows(notebook, caseId, query, reviewStatus, rankings, users) {
         reason: ranking?.reason,
         override: ranking?.override,
         topics: ranking?.topics,
+        top_keywords: ranking?.top_keywords,
         scoring_signals: ranking?.scoring_signals,
         users: users ? (users[judgment.id] ?? ranking?.users ?? []) : ranking?.users,
         personal_status: personalStatus,
@@ -470,6 +566,8 @@ export default function Triage({
   const notebook = useNotebook();
   const navigate = useNavigate();
   const notebookStatus = notebook.status;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
   const [win, setWin] = useState(() => {
     if (historical || query || caseId || attention) return "all";
     try {
@@ -516,7 +614,14 @@ export default function Triage({
         setError("");
         // precompute the search text once per load instead of on every keystroke
         d.forEach((r) => {
-          r._q = [r.case_id, r.reason, r.legal_field, r.subject, ...(r.topics || [])]
+          r._q = [
+            r.case_id,
+            r.reason,
+            r.legal_field,
+            r.subject,
+            ...(r.topics || []),
+            ...foundKeywords(r.top_keywords),
+          ]
             .join(" ")
             .toLowerCase();
         });
@@ -708,232 +813,272 @@ export default function Triage({
     }
   };
 
-  return (
-    <div className="stack">
-      <div className="triage-metrics">
-        {METRIC_GROUPS.map(([group, metrics]) => (
-          <section key={group} className="triage-metric-group" aria-label={group}>
-            <h3>{t(group)}</h3>
-            <div className="triage-metric-items">
-              {metrics
-                .filter(([key]) => key !== "audit" || rowsByFilter.audit.length > 0)
-                .map(([key, label, title]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`stat ${tier === key ? "active" : ""}`}
-                    data-metric={key}
-                    title={title}
-                    aria-pressed={tier === key}
-                    onClick={() => setTier(key)}
-                  >
-                    <div className="n">
-                      {rows === null && !displayError ? (
-                        <Skeleton className="h-7 w-9" />
-                      ) : (
-                        rowsByFilter[key].length
-                      )}
-                    </div>
-                    <div className="l">{t(label)}</div>
-                  </button>
-                ))}
-            </div>
-          </section>
-        ))}
-      </div>
+  const activeCount =
+    Number(tier !== "all") +
+    Number(Boolean(caseId || query)) +
+    textFilters.length +
+    topicFilters.length +
+    Number(Boolean(from || to)) +
+    Number(attention) +
+    Number(historical && historicalStatus !== "All");
 
-      <div className="triage-toolbar">
-        <div className="triage-toolbar-dates">
-          <DecisionPeriod value={win} onChange={setWin} />
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className={`btn triage-toolbar-button ${from || to ? "active" : ""}`}
+  return (
+    <div className="stack triage-page">
+      <div className="triage-mobile-heading">
+        <div>
+          <h1>{t("Triage")}</h1>
+          <p className="faint">
+            {rows === null
+              ? t("Loading judgments…")
+              : `${view.length} ${t("judgments")} · ${WINDOWS[win].label}`}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn triage-mobile-filters"
+          aria-expanded={filtersOpen}
+          aria-controls={filtersId}
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          <Ui>Filters</Ui>
+          {activeCount > 0 && <span className="triage-filter-count">{activeCount}</span>}
+        </button>
+      </div>
+      <div id={filtersId} className="triage-filter-panel" data-open={filtersOpen}>
+        <div className="triage-metrics">
+          {METRIC_GROUPS.map(([group, metrics]) => (
+            <section key={group} className="triage-metric-group" aria-label={group}>
+              <h3>{t(group)}</h3>
+              <div className="triage-metric-items">
+                {metrics
+                  .filter(([key]) => key !== "audit" || rowsByFilter.audit.length > 0)
+                  .map(([key, label, title]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`stat ${tier === key ? "active" : ""}`}
+                      data-metric={key}
+                      title={title}
+                      aria-pressed={tier === key}
+                      onClick={() => setTier(key)}
+                    >
+                      <div className="n">
+                        {rows === null && !displayError ? (
+                          <Skeleton className="h-7 w-9" />
+                        ) : (
+                          rowsByFilter[key].length
+                        )}
+                      </div>
+                      <div className="l">{t(label)}</div>
+                    </button>
+                  ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div className="triage-toolbar">
+          <div className="triage-toolbar-dates">
+            <DecisionPeriod value={win} onChange={setWin} />
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={`btn triage-toolbar-button ${from || to ? "active" : ""}`}
+                >
+                  <CalendarDays size={16} aria-hidden="true" />
+                  <Ui>{"Dates"}</Ui>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="grid gap-3 rounded-xl"
+                aria-label="Decision dates"
               >
-                <CalendarDays size={16} aria-hidden="true" />
-                <Ui>{"Dates"}</Ui>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              className="grid gap-3 rounded-xl"
-              aria-label="Decision dates"
+                <h3 className="text-sm font-semibold">
+                  <Ui>{"Decision dates"}</Ui>
+                </h3>
+                <label className="grid gap-1 text-sm">
+                  <Ui>{"From"}</Ui>
+                  <input
+                    className="soft-control rounded-lg px-3 py-2"
+                    type="date"
+                    value={from}
+                    onChange={(event) => setFrom(event.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm">
+                  To
+                  <input
+                    className="soft-control rounded-lg px-3 py-2"
+                    type="date"
+                    value={to}
+                    onChange={(event) => setTo(event.target.value)}
+                  />
+                </label>
+              </PopoverContent>
+            </Popover>
+          </div>
+          <div className="triage-toolbar-center">
+            <form
+              className="soft-control triage-toolbar-search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const value = filterInput.trim().replace(/\s+/g, " ");
+                if (!value) return;
+                setTextFilters((filters) =>
+                  filters.some((filter) => filter.toLowerCase() === value.toLowerCase())
+                    ? filters
+                    : [...filters, value],
+                );
+                setFilterInput("");
+              }}
             >
-              <h3 className="text-sm font-semibold">
-                <Ui>{"Decision dates"}</Ui>
-              </h3>
-              <label className="grid gap-1 text-sm">
-                <Ui>{"From"}</Ui>
-                <input
-                  className="soft-control rounded-lg px-3 py-2"
-                  type="date"
-                  value={from}
-                  onChange={(event) => setFrom(event.target.value)}
-                />
-              </label>
-              <label className="grid gap-1 text-sm">
-                To
-                <input
-                  className="soft-control rounded-lg px-3 py-2"
-                  type="date"
-                  value={to}
-                  onChange={(event) => setTo(event.target.value)}
-                />
-              </label>
-            </PopoverContent>
-          </Popover>
-        </div>
-        <div className="triage-toolbar-center">
-          <form
-            className="soft-control triage-toolbar-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const value = filterInput.trim().replace(/\s+/g, " ");
-              if (!value) return;
-              setTextFilters((filters) =>
-                filters.some((filter) => filter.toLowerCase() === value.toLowerCase())
-                  ? filters
-                  : [...filters, value],
-              );
-              setFilterInput("");
-            }}
-          >
-            <button type="submit" aria-label="Add ruling filter">
-              <Search size={16} aria-hidden="true" />
-            </button>
-            <input
-              type="search"
-              aria-label="Ruling filter"
-              placeholder="Add ruling"
-              value={filterInput}
-              maxLength={160}
-              onChange={(event) => setFilterInput(event.target.value)}
-            />
-          </form>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={`btn triage-toolbar-button ${topicFilters.length ? "active" : ""}`}
+              <button type="submit" aria-label="Add ruling filter">
+                <Search size={16} aria-hidden="true" />
+              </button>
+              <input
+                type="search"
+                aria-label="Ruling filter"
+                placeholder="Add ruling"
+                value={filterInput}
+                maxLength={160}
+                onChange={(event) => setFilterInput(event.target.value)}
+              />
+            </form>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={`btn triage-toolbar-button ${topicFilters.length ? "active" : ""}`}
+                >
+                  <Ui>{"Filter topics"}</Ui> <ChevronDown size={14} aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-h-72 w-72 overflow-y-auto rounded-xl"
               >
-                <Ui>{"Filter topics"}</Ui> <ChevronDown size={14} aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="max-h-72 w-72 overflow-y-auto rounded-xl">
-              {topics.length ? (
-                topics.map((topic) => (
-                  <DropdownMenuCheckboxItem
-                    key={topic}
-                    checked={topicFilters.includes(topic)}
-                    onCheckedChange={(selected) => setTopic(topic, selected)}
-                    onSelect={(event) => event.preventDefault()}
-                  >
-                    {topic}
-                  </DropdownMenuCheckboxItem>
-                ))
-              ) : (
+                {topics.length ? (
+                  topics.map((topic) => (
+                    <DropdownMenuCheckboxItem
+                      key={topic}
+                      checked={topicFilters.includes(topic)}
+                      onCheckedChange={(selected) => setTopic(topic, selected)}
+                      onSelect={(event) => event.preventDefault()}
+                    >
+                      {topic}
+                    </DropdownMenuCheckboxItem>
+                  ))
+                ) : (
+                  <DropdownMenuLabel>
+                    <Ui>{"No topics available"}</Ui>
+                  </DropdownMenuLabel>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <div className="triage-toolbar-tools">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" className="btn triage-toolbar-button">
+                  <Ui>{"Actions"}</Ui> <ChevronDown size={14} aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64 rounded-xl">
                 <DropdownMenuLabel>
-                  <Ui>{"No topics available"}</Ui>
+                  <Ui>{"Share results"}</Ui>
                 </DropdownMenuLabel>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-        <div className="triage-toolbar-tools">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" className="btn triage-toolbar-button">
-                <Ui>{"Actions"}</Ui> <ChevronDown size={14} aria-hidden="true" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64 rounded-xl">
-              <DropdownMenuLabel>
-                <Ui>{"Share results"}</Ui>
-              </DropdownMenuLabel>
-              <DropdownMenuItem onSelect={() => void copyHits(false)}>
-                Copy highly relevant
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => void copyHits(true)}>
-                Copy high and moderate
-              </DropdownMenuItem>
-              {historical ? (
-                <DropdownMenuItem asChild>
-                  <a
-                    download="reference-rulings.csv"
-                    href={`data:text/csv;charset=utf-8,${encodeURIComponent(
-                      [
-                        ["No.", "Title", "Decided", "Published", "Score", "Relevance"],
-                        ...matchingRows.map((row) => [
-                          row.case_id,
-                          row.subject,
-                          row.decision_date,
-                          row.publication_date,
-                          row.score,
-                          row.tier,
-                        ]),
-                      ]
-                        .map((row) =>
-                          row
-                            .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
-                            .join(","),
-                        )
-                        .join("\r\n"),
-                    )}`}
-                  >
-                    <Ui>{"Export period"}</Ui>
-                  </a>
+                <DropdownMenuItem onSelect={() => void copyHits(false)}>
+                  Copy highly relevant
                 </DropdownMenuItem>
-              ) : (
-                <>
+                <DropdownMenuItem onSelect={() => void copyHits(true)}>
+                  Copy high and moderate
+                </DropdownMenuItem>
+                {historical ? (
                   <DropdownMenuItem asChild>
                     <a
-                      href={`/api/export?start=${w.start || "2000-01-01"}&end=${w.end || "2100-01-01"}`}
-                      target="_blank"
-                      rel="noreferrer"
+                      download="reference-rulings.csv"
+                      href={`data:text/csv;charset=utf-8,${encodeURIComponent(
+                        [
+                          ["No.", "Title", "Decided", "Published", "Score", "Relevance"],
+                          ...matchingRows.map((row) => [
+                            row.case_id,
+                            row.subject,
+                            row.decision_date,
+                            row.publication_date,
+                            row.score,
+                            row.tier,
+                          ]),
+                        ]
+                          .map((row) =>
+                            row
+                              .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
+                              .join(","),
+                          )
+                          .join("\r\n"),
+                      )}`}
                     >
                       <Ui>{"Export period"}</Ui>
                     </a>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>
-                    <Ui>{"Dataset"}</Ui>
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem disabled={Boolean(running)} onSelect={() => void job("crawl")}>
-                    <Ui>{"Fetch rulings"}</Ui>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem disabled={Boolean(running)} onSelect={() => void job("triage")}>
-                    <Ui>{"Re-score"}</Ui>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={Boolean(running)}
-                    onSelect={() => void job("summarise")}
-                  >
-                    <Ui>{"Summarise top 30"}</Ui>
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <select
-            aria-label="Sort judgments"
-            className="mobile-sort"
-            value={sort.join(":")}
-            onChange={(event) => {
-              const [key, direction] = event.target.value.split(":");
-              setSort([key, +direction]);
-            }}
-          >
-            <option value="score:-1">Score ↓</option>
-            <option value="decision_date:-1">Decided ↓</option>
-            <option value="publication_date:-1">Published ↓</option>
-            <option value="case_id:1">Ruling A–Z</option>
-            <option value="subject:1">Title A–Z</option>
-          </select>
+                ) : (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <a
+                        href={`/api/export?start=${w.start || "2000-01-01"}&end=${w.end || "2100-01-01"}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Ui>{"Export period"}</Ui>
+                      </a>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel>
+                      <Ui>{"Dataset"}</Ui>
+                    </DropdownMenuLabel>
+                    <DropdownMenuItem
+                      disabled={Boolean(running)}
+                      onSelect={() => void job("crawl")}
+                    >
+                      <Ui>{"Fetch rulings"}</Ui>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={Boolean(running)}
+                      onSelect={() => void job("triage")}
+                    >
+                      <Ui>{"Re-score"}</Ui>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={Boolean(running)}
+                      onSelect={() => void job("summarise")}
+                    >
+                      <Ui>{"Summarise top 30"}</Ui>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <select
+              aria-label="Sort judgments"
+              className="mobile-sort"
+              value={sort.join(":")}
+              onChange={(event) => {
+                const [key, direction] = event.target.value.split(":");
+                setSort([key, +direction]);
+              }}
+            >
+              <option value="score:-1">Score ↓</option>
+              <option value="decision_date:-1">Decided ↓</option>
+              <option value="publication_date:-1">Published ↓</option>
+              <option value="case_id:1">Ruling A–Z</option>
+              <option value="subject:1">Title A–Z</option>
+            </select>
+          </div>
         </div>
       </div>
-
-      <div className="card">
+      <div className="card triage-results-card">
         {(caseId ||
           attention ||
           query ||
@@ -1068,6 +1213,7 @@ export default function Triage({
                 {COLS.map(([k, l]) => (
                   <th
                     key={k}
+                    data-column={k}
                     className={sort[0] === k ? "sorted" : ""}
                     aria-sort={sort[0] === k ? (sort[1] > 0 ? "ascending" : "descending") : "none"}
                   >

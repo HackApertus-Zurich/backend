@@ -46,6 +46,7 @@ export function JudgmentUsers({
       </span>
     );
   }
+  const visibleCount = compact ? 2 : 5;
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -55,11 +56,11 @@ export function JudgmentUsers({
           aria-label={`Show judgment users (${users.length})`}
           onClick={(event) => event.stopPropagation()}
         >
-          {users.slice(0, compact ? 3 : 5).map((user) => (
+          {users.slice(0, visibleCount).map((user) => (
             <Initials key={user.name} user={user} />
           ))}
-          {users.length > (compact ? 3 : 5) && (
-            <span className="judgment-user-more">+{users.length - (compact ? 3 : 5)}</span>
+          {users.length > visibleCount && (
+            <span className="judgment-user-more">+{users.length - visibleCount}</span>
           )}
         </button>
       </PopoverTrigger>
