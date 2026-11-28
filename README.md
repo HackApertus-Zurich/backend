@@ -95,7 +95,7 @@ All screenshots show the real Q2 2026 data snapshot that ships in `data/seed/`.
 | Moderately relevant (45 to 64) | 42 |
 | Rulings with DE + FR summaries | 43, all citations checked against the ruling |
 
-The hit list is in [`outputs/hits_2026-04-01_2026-06-30.txt`](outputs/hits_2026-04-01_2026-06-30.txt), the summaries in [`outputs/summaries_2026-04-01_2026-06-30/`](outputs/summaries_2026-04-01_2026-06-30/) in Suva's export layout.
+The hit list is in [`outputs/hits_2026-04-01_2026-06-30.txt`](outputs/hits_2026-04-01_2026-06-30.txt) and, in the layout of Suva's Excel list (with date, link, score, tier and reason; moderate tier on a second sheet), in [`outputs/Q2_2026_Urteile.xlsx`](outputs/Q2_2026_Urteile.xlsx), the summaries in [`outputs/summaries_2026-04-01_2026-06-30/`](outputs/summaries_2026-04-01_2026-06-30/) in Suva's export layout.
 
 ### Relevance: the honest numbers
 
