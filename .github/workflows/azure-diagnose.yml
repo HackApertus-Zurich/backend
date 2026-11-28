@@ -31,4 +31,4 @@ jobs:
       - name: Console logs
         run: az containerapp logs show -n "$APP" -g "$RG" --type console --tail 150 --format text || true
       - name: System logs
-        run: az containerapp logs show -n "$APP" -g "$RG" --type system --tail 80 --format text || true
+        run: az containerapp logs show -n "$APP" -g "$RG" --type system --tail 80 --format json || true
