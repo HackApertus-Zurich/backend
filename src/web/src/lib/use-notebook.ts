@@ -2,12 +2,19 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { CASES, type CaseRecord, type Lang } from "@/data/cases";
 import { initialCaseState, type CaseState } from "./notebook";
 
-export const reviewStatuses = ["Pending", "Agreed", "To Study"] as const;
+export const reviewStatuses = ["Pending", "Agreed", "To Study", "Read"] as const;
 export type ReviewStatus = (typeof reviewStatuses)[number];
+
+export type NotebookActivity = {
+  at: number;
+  caseId: string;
+  kind: "marked_read" | "saved_to_study" | "review_undone" | "notebook_updated" | "notebook_added";
+};
 
 const KEY = "suva-notebook-v1";
 interface Persisted {
   cases: Record<string, CaseState>;
+  activity: NotebookActivity[];
   added: CaseRecord[];
   selected: string;
   lang: Lang;
@@ -19,6 +26,7 @@ const firstCase = CASES[0];
 if (!firstCase) throw new Error("The notebook needs at least one reference case.");
 const fallback: Persisted = {
   cases: {},
+  activity: [],
   added: [],
   selected: firstCase.id,
   lang: "de",
@@ -64,6 +72,8 @@ export function useNotebook() {
     load();
     setReady(true);
   }, []);
+  const record = (next: Partial<Persisted>, kind: NotebookActivity["kind"], caseId: string) =>
+    set({ ...next, activity: [{ at: Date.now(), kind, caseId }, ...state.activity].slice(0, 60) });
   const all = [...CASES, ...s.added.filter((added) => !CASES.some((c) => c.id === added.id))];
   const current = all.find((c) => c.id === s.selected) ?? firstCase;
   if (!current) throw new Error("No reference case is available.");
@@ -71,6 +81,7 @@ export function useNotebook() {
   return {
     ready,
     cases: all,
+    activity: s.activity,
     current,
     caseState,
     lang: s.lang,
@@ -80,17 +91,26 @@ export function useNotebook() {
       ? () => {
           const undo = state.undo;
           if (!undo) return;
-          set({ statuses: { ...state.statuses, [undo.id]: undo.previous }, undo: null });
+          record(
+            { statuses: { ...state.statuses, [undo.id]: undo.previous }, undo: null },
+            "review_undone",
+            undo.id,
+          );
         }
       : null,
     review: (id: string, status: Exclude<ReviewStatus, "Pending">) => {
       const previous = state.statuses[id] ?? "Pending";
       if (previous !== "Pending") return;
-      set({ statuses: { ...state.statuses, [id]: status }, undo: { id, previous } });
+      record(
+        { statuses: { ...state.statuses, [id]: status }, undo: { id, previous } },
+        status === "To Study" ? "saved_to_study" : "marked_read",
+        id,
+      );
     },
     select: useCallback((id: string) => set({ selected: id }), []),
     setLang: useCallback((lang: Lang) => set({ lang }), []),
-    update: (cs: CaseState) => set({ cases: { ...state.cases, [current.id]: cs } }),
-    addCase: (c: CaseRecord) => set({ added: [...state.added, c] }),
+    update: (cs: CaseState) =>
+      record({ cases: { ...state.cases, [current.id]: cs } }, "notebook_updated", current.id),
+    addCase: (c: CaseRecord) => record({ added: [...state.added, c] }, "notebook_added", c.id),
   };
 }

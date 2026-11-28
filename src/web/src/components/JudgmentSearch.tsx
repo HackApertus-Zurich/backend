@@ -1,3 +1,4 @@
+import { useUiLanguage } from "@/lib/ui-language";
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -11,12 +12,14 @@ import {
 import { JudgmentResultContent } from "./JudgmentResultContent";
 
 export function JudgmentSearch() {
+  const { t } = useUiLanguage();
   const nb = useNotebook();
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
   const [response, setResponse] = useState<{ query: string; page: SearchPage; failed: boolean }>();
   const input = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const resultsList = useRef<HTMLUListElement>(null);
   const resultsId = useId();
   const query = value.trim();
@@ -58,7 +61,7 @@ export function JudgmentSearch() {
   return (
     <form
       role="search"
-      className="header-search relative min-w-0"
+      className="header-search"
       onSubmit={(event) => {
         event.preventDefault();
         if (query.length < 2) return;
@@ -75,17 +78,27 @@ export function JudgmentSearch() {
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           event.preventDefault();
-          input.current?.focus();
+          trigger.current?.focus();
           setFocused(false);
         }
       }}
     >
-      <label className="soft-control flex min-w-0 items-center gap-2 rounded-full px-3">
-        <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={t("Search judgments and summaries")}
+        title={t("Search")}
+        className="header-search-trigger"
+        onClick={() => input.current?.focus()}
+      >
+        <Search className="size-4" aria-hidden="true" />
+      </button>
+      <div className="soft-control header-search-field">
         <input
           ref={input}
           type="search"
-          aria-label="Search judgments and summaries"
+          tabIndex={-1}
+          aria-label={t("Search judgments and summaries")}
           aria-controls={open ? resultsId : undefined}
           value={value}
           maxLength={160}
@@ -101,10 +114,10 @@ export function JudgmentSearch() {
               resultsList.current?.querySelector("button")?.focus();
             }
           }}
-          placeholder="Search"
-          className="w-full min-w-0 bg-transparent py-1 text-sm focus-visible:outline-none"
+          placeholder={t("Search")}
+          className="header-search-input min-w-0 bg-transparent text-sm focus-visible:outline-none"
         />
-      </label>
+      </div>
       {open && (
         <div id={resultsId} className="glass-dialog header-search-results rounded-2xl p-2">
           {results.length > 0 && (

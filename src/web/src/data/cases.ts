@@ -16,11 +16,9 @@ export interface CaseRecord {
   decisionDate?: string; // ISO
   publicationDate?: string; // ISO
   url?: string;
-  relevance?: { score?: number; demoScore: boolean; explanation: string };
   judgment?: JudgmentParagraph[]; // undefined = link only
   summaries: Record<Lang, string[]>;
   sources: Record<Lang, string[][]>; // per summary paragraph: judgment paragraph ids
-  demoSuggestion?: Partial<Record<Lang, { paragraph: number; text: string; sources: string[] }>>;
   status?: "awaiting";
 }
 
@@ -31,12 +29,7 @@ const priority = ["8C_72/2025", "8C_311/2025", "8C_508/2025", "8C_172/2025"];
 const rank = (id: string) => (priority.includes(id) ? priority.indexOf(id) : priority.length);
 
 export const CASES: CaseRecord[] = [...decisions]
-  .sort(
-    (a, b) =>
-      b.score - a.score ||
-      rank(a.id) - rank(b.id) ||
-      a.id.localeCompare(b.id, "en", { numeric: true }),
-  )
+  .sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id, "en", { numeric: true }))
   .map((c) => {
     const source = originals[c.id];
     const sourceLanguage = source ? new URL(source.url).searchParams.get("lang") : null;
@@ -57,7 +50,6 @@ export const CASES: CaseRecord[] = [...decisions]
             })),
           }
         : {}),
-      relevance: { score: c.score, explanation: c.reason, demoScore: true },
       summaries: { de: c.de, fr: c.fr },
       sources: { de: [], fr: [] },
     };

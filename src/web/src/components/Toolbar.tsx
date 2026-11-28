@@ -1,10 +1,18 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Ui, useUiLanguage } from "@/lib/ui-language";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowUpRight,
   ChartNoAxesColumn,
   LayoutDashboard,
   Layers,
+  Ellipsis,
   BookOpen,
   List,
   Plus,
@@ -30,13 +38,15 @@ import { isJudgmentUrl } from "@/data/historical";
 
 const tabs = [
   { to: "/", name: "Dashboard", icon: LayoutDashboard },
-  { to: "/go", name: "Go", icon: Layers },
+  { to: "/go", name: "On the go", icon: Layers },
   { to: "/list", name: "Triage", icon: List },
   { to: "/study", name: "Summary", icon: BookOpen },
   { to: "/evaluation", name: "Evaluation", icon: ChartNoAxesColumn },
   { to: "/settings", name: "Settings", icon: Settings2 },
 ] as const;
 export function Toolbar() {
+  const { language, t } = useUiLanguage();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const nb = useNotebook();
   const navigate = useNavigate();
   const [addOpen, setAddOpen] = useState(false);
@@ -45,7 +55,10 @@ export function Toolbar() {
   const [intakeError, setIntakeError] = useState("");
   return (
     <header className="app-header">
-      <Link to="/" className="relative w-fit self-center pr-6 text-2xl font-bold tracking-tight">
+      <Link
+        to="/"
+        className="app-wordmark relative w-fit self-center pr-6 text-[1.7rem] leading-8 font-bold tracking-tight"
+      >
         iudicatum
         <span className="text-accent" aria-hidden="true">
           .
@@ -55,7 +68,7 @@ export function Toolbar() {
           alt="Suva"
           width={374}
           height={150}
-          className="pointer-events-none absolute -bottom-3.5 right-0 w-14 -rotate-12"
+          className="pointer-events-none absolute -right-[4px] -bottom-[18px] w-16 -rotate-12"
           style={{ filter: "url(#suva-wordmark-transparency)" }}
         />
         <svg aria-hidden="true" width="0" height="0" className="absolute">
@@ -69,7 +82,7 @@ export function Toolbar() {
           </filter>
         </svg>
       </Link>
-      <nav aria-label="Main navigation" className="main-nav">
+      <nav aria-label={t("Main navigation")} className="main-nav">
         {tabs.map((tab) => (
           <Button key={tab.to} asChild variant="ghost" className="nav-item">
             <Link
@@ -79,10 +92,49 @@ export function Toolbar() {
               activeProps={{ className: "nav-active" }}
             >
               <tab.icon />
-              <span>{tab.name}</span>
+              <span>{t(tab.name)}</span>
             </Link>
           </Button>
         ))}
+      </nav>
+      <nav aria-label={t("Main navigation")} className="mobile-nav">
+        {tabs.slice(0, 4).map((tab) => (
+          <Link
+            key={tab.to}
+            to={tab.to}
+            search={{}}
+            aria-label={t(tab.name)}
+            activeOptions={{ exact: true, includeSearch: false }}
+            activeProps={{ className: "mobile-nav-active" }}
+            className="mobile-nav-item"
+          >
+            <tab.icon aria-hidden="true" />
+            <span>
+              {t(tab.to === "/study" && language === "de" ? "Summary (short)" : tab.name)}
+            </span>
+          </Link>
+        ))}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className={`mobile-nav-item ${pathname === "/settings" || pathname === "/evaluation" ? "mobile-nav-active" : ""}`}
+            >
+              <Ellipsis aria-hidden="true" />
+              <span>{t("More")}</span>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="end" sideOffset={12} className="mobile-nav-menu">
+            {tabs.slice(4).map((tab) => (
+              <DropdownMenuItem key={tab.to} asChild>
+                <Link to={tab.to} search={{}}>
+                  <tab.icon aria-hidden="true" />
+                  {t(tab.name)}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </nav>
       <div className="header-actions">
         <JudgmentSearch />
@@ -95,7 +147,7 @@ export function Toolbar() {
             }}
             size="icon"
             className="round-command"
-            aria-label="Add judgment"
+            aria-label={t("Add judgment")}
             title="Add judgment"
           >
             <Plus />
@@ -106,7 +158,9 @@ export function Toolbar() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="glass-dialog h-[min(37rem,85dvh)] content-start overflow-y-auto rounded-2xl p-6 sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Add judgment</DialogTitle>
+            <DialogTitle>
+              <Ui>{"Add judgment"}</Ui>
+            </DialogTitle>
             <DialogDescription>
               Import and score a Federal Supreme Court judgment. You can also request a German and
               French summary.
@@ -128,7 +182,9 @@ export function Toolbar() {
             )}
           </div>
           <details className="border-t pt-3">
-            <summary className="cursor-pointer text-sm">Save a link to this device</summary>
+            <summary className="cursor-pointer text-sm">
+              <Ui>{"Save a link to this device"}</Ui>
+            </summary>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -167,10 +223,10 @@ export function Toolbar() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://www.bger.ch/…"
-                aria-label="Judgment URL"
+                aria-label={t("Judgment URL")}
                 className="soft-control min-w-0 flex-1 rounded-full px-4 py-2"
               />
-              <Button type="submit" className="round-command" size="icon" aria-label="Add">
+              <Button type="submit" className="round-command" size="icon" aria-label={t("Add")}>
                 <ArrowUpRight />
               </Button>
             </form>
@@ -180,8 +236,8 @@ export function Toolbar() {
               </p>
             )}
             <p className="text-xs text-muted-foreground">
-              New judgments are awaiting processing. {apertusLive ? "Apertus live" : "Demo mode"} ·
-              Saved on this device.
+              New judgments are awaiting processing.{" "}
+              {apertusLive ? "Apertus live" : "Apertus unavailable"} · Saved on this device.
             </p>
           </details>
         </DialogContent>

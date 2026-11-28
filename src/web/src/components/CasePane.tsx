@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { Ui } from "@/lib/ui-language";
+import { useEffect, useRef, useState } from "react";
 import { StudySourceTabs, type StudySourceTab } from "@/components/StudySourceTabs";
-import { JudgmentRelevance } from "@/components/RelevanceGauge";
+import { RelevancePanel } from "@/components/RelevancePanel";
+import { scrollToPassage, type Explain, type TriageRow } from "@/lib/relevance-explain";
 import type { CaseRecord } from "@/data/cases";
 
 import type { Passage } from "@/lib/evidence";
 import { api } from "@/team/api.js";
 
-type RulingScore = { case_id: string; score: number | null; reason: string | null };
+type RulingScore = { triage: TriageRow | null; explain: Explain | null; language?: string | null };
 
 const fmt = (d: string) =>
   new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -17,68 +19,66 @@ export function CasePane({
   sourceTab,
   onSourceTabChange,
   passages = [],
-  onExcerpt,
+  onSourceCapture,
+  coveredExcerpts,
 }: {
   c: CaseRecord;
   sourceTab: StudySourceTab;
   onSourceTabChange: (tab: StudySourceTab) => void;
   highlight: { id: string; n: number } | null;
   passages?: Passage[];
-  onExcerpt?: (text: string, passages: Passage[]) => void;
+  coveredExcerpts?: ReadonlySet<string>;
+  onSourceCapture?: (element: HTMLElement, point?: { x: number; y: number }) => void;
 }) {
   const [result, setResult] = useState<{ id: string; ruling: RulingScore | null }>();
   const caseId = c.id;
 
   useEffect(() => {
     const request = new AbortController();
-    const query = new URLSearchParams({ case_id: caseId });
-    api
-      .get(`/api/rulings?${query}`, request.signal)
-      .then((rulings: RulingScore[]) => {
-        if (!request.signal.aborted) {
-          setResult({
-            id: caseId,
-            ruling: rulings.find((ruling) => ruling.case_id === caseId) ?? null,
-          });
-        }
-      })
+    // The full ruling record carries the stored signals (topics, quotes, rule features) behind the score;
+    // /api/explain adds the current weights and cutoffs. Unscored or unknown rulings answer 404.
+    const path = caseId.split("/").map(encodeURIComponent).join("/");
+    Promise.all([
+      api.get(`/api/rulings/${path}`, request.signal),
+      api.get(`/api/explain/${path}`, request.signal).catch(() => null),
+    ])
+      .then(
+        ([detail, explain]: [
+          { triage?: TriageRow; ruling?: { language?: string } },
+          Explain | null,
+        ]) => {
+          if (!request.signal.aborted) {
+            setResult({
+              id: caseId,
+              ruling: {
+                triage: detail?.triage ?? null,
+                explain,
+                language: detail?.ruling?.language ?? null,
+              },
+            });
+          }
+        },
+      )
       .catch(() => {
         if (!request.signal.aborted) setResult({ id: caseId, ruling: null });
       });
     return () => request.abort();
   }, [caseId]);
 
+  const judgmentRef = useRef<HTMLDivElement>(null);
+  const [pendingPassage, setPendingPassage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!pendingPassage || sourceTab !== "original") return;
+    const frame = requestAnimationFrame(() => {
+      scrollToPassage(judgmentRef.current, pendingPassage);
+      setPendingPassage(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pendingPassage, sourceTab]);
+
   const loading = result?.id !== caseId;
   const ruling = loading ? null : result.ruling;
 
-  const readSelection = (container: HTMLElement) => {
-    const selection = window.getSelection();
-    const text = selection?.toString().trim();
-    const paragraph = (node: Node | null | undefined) =>
-      (node instanceof Element ? node : node?.parentElement)?.closest<HTMLElement>(
-        "[data-passage]",
-      );
-    const start = paragraph(selection?.anchorNode);
-    const end = paragraph(selection?.focusNode);
-    if (
-      !text ||
-      text.length < 4 ||
-      !start ||
-      !end ||
-      !container.contains(start) ||
-      !container.contains(end)
-    )
-      return;
-    const first = Math.min(Number(start.dataset["passage"]), Number(end.dataset["passage"]));
-    const last = Math.max(Number(start.dataset["passage"]), Number(end.dataset["passage"]));
-    onExcerpt?.(
-      text,
-      Array.from({ length: last - first + 1 }, (_, i) =>
-        first === last ? { index: first, quote: text } : { index: first + i },
-      ),
-    );
-    selection?.removeAllRanges();
-  };
   return (
     <article className="mx-auto max-w-2xl px-6 py-7 md:px-8 md:py-9">
       <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
@@ -91,13 +91,14 @@ export function CasePane({
         <p className="mt-4 text-sm text-muted-foreground">
           {c.decisionDate && (
             <>
-              Decided <time dateTime={c.decisionDate}>{fmt(c.decisionDate)}</time>
+              <Ui>{"Decided"}</Ui> <time dateTime={c.decisionDate}>{fmt(c.decisionDate)}</time>
             </>
           )}
           {c.decisionDate && c.publicationDate && " · "}
           {c.publicationDate && (
             <>
-              Published <time dateTime={c.publicationDate}>{fmt(c.publicationDate)}</time>
+              <Ui>{"Published"}</Ui>{" "}
+              <time dateTime={c.publicationDate}>{fmt(c.publicationDate)}</time>
             </>
           )}
         </p>
@@ -106,11 +107,28 @@ export function CasePane({
         value={sourceTab}
         onChange={onSourceTabChange}
         relevance={
-          <JudgmentRelevance score={ruling?.score} reason={ruling?.reason} loading={loading} />
+          <>
+            <RelevancePanel
+              triage={ruling?.triage}
+              loading={loading}
+              explain={ruling?.explain}
+              sourceLanguage={ruling?.language ?? c.sourceLanguage}
+              onShowPassage={
+                c.judgment
+                  ? (passage) => {
+                      setPendingPassage(passage);
+                      onSourceTabChange("original");
+                    }
+                  : undefined
+              }
+            />
+          </>
         }
         original={
           <section className="pt-3">
-            <h2 className="text-sm font-bold">Judgment</h2>
+            <h2 className="text-sm font-bold">
+              <Ui>{"Judgment"}</Ui>
+            </h2>
             {c.judgment?.some((p) => p.heading) && (
               <nav aria-label="Jump to judgment section" className="mt-3 flex flex-wrap gap-2">
                 {c.judgment
@@ -133,15 +151,15 @@ export function CasePane({
             )}
             {c.judgment ? (
               <div
+                ref={judgmentRef}
                 className="mt-3 space-y-1 font-sans text-[1rem] leading-7"
-                onPointerUp={(event) => readSelection(event.currentTarget)}
+                onPointerUp={(event) =>
+                  onSourceCapture?.(event.currentTarget, { x: event.clientX, y: event.clientY })
+                }
                 onKeyUp={(event) => {
-                  if (event.shiftKey) readSelection(event.currentTarget);
+                  if (event.shiftKey) onSourceCapture?.(event.currentTarget);
                 }}
               >
-                <p className="text-xs text-muted-foreground">
-                  Select text to propose an excerpt for your summary.
-                </p>
                 {c.judgment.map((p, index) => {
                   const ranges = passages
                     .filter((passage) => passage.index === index)
@@ -152,6 +170,7 @@ export function CasePane({
                         : [
                             {
                               from,
+                              covered: Boolean(match.quote && coveredExcerpts?.has(match.quote)),
                               end: Math.min(
                                 p.text.length,
                                 from + (match.quote?.length ?? p.text.length),
@@ -181,6 +200,7 @@ export function CasePane({
                         {p.id}
                       </span>
                       <span
+                        data-study-source={index}
                         className={
                           p.heading ? "whitespace-pre-wrap font-bold" : "whitespace-pre-wrap"
                         }
@@ -190,8 +210,18 @@ export function CasePane({
                         {edges.slice(1).map((end, i) => {
                           const from = edges[i] ?? 0;
                           const text = p.text.slice(from, end);
-                          return ranges.some((range) => from >= range.from && end <= range.end) ? (
-                            <mark key={from} className="rounded bg-yellow-200 text-black">
+                          const matching = ranges.filter(
+                            (range) => from >= range.from && end <= range.end,
+                          );
+                          return matching.length ? (
+                            <mark
+                              key={from}
+                              className={
+                                matching.some(({ covered }) => covered)
+                                  ? "study-covered rounded"
+                                  : "rounded bg-yellow-200 text-black"
+                              }
+                            >
                               {text}
                             </mark>
                           ) : (

@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { StudySummaryHeader } from "@/components/StudySummary";
@@ -12,17 +13,19 @@ export function StudyPanes({
   summary,
   status,
   originalUrl,
+  sourceActions,
 }: {
   view: StudyPane;
   onViewChange: (value: StudyPane) => void;
   source?: ReactNode;
   summary?: ReactNode;
   status?: ReactNode;
+  sourceActions?: ReactNode;
   originalUrl?: string | null | undefined;
 }) {
   return (
     <>
-      <div className="mb-4 flex justify-center md:hidden">
+      <div className="study-pane-switcher flex justify-center md:hidden">
         <Segmented
           label="Pane"
           value={view}
@@ -40,7 +43,9 @@ export function StudyPanes({
           className={`input-glass study-pane md:block ${view === "case" ? "block" : "hidden"}`}
         >
           <header className="study-pane-header">
-            <h2 className="pane-caption">Source judgment</h2>
+            <h2 className="pane-caption">
+              <Ui>{"Source judgment"}</Ui>
+            </h2>
             {originalUrl && (
               <a
                 href={originalUrl}
@@ -48,11 +53,12 @@ export function StudyPanes({
                 rel="noreferrer"
                 className="soft-control ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium hover:bg-secondary"
               >
-                Open original judgment{" "}
+                <Ui>{"Open original judgment"}</Ui>{" "}
                 <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               </a>
             )}
           </header>
+          {sourceActions && <div className="study-source-actions px-5 pt-2">{sourceActions}</div>}
           {source}
         </section>
         <section

@@ -1,6 +1,10 @@
+import { Ui } from "@/lib/ui-language";
+import { HighlightControls, HighlightResults } from "@/components/StudyHighlight";
+import { useJudgmentActivity } from "@/lib/use-judgment-activity";
+import { useStudyHighlight } from "@/lib/use-study-highlight";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TeamWorkspace } from "@/team/TeamWorkspace";
 import { StudyPanes, type StudyPane } from "@/components/StudyPanes";
 import type { Lang } from "@/data/cases";
@@ -9,7 +13,7 @@ import { StudySummaryHeader, type SummaryLayout } from "@/components/StudySummar
 import { CasePane } from "@/components/CasePane";
 import { NotebookPane, Segmented } from "@/components/NotebookPane";
 import { useNotebook } from "@/lib/use-notebook";
-import { matches, type Passage } from "@/lib/evidence";
+import { coveredSourcePassages, matches, type Passage } from "@/lib/evidence";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { api } from "@/team/api";
@@ -59,6 +63,13 @@ function Study() {
     return () => request.abort();
   }, [source, web]);
 
+  const referenceCaseExists = nb.cases.some((judgment) => judgment.id === caseId);
+  const selectReference = nb.select;
+  useEffect(() => {
+    if (source === "reference" && nb.ready && caseId && referenceCaseExists)
+      selectReference(caseId);
+  }, [caseId, nb.ready, referenceCaseExists, selectReference, source]);
+
   const webCaseId = caseId ?? web?.[0]?.case_id;
   const choices =
     source === "web"
@@ -73,8 +84,7 @@ function Study() {
   const next = canBrowse ? choices[(currentIndex + 1) % choices.length] : undefined;
 
   const select = (id: string) => {
-    if (source === "reference") nb.select(id);
-    else void navigate({ search: { dataset: "web", caseId: id }, resetScroll: false });
+    void navigate({ search: { dataset: source, caseId: id }, resetScroll: false });
   };
 
   return (
@@ -179,14 +189,48 @@ function StudyCase({
   layout: SummaryLayout;
   setLayout: (layout: SummaryLayout) => void;
 }) {
+  const recordEdit = useJudgmentActivity(nb.ready ? nb.current.id : undefined, true);
+  const update = (next: typeof nb.caseState) => {
+    if (
+      (["de", "fr"] as const).some(
+        (language) =>
+          JSON.stringify(next.drafts[language].paragraphs) !==
+          JSON.stringify(nb.caseState.drafts[language].paragraphs),
+      )
+    )
+      recordEdit();
+    nb.update(next);
+  };
   const [passages, setPassages] = useState<Passage[]>([]);
   const [proposal, setProposal] = useState<{ text: string; evidence: Passage[] } | null>(null);
   const [message, setMessage] = useState("");
   const lang = layout === "both" ? nb.lang : layout;
-  const source = nb.current.judgment?.map((p) => p.text) ?? [];
+  const judgment = nb.current.judgment;
+  const source = useMemo(() => judgment?.map((paragraph) => paragraph.text) ?? [], [judgment]);
   const sourceLanguage = nb.current.sourceLanguage ?? "und";
+  const { de, fr } = nb.caseState.drafts;
+  const covered = useMemo(
+    () => coveredSourcePassages(source, sourceLanguage, { de: de.paragraphs, fr: fr.paragraphs }),
+    [source, sourceLanguage, de.paragraphs, fr.paragraphs],
+  );
   const find = (text: string, summaryLanguage = lang, allowLikely = false) =>
     matches(text, source, sourceLanguage !== summaryLanguage, sourceLanguage, allowLikely);
+  const highlight = useStudyHighlight({
+    caseId: nb.current.id,
+    dataset: "reference",
+    texts: { de: nb.caseState.drafts.de.paragraphs, fr: nb.caseState.drafts.fr.paragraphs },
+    layout,
+    sourceLanguage,
+    showSource: () => {
+      setView("case");
+      setSourceTab("original");
+    },
+    showSummary: () => {
+      setView("notebook");
+      setPassages([]);
+    },
+    message: setMessage,
+  });
   const [hl, setHl] = useState<{ id: string; n: number } | null>(null);
   const onSource = (id: string, sentence = false) => {
     setView("case");
@@ -199,6 +243,7 @@ function StudyCase({
     });
   };
   const show = (evidence: Passage[]) => {
+    highlight.clearContext();
     setPassages(evidence);
     const first = evidence[0];
     if (first) onSource(String(first.index + 1), Boolean(first.quote));
@@ -217,7 +262,7 @@ function StudyCase({
   const accept = () => {
     if (!proposal?.text.trim()) return;
     const draft = nb.caseState.drafts[lang];
-    nb.update({
+    update({
       ...nb.caseState,
       drafts: {
         ...nb.caseState.drafts,
@@ -240,19 +285,16 @@ function StudyCase({
         onViewChange={setView}
         status={<p role="status">{message}</p>}
         originalUrl={nb.current.url}
+        sourceActions={<HighlightControls highlight={highlight} available={source.length > 0} />}
         source={
           <CasePane
             c={nb.current}
             sourceTab={sourceTab}
             onSourceTabChange={setSourceTab}
             highlight={hl}
-            passages={passages}
-            onExcerpt={(text, evidence) => {
-              setProposal({ text, evidence });
-              setPassages(evidence);
-              setView("notebook");
-              setMessage("Review the selected excerpt before adding it.");
-            }}
+            passages={[...passages, ...highlight.selected, ...covered]}
+            coveredExcerpts={new Set(covered.map(({ quote }) => quote ?? ""))}
+            onSourceCapture={highlight.capture}
           />
         }
         summary={
@@ -270,14 +312,16 @@ function StudyCase({
               }}
               layout={layout}
               setLayout={setLayout}
-              update={nb.update}
+              update={update}
               onSource={(id) => {
                 setPassages([]);
                 onSource(id);
               }}
               onEvidence={show}
-              onTrace={source.length ? traceSentence : undefined}
+              onTrace={traceSentence}
+              relatedContext={highlight.context}
             >
+              <HighlightResults highlight={highlight} />
               {nb.ready && nb.current.status !== "awaiting" && (
                 <section
                   className="mt-5 space-y-3 border-t border-border pt-4"
@@ -311,7 +355,7 @@ function StudyCase({
                           setMessage("Proposal discarded.");
                         }}
                       >
-                        Discard
+                        <Ui>{"Discard"}</Ui>
                       </Button>
                     </div>
                   )}

@@ -1,9 +1,11 @@
+import { useUiLanguage } from "@/lib/ui-language";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { backdrops } from "@/lib/backdrops";
 import { useBackdrop } from "@/lib/use-backdrop";
 
 export function BackdropSettings() {
+  const { t } = useUiLanguage();
   const { backdrop, choose } = useBackdrop();
 
   return (
@@ -12,11 +14,11 @@ export function BackdropSettings() {
       className="card settings-card"
       aria-labelledby="settings-backdrop-heading"
     >
-      <h2 id="settings-backdrop-heading">Platform background</h2>
+      <h2 id="settings-backdrop-heading">{t("Platform background")}</h2>
       <div
         className="settings-backdrop-options grid sm:grid-cols-3"
         role="group"
-        aria-label="Platform background"
+        aria-label={t("Platform background")}
       >
         {backdrops.map((option) => (
           <Button
@@ -28,9 +30,9 @@ export function BackdropSettings() {
             className="backdrop-option h-auto min-w-0 items-start justify-between whitespace-normal rounded-2xl px-4 py-3.5 text-left"
           >
             <span>
-              <span className="block font-semibold">{option.label}</span>
+              <span className="block font-semibold">{t(option.label)}</span>
               <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                {option.hint}
+                {t(option.hint)}
               </span>
             </span>
             {backdrop.id === option.id && <Check aria-hidden="true" className="size-4 shrink-0" />}

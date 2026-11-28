@@ -12,12 +12,14 @@ export const Route = createFileRoute("/list")({
     sort?: "relevance" | "decision" | "publication";
     status?: string;
     caseId?: string;
+    attention?: boolean;
     source?: "local" | "team";
   } => {
     const source = search["source"];
     const status = search["status"];
     const sort = search["sort"];
     return {
+      ...(search["attention"] === true ? { attention: true } : {}),
       ...(source === "team" || source === "local" ? { source } : {}),
       ...(typeof search["caseId"] === "string" && search["caseId"].length <= 80
         ? { caseId: search["caseId"] }
@@ -69,6 +71,7 @@ function ListPage() {
         caseId={filters.caseId ?? ""}
         query={filters.q ?? ""}
         historical={historical}
+        attention={source === "team" && Boolean(filters.attention)}
         historicalSort={filters.sort ?? "relevance"}
         historicalStatus={filters.status ?? "All"}
       />

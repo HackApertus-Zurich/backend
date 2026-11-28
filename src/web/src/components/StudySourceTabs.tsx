@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import type { ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -22,10 +23,10 @@ export function StudySourceTabs({
     >
       <TabsList aria-label="Source judgment sections" className="glass rounded-full">
         <TabsTrigger className="rounded-full" value="relevance">
-          Relevance
+          <Ui>{"Relevance"}</Ui>
         </TabsTrigger>
         <TabsTrigger className="rounded-full" value="original">
-          Original
+          <Ui>{"Original"}</Ui>
         </TabsTrigger>
       </TabsList>
       <TabsContent value="relevance">{relevance}</TabsContent>

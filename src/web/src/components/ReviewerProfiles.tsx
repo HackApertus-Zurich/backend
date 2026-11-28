@@ -1,3 +1,4 @@
+import { useUiLanguage } from "@/lib/ui-language";
 import { useState } from "react";
 import { Check, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ function initials(name: string) {
 }
 
 export function ReviewerProfiles() {
+  const { t } = useUiLanguage();
   const reviewer = useReviewer();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -67,13 +69,13 @@ export function ReviewerProfiles() {
           size="icon"
           variant="outline"
           className="round-command shrink-0 font-semibold"
-          aria-label={reviewer ? `Reviewer profiles, active: ${reviewer}` : "Reviewer profiles"}
+          aria-label={[t("Reviewer profiles"), reviewer].filter(Boolean).join(": ")}
         >
           {reviewer ? initials(reviewer) : <UserRound aria-hidden="true" />}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="rounded-xl" aria-label="Reviewer profiles">
-        <h2 className="mb-2 text-sm font-semibold">Reviewer profiles</h2>
+      <PopoverContent align="end" className="rounded-xl" aria-label={t("Reviewer profiles")}>
+        <h2 className="mb-2 text-sm font-semibold">{t("Reviewer profiles")}</h2>
         {profiles.length > 0 && (
           <ul className="mb-3 max-h-48 space-y-1 overflow-y-auto">
             {profiles.map((profile) => (
@@ -93,8 +95,8 @@ export function ReviewerProfiles() {
                   variant="ghost"
                   size="icon"
                   className="shrink-0 hover:text-destructive"
-                  aria-label={`Remove profile ${profile}`}
-                  title="Remove profile"
+                  aria-label={`${t("Remove profile")}: ${profile}`}
+                  title={t("Remove profile")}
                   onClick={() => remove(profile)}
                 >
                   <X aria-hidden="true" />

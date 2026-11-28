@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import React, { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { History } from "../explain.jsx";
@@ -108,15 +109,21 @@ function WeightsCard({ s, notify, reload }) {
   };
   return (
     <div className="card settings-card">
-      <h2 id="relevance-settings-title">Relevance &amp; style</h2>
+      <h2 id="relevance-settings-title">
+        <Ui>{"Relevance & style"}</Ui>
+      </h2>
       <div>
-        <h3 id="score-settings-title">Relevance scoring</h3>
+        <h3 id="score-settings-title">
+          <Ui>{"Relevance scoring"}</Ui>
+        </h3>
         <p className="muted">
           Weights show how much each signal contributes to the score. Their shares add up to 100%.
         </p>
       </div>
       <div className="settings-control-group">
-        <h4>Score weights</h4>
+        <h4>
+          <Ui>{"Score weights"}</Ui>
+        </h4>
         <div className="settings-columns settings-columns-three">
           {[
             ["llm", "Apertus assessment"],
@@ -141,7 +148,9 @@ function WeightsCard({ s, notify, reload }) {
         </div>
       </div>
       <div className="settings-control-group">
-        <h4>Relevance thresholds</h4>
+        <h4>
+          <Ui>{"Relevance thresholds"}</Ui>
+        </h4>
         <div className="settings-columns">
           {[
             ["high", "Highly relevant", 40, 95],
@@ -163,7 +172,9 @@ function WeightsCard({ s, notify, reload }) {
         </div>
       </div>
       <div className="settings-control-group">
-        <h4>Backtest preview</h4>
+        <h4>
+          <Ui>{"Backtest preview"}</Ui>
+        </h4>
         <p className="faint">
           Estimates performance against Suva’s Q4 2025 and Q1 2026 reference list.
         </p>
@@ -172,18 +183,20 @@ function WeightsCard({ s, notify, reload }) {
             <table className="mini">
               <thead>
                 <tr>
-                  <th scope="col">Relevance tier</th>
-                  <th scope="col" className="num">
-                    Recall
+                  <th scope="col">
+                    <Ui>{"Relevance tier"}</Ui>
                   </th>
                   <th scope="col" className="num">
-                    Precision
+                    <Ui>{"Recall"}</Ui>
+                  </th>
+                  <th scope="col" className="num">
+                    <Ui>{"Precision"}</Ui>
                   </th>
                   <th scope="col" className="num">
                     F2
                   </th>
                   <th scope="col" className="num">
-                    Found · flagged
+                    <Ui>{"Found · flagged"}</Ui>
                   </th>
                 </tr>
               </thead>
@@ -195,14 +208,16 @@ function WeightsCard({ s, notify, reload }) {
           </div>
         ) : previewError ? (
           <p className="faint" role="status">
-            Preview unavailable.
+            <Ui>{"Preview unavailable."}</Ui>
           </p>
         ) : (
           <SkeletonText lines={3} label="Loading preview…" />
         )}
         {p?.q2 && (
           <p className="settings-preview-note">
-            <strong>Q2 2026 preview</strong>
+            <strong>
+              <Ui>{"Q2 2026 preview"}</Ui>
+            </strong>
             <span>
               {p.q2.high} high · {p.q2.moderate} moderate · {p.q2.low} low
             </span>
@@ -220,7 +235,7 @@ function WeightsCard({ s, notify, reload }) {
           {saving ? "Applying…" : "Apply weights"}
         </button>
         <button className="btn" onClick={reset}>
-          Reset to defaults
+          <Ui>{"Reset to defaults"}</Ui>
         </button>
         {!total && <p className="faint">Set at least one weight above zero.</p>}
       </div>
@@ -274,7 +289,7 @@ export default function Settings({ notify, dailySettingsRevision }) {
         )}
         {loadError && (
           <button className="btn mt-3" onClick={load}>
-            Retry
+            <Ui>{"Retry"}</Ui>
           </button>
         )}
       </section>
@@ -317,10 +332,14 @@ export default function Settings({ notify, dailySettingsRevision }) {
         <WeightsCard s={s} notify={notify} reload={load} />
         <div className="settings-columns">
           <div className="card settings-card settings-edit-card">
-            <h3>Relevance guidance</h3>
+            <h3>
+              <Ui>{"Relevance guidance"}</Ui>
+            </h3>
             <label className="field">
-              Extra keywords
-              <span className="faint">One keyword per line, with a weight from 1 to 3.</span>
+              <Ui>{"Extra keywords"}</Ui>
+              <span className="faint">
+                <Ui>{"One keyword per line, with a weight from 1 to 3."}</Ui>
+              </span>
               <textarea
                 rows={4}
                 placeholder={"schleudertrauma: 3\nmilitärversicherung: 2"}
@@ -338,15 +357,17 @@ export default function Settings({ notify, dailySettingsRevision }) {
             </label>
             <div className="settings-card-actions">
               <button className="btn primary" onClick={() => save("relevance")}>
-                Save relevance
+                <Ui>{"Save relevance"}</Ui>
               </button>
             </div>
           </div>
 
           <div className="card settings-card settings-edit-card">
-            <h3>Summary style</h3>
+            <h3>
+              <Ui>{"Summary style"}</Ui>
+            </h3>
             <label className="field">
-              German summary instructions
+              <Ui>{"German summary instructions"}</Ui>
               <textarea
                 rows={4}
                 placeholder="Start with the outcome and include full BGE citations."
@@ -355,7 +376,7 @@ export default function Settings({ notify, dailySettingsRevision }) {
               />
             </label>
             <label className="field">
-              French summary instructions
+              <Ui>{"French summary instructions"}</Ui>
               <textarea
                 rows={4}
                 placeholder="State the outcome of the proceedings."
@@ -368,7 +389,7 @@ export default function Settings({ notify, dailySettingsRevision }) {
             </p>
             <div className="settings-card-actions">
               <button className="btn primary" onClick={() => save("style")}>
-                Save style
+                <Ui>{"Save style"}</Ui>
               </button>
             </div>
           </div>
@@ -381,7 +402,9 @@ export default function Settings({ notify, dailySettingsRevision }) {
         aria-labelledby="model-instructions-title"
       >
         <div className="row spread">
-          <h2 id="model-instructions-title">Model instructions</h2>
+          <h2 id="model-instructions-title">
+            <Ui>{"Model instructions"}</Ui>
+          </h2>
           <select
             aria-label="Instruction file"
             value={prompt}
@@ -403,7 +426,7 @@ export default function Settings({ notify, dailySettingsRevision }) {
         />
         <div>
           <button className="btn" onClick={() => save("prompt")}>
-            Save instruction
+            <Ui>{"Save instruction"}</Ui>
           </button>
         </div>
       </section>
@@ -413,8 +436,12 @@ export default function Settings({ notify, dailySettingsRevision }) {
           <History items={s.history} title="Change history" withCase />
         ) : (
           <div className="card settings-card">
-            <h2>Change history</h2>
-            <p className="faint">No changes recorded yet.</p>
+            <h2>
+              <Ui>{"Change history"}</Ui>
+            </h2>
+            <p className="faint">
+              <Ui>{"No changes recorded yet."}</Ui>
+            </p>
           </div>
         )}
       </section>

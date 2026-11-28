@@ -71,6 +71,8 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 **Confidence and edge cases.** Confidence = 100 × (½ agreement + ½ margin). Agreement = 1 − |model − rules| / 100 (0.4 if the model gave no answer). Margin = distance to the nearest cutoff, full at 12 points. A ruling is flagged as an *edge case* when it is within 3 points of a cutoff, when model and rules differ by ≥ 50 points, when there is no model answer, when the pre-filter rejected it despite Suva or UVG signals, when a lawyer re-tiered it, or when confidence is below 40. In Q2 that is 43 of the 124 high and moderate rulings. The triage list filters on it so lawyers read the uncertain cases first.
 
+**What the lawyer sees.** The ruling page puts the answer to "why should Suva read this?" first: tier and confidence, the key legal issues found by Apertus, key facts (Suva party, legal field, chamber 8C, UVG citations, guidance value, similarity), then the reason and the verbatim quotes with a jump to the passage. Below, every step above is shown with this ruling's real numbers, e.g. `(85 + 95 + 75) / 3 = 85`, `85 × 0.65 = 55.2`, `22.3 + 55.2 + 10.0 = 87.5`, each with a plain-language explanation and hover hints, in English, German and French. Party status is a signal, not a condition: on Suva's own Q4 2025 + Q1 2026 list, 31 of 59 rulings with text (53%) did not have Suva as a party (other accident insurers, IV offices), and the system scores them the same way.
+
 **Adjustable weights, honestly.** Sliders change the three weights and both cutoffs. Before anything is saved, the page recomputes recall, precision and F2 on Suva's Q4 2025 + Q1 2026 list and the Q2 tier counts, without new model calls. We do not auto-tune: a grid search overfits with ~30 positives per quarter (section 6).
 
 **Prompt and rubric versions** are tracked in `docs/prompt_changelog.json` and shown in the UI, each with its reason and measured effect:
@@ -162,6 +164,7 @@ Judge: Apertus 70B compares each of our summaries with Suva's own summary of the
 - Relevance is tuned on 60 positives; the in-sample recall is optimistic, which is why section 6 leads with the held-out quarter. Held-out labels are only the rulings Suva summarised, so held-out precision is a lower bound. Invalidity-insurance rulings without accident vocabulary are the main blind spot.
 - Summaries are drafts for lawyers to approve, not final legal advice; the verifier checks citations and outcome, not every legal nuance.
 - Italian rulings are summarised in German and French; the source language is not translated first.
+- The triage rubric lists "every ruling in which Suva is a party" as relevant, but Suva summarises only part of its own cases; routine Suva cases may score too high. The guidance cap (at most 65 for low guidance value) limits this; rewording the rubric needs a re-run of the evaluation.
 - The bger.ch site may block automated clients from cloud IPs; the open-data mirror and folder import are the fallbacks.
 
 ## 8. Reproducibility

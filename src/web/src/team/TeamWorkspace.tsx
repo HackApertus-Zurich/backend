@@ -1,3 +1,5 @@
+import { UiLanguageSettings } from "@/components/UiLanguageSettings";
+import { Ui, useUiLanguage } from "@/lib/ui-language";
 import type { StudySourceTab } from "@/components/StudySourceTabs";
 import type { SummaryLayout } from "@/components/StudySummary";
 import type { StudyPane } from "@/components/StudyPanes";
@@ -30,6 +32,7 @@ export function TeamWorkspace({
   historical = false,
   historicalSort = "relevance",
   historicalStatus = "All",
+  attention = false,
   studyView = "notebook",
   onStudyViewChange,
   sourceTab = "relevance",
@@ -44,6 +47,7 @@ export function TeamWorkspace({
   historical?: boolean;
   historicalSort?: "relevance" | "decision" | "publication";
   historicalStatus?: string;
+  attention?: boolean;
   studyView?: StudyPane;
   onStudyViewChange?: (view: StudyPane) => void;
   sourceTab?: StudySourceTab;
@@ -90,12 +94,13 @@ export function TeamWorkspace({
 
   const openCase = (id: string) => void navigate({ to: "/study", search: { caseId: id } });
 
+  const { t } = useUiLanguage();
   const modelStatus =
     connection === "unavailable"
       ? "Team backend unavailable"
       : status
         ? `${status.mock ? "Offline model" : status.model} · ${status.rulings.toLocaleString("en-GB")} judgments · ${status.summaries} summaries`
-        : "Connecting to the team backend…";
+        : t("Connecting to the team backend…");
 
   const session = (
     <p className="faint" role="status">
@@ -106,7 +111,7 @@ export function TeamWorkspace({
   const workspace = (
     <main
       className={`team-workspace${page === "settings" ? " settings-workspace" : ""}${page === "detail" ? " study-workspace" : ""}`}
-      aria-label={page === "settings" ? "Settings" : undefined}
+      aria-label={page === "settings" ? t("Settings") : undefined}
     >
       {page === "intake" && <header className="team-toolbar input-glass">{session}</header>}
 
@@ -114,14 +119,28 @@ export function TeamWorkspace({
         <>
           <div className="settings-session">{session}</div>
           <div className="settings-layout">
-            <nav className="settings-nav input-glass" aria-label="Settings sections">
-              <a href="#appearance">Appearance</a>
-              <a href="#daily-update">Daily update</a>
-              <a href="#relevance-settings">Relevance &amp; style</a>
-              <a href="#model-instructions">Model instructions</a>
-              <a href="#settings-history">Change history</a>
+            <nav className="settings-nav input-glass" aria-label={t("Settings sections")}>
+              <a href="#interface-language">
+                <Ui>Interface language</Ui>
+              </a>
+              <a href="#appearance">
+                <Ui>{"Appearance"}</Ui>
+              </a>
+              <a href="#daily-update">
+                <Ui>{"Daily update"}</Ui>
+              </a>
+              <a href="#relevance-settings">
+                <Ui>{"Relevance & style"}</Ui>
+              </a>
+              <a href="#model-instructions">
+                <Ui>{"Model instructions"}</Ui>
+              </a>
+              <a href="#settings-history">
+                <Ui>{"Change history"}</Ui>
+              </a>
             </nav>
             <div className="settings-sections">
+              <UiLanguageSettings />
               <BackdropSettings />
               <DailyUpdate
                 running={Boolean(status?.jobs["daily"]?.running)}
@@ -138,7 +157,14 @@ export function TeamWorkspace({
         <>
           {page === "triage" && (
             <Triage
-              key={JSON.stringify([historical, caseId, query, historicalStatus, historicalSort])}
+              key={JSON.stringify([
+                historical,
+                caseId,
+                query,
+                historicalStatus,
+                historicalSort,
+                attention,
+              ])}
               status={status}
               notify={notify}
               onOpen={openCase}
@@ -146,6 +172,7 @@ export function TeamWorkspace({
               query={query}
               historical={historical}
               historicalStatus={historicalStatus}
+              attention={attention}
               historicalSort={historicalSort}
             />
           )}

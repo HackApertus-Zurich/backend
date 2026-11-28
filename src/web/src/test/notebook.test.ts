@@ -16,7 +16,9 @@ describe("notebook rules", () => {
   it("apply changes only the selected paragraph and undo restores it", () => {
     const base = initialCaseState(c);
     const { state, undo } = applySuggestion(base, "de", 1, "NEW");
-    expect(state.drafts.de.paragraphs).toEqual([base.drafts.de.paragraphs[0], "NEW"]);
+    expect(state.drafts.de.paragraphs).toEqual(
+      base.drafts.de.paragraphs.map((paragraph, index) => (index === 1 ? "NEW" : paragraph)),
+    );
     expect(state.drafts.fr).toEqual(base.drafts.fr);
     expect(undoSuggestion(state, undo).drafts.de.paragraphs).toEqual(base.drafts.de.paragraphs);
   });

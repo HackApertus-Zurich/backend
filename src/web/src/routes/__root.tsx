@@ -1,3 +1,4 @@
+import { useUiLanguage } from "@/lib/ui-language";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -120,8 +121,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const { language } = useUiLanguage();
   return (
-    <html lang="en">
+    <html lang={language}>
       <head>
         <HeadContent />
       </head>
@@ -144,10 +146,6 @@ function RootComponent() {
         <div className="scene-content">
           <Toolbar />
           <Outlet />
-          <footer className="app-footer">
-            <span>Suva / Case Law Notebook</span>
-            <span>Demo workspace · Saved locally</span>
-          </footer>
         </div>
       </div>
     </QueryClientProvider>

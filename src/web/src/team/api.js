@@ -1,5 +1,59 @@
 import { useSyncExternalStore } from "react";
 
+const isOfflineScore = (reason) =>
+  reason?.trimStart().startsWith("Offline-Schätzung (kein Modell)");
+const isOfflineSummary = (text) => /^\[Offline-Entwurf\s/i.test(text?.trimStart() ?? "");
+
+function actualJudgmentData(url, data) {
+  const path = url.split("?")[0];
+  if (path === "/api/rulings" && Array.isArray(data)) {
+    return data.map((row) =>
+      isOfflineScore(row.reason)
+        ? {
+            ...row,
+            score: null,
+            reason: null,
+            tier: row.override ? row.tier : null,
+            model_tier: null,
+            scoring_signals: null,
+            confidence: null,
+            edge: false,
+          }
+        : row,
+    );
+  }
+  if (path.startsWith("/api/rulings/") && data?.ruling) {
+    const { summary, triage } = data;
+    const cleanSummary = summary && {
+      ...summary,
+      summary_de: isOfflineSummary(summary.summary_de) ? null : summary.summary_de,
+      summary_fr: isOfflineSummary(summary.summary_fr) ? null : summary.summary_fr,
+    };
+    return {
+      ...data,
+      summary: cleanSummary?.summary_de || cleanSummary?.summary_fr ? cleanSummary : null,
+      triage: isOfflineScore(triage?.reason)
+        ? { override_tier: triage.override_tier, override_note: triage.override_note }
+        : triage,
+    };
+  }
+  if (path === "/api/dashboard/featured" && data?.judgment) {
+    const judgment = data.judgment;
+    const summary_de = isOfflineSummary(judgment.summary_de) ? null : judgment.summary_de;
+    const summary_fr = isOfflineSummary(judgment.summary_fr) ? null : judgment.summary_fr;
+    return {
+      ...data,
+      judgment: {
+        ...judgment,
+        summary_de,
+        summary_fr,
+        summary_status: summary_de || summary_fr ? judgment.summary_status : null,
+      },
+    };
+  }
+  return data;
+}
+
 async function req(method, url, body, signal) {
   const r = await fetch(url, {
     method,
@@ -19,7 +73,7 @@ async function req(method, url, body, signal) {
   if (url !== "/api/hits" && !url.startsWith("/api/hits?") && !ct.includes("json")) {
     throw new Error("Team backend returned an unexpected response.");
   }
-  return data;
+  return method === "GET" ? actualJudgmentData(url, data) : data;
 }
 export const api = {
   get: (u, signal) => req("GET", u, undefined, signal),

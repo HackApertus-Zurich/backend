@@ -1,3 +1,4 @@
+import { Ui, useUiLanguage } from "@/lib/ui-language";
 import { Check, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Lang } from "@/data/cases";
@@ -16,7 +17,9 @@ const controlFrame = "glass inline-flex items-center rounded-full p-1";
 export function StudySummaryHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="study-pane-header">
-      <h2 className="pane-caption">Your summary</h2>
+      <h2 className="pane-caption">
+        <Ui>{"Your summary"}</Ui>
+      </h2>
       {children}
     </header>
   );
@@ -35,11 +38,12 @@ export function StudySummary({
   editActions?: { accept: () => void; cancel: () => void; disabled?: boolean } | undefined;
   children: ReactNode;
 }) {
+  const { t } = useUiLanguage();
   return (
     <>
       <StudySummaryHeader>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Summary language" className={controlFrame}>
+          <div role="group" aria-label={t("Summary language")} className={controlFrame}>
             {layouts.map(({ value, label }) => (
               <Button
                 key={value}
@@ -50,18 +54,18 @@ export function StudySummary({
                 className={layout === value ? "segment-active min-w-16" : "min-w-16"}
                 onClick={() => onLayoutChange(value)}
               >
-                {label}
+                {t(label)}
               </Button>
             ))}
           </div>
           {editActions ? (
-            <div className={`${controlFrame} gap-1`} role="group" aria-label="Summary editing">
+            <div className={`${controlFrame} gap-1`} role="group" aria-label={t("Summary editing")}>
               <Button
                 type="button"
                 size="icon"
                 className="size-8"
-                aria-label="Save changes"
-                title="Save changes"
+                aria-label={t("Save changes")}
+                title={t("Save changes")}
                 disabled={editActions.disabled}
                 onClick={editActions.accept}
               >
@@ -72,8 +76,8 @@ export function StudySummary({
                 size="icon"
                 className="size-8"
                 variant="outline"
-                aria-label="Cancel editing"
-                title="Cancel editing"
+                aria-label={t("Cancel editing")}
+                title={t("Cancel editing")}
                 disabled={editActions.disabled}
                 onClick={editActions.cancel}
               >
@@ -90,7 +94,7 @@ export function StudySummary({
                   className="min-w-16"
                   onClick={onEdit}
                 >
-                  Edit
+                  <Ui>{"Edit"}</Ui>
                 </Button>
               </div>
             )
@@ -116,7 +120,7 @@ export function StudySummaryTexts({
         .map((lang) => (
           <section key={lang} className="study-summary-language" lang={lang}>
             <h4 className="mb-2 text-xs font-medium text-muted-foreground">
-              Text {lang.toUpperCase()}
+              <Ui>Text</Ui> {lang.toUpperCase()}
             </h4>
             {renderText(lang)}
           </section>

@@ -11,8 +11,6 @@ export type Decision = {
   url: string | null;
   decisionDate: string | null;
   publicationDate: string | null;
-  score: number;
-  reason: string;
 };
 
 const topics: Record<string, [string, string?]> = {
@@ -94,42 +92,10 @@ const topics: Record<string, [string, string?]> = {
   "9C_65/2025": ["Delay in a disability insurance decision"],
 };
 
-const signals = [
-  {
-    weight: 42,
-    label: "the accident insurance statute or ordinance",
-    pattern: /\b(UVG|UVV|LAA|OLAA)\b/i,
-  },
-  {
-    weight: 28,
-    label: "an accident or accident-related symptoms",
-    pattern: /unfall|\baccident\w*/i,
-  },
-  { weight: 15, label: "Suva", pattern: /\bsuva\b/i },
-  {
-    weight: 15,
-    label: "causation, benefit entitlement or integrity compensation",
-    pattern: /Kausal|Leistungspflicht|Integritätsentschädigung|causalité|indemnité pour atteinte/i,
-  },
-];
-
-export const decisions: Decision[] = records.map((record) => {
-  const text = [...record.de, ...record.fr].join(" ");
-  const evidence = signals.filter((signal) => signal.pattern.test(text));
-  const [title, specificReason] = topics[record.id] ?? [
-    `Federal Supreme Court decision ${record.id}`,
-  ];
-  return {
-    ...record,
-    title,
-    score: evidence.reduce((sum, signal) => sum + signal.weight, 0),
-    reason:
-      specificReason ??
-      (evidence.length
-        ? `The supplied summary refers to ${new Intl.ListFormat("en").format(evidence.map((signal) => signal.label))}.`
-        : "The supplied summary contains none of the accident-insurance signals used for this demo score."),
-  };
-});
+export const decisions: Decision[] = records.map((record) => ({
+  ...record,
+  title: topics[record.id]?.[0] ?? record.sourceTitle ?? record.id,
+}));
 
 export const formatDate = (value: string | null) =>
   value

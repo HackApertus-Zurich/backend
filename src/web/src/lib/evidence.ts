@@ -107,6 +107,39 @@ export function segmentSentences(text: string, language: string) {
   return sentences;
 }
 
+export function normalizeSentence(text: string) {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^\p{P}+|\p{P}+$/gu, "")
+    .trim();
+}
+
+export function coveredSourcePassages(
+  source: readonly string[],
+  sourceLanguage: string,
+  summaries: Readonly<Record<"de" | "fr", string[]>>,
+): Passage[] {
+  const summarySentences = new Set(
+    (["de", "fr"] as const).flatMap((language) =>
+      summaries[language].flatMap((paragraph) =>
+        segmentSentences(paragraph, language).map(({ segment }) => normalizeSentence(segment)),
+      ),
+    ),
+  );
+  if (!summarySentences.size) return [];
+  return source.flatMap((paragraph, index) =>
+    segmentSentences(paragraph, sourceLanguage).flatMap(({ segment, index: offset }) => {
+      const normalized = normalizeSentence(segment);
+      return normalized && summarySentences.has(normalized)
+        ? [{ index, quote: segment.trimEnd(), offset }]
+        : [];
+    }),
+  );
+}
+
 export function matches(
   text: string,
   paragraphs: string[],

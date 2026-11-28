@@ -28,7 +28,7 @@ export const backdrops: Backdrop[] = [
   },
 ];
 
-export const defaultBackdrop: BackdropId = "watermark";
+export const defaultBackdrop: BackdropId = "platform";
 
 export function isBackdropId(value: unknown): value is BackdropId {
   return typeof value === "string" && backdrops.some((b) => b.id === value);

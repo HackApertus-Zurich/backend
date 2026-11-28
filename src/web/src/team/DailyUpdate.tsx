@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { api, getUser } from "./api";
 import { SkeletonText } from "@/components/ui/skeleton";
@@ -134,7 +135,7 @@ export function DailyUpdate({
         )}
         {error && (
           <button type="button" className="btn mt-2" onClick={() => retry((n) => n + 1)}>
-            Retry
+            <Ui>{"Retry"}</Ui>
           </button>
         )}
       </section>
@@ -196,7 +197,9 @@ export function DailyUpdate({
     >
       <div className="row spread">
         <div>
-          <h2 id="daily-settings-title">Daily update</h2>
+          <h2 id="daily-settings-title">
+            <Ui>{"Daily update"}</Ui>
+          </h2>
           <p className="muted">
             Schedule checks for newly published court rulings and choose which results to summarise
             automatically.
@@ -208,7 +211,7 @@ export function DailyUpdate({
             checked={cfg.enabled}
             onChange={(event) => change("enabled", event.target.checked)}
           />
-          Automatic daily check
+          <Ui>{"Automatic daily check"}</Ui>
         </label>
       </div>
       <div className="settings-columns">
@@ -234,7 +237,7 @@ export function DailyUpdate({
               aria-pressed={sinceLast}
               onClick={() => pick()}
             >
-              Since last successful run
+              <Ui>{"Since last successful run"}</Ui>
             </button>
             {PRESETS.map((days) => {
               const active = !sinceLast && custom === null && cfg.lookback_days === days;
@@ -246,13 +249,13 @@ export function DailyUpdate({
                   aria-pressed={active}
                   onClick={() => pick(days)}
                 >
-                  {days} days
+                  {days} <Ui>{"days"}</Ui>
                 </button>
               );
             })}
           </div>
           <label className="row">
-            Custom days
+            <Ui>{"Custom days"}</Ui>
             <input
               className="w-24"
               type="number"
@@ -292,7 +295,9 @@ export function DailyUpdate({
         </DailyWidget>
         <DailyWidget title="Mark as new">
           <label className="row">
-            <span>Number of days</span>
+            <span>
+              <Ui>{"Number of days"}</Ui>
+            </span>
             <input
               type="number"
               className="w-24"
@@ -326,7 +331,9 @@ export function DailyUpdate({
         </button>
       </div>
       <div className="row spread settings-subheading">
-        <h3>Recent runs</h3>
+        <h3>
+          <Ui>{"Recent runs"}</Ui>
+        </h3>
         <button
           type="button"
           className="btn primary"
@@ -338,7 +345,7 @@ export function DailyUpdate({
       </div>
       {checking && (
         <p className="muted" role="status">
-          Fetching, scoring and summarising new rulings…
+          <Ui>{"Fetching, scoring and summarising new rulings…"}</Ui>
         </p>
       )}
       {info.runs.length ? (
@@ -346,13 +353,27 @@ export function DailyUpdate({
           <table className="mini">
             <thead>
               <tr>
-                <th>Run</th>
-                <th>Published since</th>
-                <th className="num">New</th>
-                <th className="num">Highly relevant</th>
-                <th className="num">Moderate</th>
-                <th className="num">Summarised</th>
-                <th>Status</th>
+                <th>
+                  <Ui>{"Run"}</Ui>
+                </th>
+                <th>
+                  <Ui>{"Published since"}</Ui>
+                </th>
+                <th className="num">
+                  <Ui>{"New"}</Ui>
+                </th>
+                <th className="num">
+                  <Ui>{"Highly relevant"}</Ui>
+                </th>
+                <th className="num">
+                  <Ui>{"Moderate"}</Ui>
+                </th>
+                <th className="num">
+                  <Ui>{"Summarised"}</Ui>
+                </th>
+                <th>
+                  <Ui>{"Status"}</Ui>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -376,7 +397,9 @@ export function DailyUpdate({
           </table>
         </div>
       ) : (
-        <p className="faint">No runs yet.</p>
+        <p className="faint">
+          <Ui>{"No runs yet."}</Ui>
+        </p>
       )}
     </section>
   );

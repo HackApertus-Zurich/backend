@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import React, { useEffect, useState } from "react";
 import { api, fmtDate, WINDOWS } from "../api.js";
 
@@ -19,11 +20,15 @@ function Metrics({ title, m, note, n }) {
       <div className="grid g4" style={{ marginTop: 12 }}>
         <div className="metric">
           <div className="v">{pct(m.recall)}</div>
-          <div className="k">Recall</div>
+          <div className="k">
+            <Ui>{"Recall"}</Ui>
+          </div>
         </div>
         <div className="metric">
           <div className="v">{pct(m.precision)}</div>
-          <div className="k">Precision</div>
+          <div className="k">
+            <Ui>{"Precision"}</Ui>
+          </div>
         </div>
         <div className="metric">
           <div className="v">{m.f2?.toFixed(2)}</div>
@@ -116,7 +121,9 @@ export default function Evaluation({ status, notify }) {
     <div className="stack">
       <div className="row spread">
         <div>
-          <h2>KPIs and methodology</h2>
+          <h2>
+            <Ui>{"KPIs and methodology"}</Ui>
+          </h2>
           <div className="muted">
             What the system did this quarter, how well it matches Suva's own picks, and how it
             improved across versions.
@@ -129,7 +136,9 @@ export default function Evaluation({ status, notify }) {
 
       {k && (
         <div className="card">
-          <h3>Q2 2026 at a glance</h3>
+          <h3>
+            <Ui>{"Q2 2026 at a glance"}</Ui>
+          </h3>
           {cov?.sources?.triage_export > 0 && (
             <p className="faint">
               Includes {cov.sources.triage_export.toLocaleString("en-US")} judgments from the
@@ -156,18 +165,29 @@ export default function Evaluation({ status, notify }) {
       )}
 
       {!b ? (
-        <div className="card empty">No backtest has run yet.</div>
+        <div className="card empty">
+          <Ui>{"No backtest has run yet."}</Ui>
+        </div>
       ) : (
         <>
           <div className="card">
-            <h3>Where does the evaluation come from?</h3>
+            <h3>
+              <Ui>{"Where does the evaluation come from?"}</Ui>
+            </h3>
             <p>
               We run the same pipeline on all {b.rulings_in_window.toLocaleString("en-US")} rulings
               decided between {fmtDate(b.window[0])} and {fmtDate(b.window[1])} and compare with the
               list Suva's lawyers kept for those quarters ({b.gold_in_window} Federal Supreme Court
-              rulings). <b>Recall</b> = share of Suva's rulings we flag. <b>Precision</b> = share of
-              our flags that are on Suva's list. <b>F2</b> weighs recall twice, because a missed
-              ruling costs more than one extra ruling to read.
+              rulings).{" "}
+              <b>
+                <Ui>{"Recall"}</Ui>
+              </b>{" "}
+              = share of Suva's rulings we flag.{" "}
+              <b>
+                <Ui>{"Precision"}</Ui>
+              </b>{" "}
+              = share of our flags that are on Suva's list. <b>F2</b> weighs recall twice, because a
+              missed ruling costs more than one extra ruling to read.
             </p>
           </div>
           <Metrics
@@ -195,7 +215,9 @@ export default function Evaluation({ status, notify }) {
       )}
 
       <div className="card">
-        <h3>German vs French</h3>
+        <h3>
+          <Ui>{"German vs French"}</Ui>
+        </h3>
         <div className="faint">
           Leave-one-out: for rulings Suva summarised itself, we write DE and FR without Suva's text
           among the examples and let Apertus grade both versions against Suva's original (1–5).
@@ -205,14 +227,22 @@ export default function Evaluation({ status, notify }) {
             : ""}
         </div>
         {!se ? (
-          <div className="faint">Not evaluated yet.</div>
+          <div className="faint">
+            <Ui>{"Not evaluated yet."}</Ui>
+          </div>
         ) : (
           <table className="mini" style={{ marginTop: 10 }}>
             <thead>
               <tr>
-                <th>Criterion</th>
-                <th className="num">German</th>
-                <th className="num">French</th>
+                <th>
+                  <Ui>{"Criterion"}</Ui>
+                </th>
+                <th className="num">
+                  <Ui>{"German"}</Ui>
+                </th>
+                <th className="num">
+                  <Ui>{"French"}</Ui>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -238,7 +268,9 @@ export default function Evaluation({ status, notify }) {
                 <td className="num">{pct(se.fr?.cite_recall)}</td>
               </tr>
               <tr>
-                <td>Citations found in ruling</td>
+                <td>
+                  <Ui>{"Citations found in ruling"}</Ui>
+                </td>
                 <td className="num">{pct(se.de?.citations_ok)}</td>
                 <td className="num">{pct(se.fr?.citations_ok)}</td>
               </tr>
@@ -253,7 +285,9 @@ export default function Evaluation({ status, notify }) {
                 <td className="num">{se.fr?.rouge_l}</td>
               </tr>
               <tr>
-                <td>Rulings evaluated</td>
+                <td>
+                  <Ui>{"Rulings evaluated"}</Ui>
+                </td>
                 <td className="num">{se.de?.n}</td>
                 <td className="num">{se.fr?.n}</td>
               </tr>
@@ -264,7 +298,9 @@ export default function Evaluation({ status, notify }) {
 
       {cov && (
         <div className="card">
-          <h3>Were all rulings retrieved?</h3>
+          <h3>
+            <Ui>{"Were all rulings retrieved?"}</Ui>
+          </h3>
           <p>
             {cov.total_rulings.toLocaleString("en-US")} Federal Supreme Court rulings decided
             between {fmtDate(cov.decided_from)} and {fmtDate(cov.decided_to)} (source:
@@ -296,7 +332,9 @@ export default function Evaluation({ status, notify }) {
 
       {k?.changelog?.length > 0 && (
         <div className="card">
-          <h3>Prompt and rubric versions</h3>
+          <h3>
+            <Ui>{"Prompt and rubric versions"}</Ui>
+          </h3>
           <div className="faint">
             Every change with its reason and measured effect (backtest or summary evaluation).
             Changes made under “Relevance & style” are also logged in the history.

@@ -5,9 +5,9 @@ import { backdrops, defaultBackdrop } from "@/lib/backdrops";
 import { parseStoredBackdrop } from "@/lib/use-backdrop";
 
 describe("Backdrop choice", () => {
-  it("opens on the faint legal watermark", () => {
-    expect(defaultBackdrop).toBe("watermark");
-    expect(parseStoredBackdrop(null)).toBe("watermark");
+  it("opens on Platform wash", () => {
+    expect(defaultBackdrop).toBe("platform");
+    expect(parseStoredBackdrop(null)).toBe("platform");
   });
 
   it("keeps a backdrop the user picked", () => {

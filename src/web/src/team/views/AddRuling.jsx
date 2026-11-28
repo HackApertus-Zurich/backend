@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import React, { useState } from "react";
 import { api } from "../api.js";
 import { isJudgmentUrl } from "@/data/historical";
@@ -52,7 +53,11 @@ export default function AddRuling({ notify, onOpen, embedded = false }) {
 
   return (
     <div className={embedded ? "stack" : "card stack max-w-[820px]"}>
-      {!embedded && <h2>Add judgment</h2>}
+      {!embedded && (
+        <h2>
+          <Ui>{"Add judgment"}</Ui>
+        </h2>
+      )}
       <div className="tabs">
         {[
           ["number", "Ruling number"],

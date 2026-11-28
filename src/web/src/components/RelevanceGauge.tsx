@@ -1,3 +1,4 @@
+import { Ui } from "@/lib/ui-language";
 import type { ReactNode } from "react";
 
 const scoreFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
@@ -73,7 +74,9 @@ export function JudgmentRelevance({
   return (
     <section className="study-relevance-overview">
       <div className="min-w-0">
-        <h2 className="study-relevance-heading">Relevance to Suva</h2>
+        <h2 className="study-relevance-heading">
+          <Ui>{"Relevance to Suva"}</Ui>
+        </h2>
         {badges && <div className="mt-2 flex flex-wrap items-center gap-2">{badges}</div>}
         {reason && controls && <div className="mt-3">{controls}</div>}
       </div>
