@@ -144,6 +144,110 @@ what the numbers say.
   \textbf{Team:} {[}placeholder{]} --- Tomas Strnadel, Daria Horica, Reazul Islam, Sophia Khavtasi, Victor Bonilla
 \item
   \textbf{Demo:} \href{https://drive.google.com/file/d/16yLDHxqZSHJIFaGXoRG-MGKC5uDowKVb/view?usp=sharing}{video (2:00)} (copy in the repo: \texttt{docs/demo/urteilsradar-demo.mp4})
+\end{itemize}
+
+\hypertarget{1-summary}{%
+\section{1. Summary}\label{1-summary}}
+
+Suva\textquotesingle s lawyers read every new Federal Supreme Court
+ruling to find the few that matter for accident insurance, then write a
+summary in German and French. Urteilsradar does that first pass. It
+crawls the rulings decided in a quarter (Suva files rulings by decision
+date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for
+relevance to Suva with a reason and quotes from the ruling, sorts them
+into three tiers, and writes German and French summaries in
+Suva\textquotesingle s house style. Each language is written separately
+from the ruling, not translated. Lawyers review everything in a web app,
+where they correct relevance, edit and approve summaries, and every
+correction is fed back into the system. Everything runs on Apertus v1.5
+through an OpenAI-compatible endpoint, with a local SQLite store and no
+other external service.
+
+\textbf{Headline results.} Relevance on a held-out quarter never used
+for tuning (Q3 2025, 23 Suva rulings): recall \textbf{0.70}
+{[}0.49--0.84{]} for the high tier and 0.91 with the moderate tier; the
+pre-filter keeps 23 of 23. On the Q4 2025 + Q1 2026 list we tuned on:
+recall 0.86 in-sample, but F2 0.63 when fitted on one quarter and tested
+on the other, which is the honest in-period number (section 6, with 95\%
+intervals and an ablation). Summaries: judge scores 4.0 to 4.6 of 5 for
+facts, holding and citations in both languages, 3.5 for style (section
+6).
+
+\hypertarget{2-architecture}{%
+\section{2. Architecture}\label{2-architecture}}
+
+\begin{verbatim}
+entscheidsuche.ch / bger.ch
+   │
+   ▼
+Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Apertus) ─► Verify
+   │           │               │                        │                     │
+   └───────────┴───────────────┴────────► SQLite ◄──────┴─────────────────────┘
+                                             ▲
+                     FastAPI + React UI (edits, approvals, relevance overrides)
+\end{verbatim}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Stage & Module (\texttt{src/urteilsradar/}) & What it does \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Crawl & \texttt{crawler.py} & Reads the daily publication lists, stores
+case number, decision and publication date, legal field, subject, URL
+and full text. Caches raw HTML; can import folders of rulings. \\
+Pre-filter & \texttt{prefilter.py} & Recall-first rules: every
+\texttt{8C\_} ruling, plus other chambers with accident-insurance
+signals (Suva as party, UVG/LAA articles, legal field, weighted
+keywords). Also computes transparent features. \\
+Triage & \texttt{triage.py} & Apertus judges each candidate against a
+rubric distilled from Suva\textquotesingle s 60 relevant rulings and
+returns score, tier, topics, a DE and FR reason, and verbatim quotes
+with consideration numbers. Quotes not found in the ruling are dropped.
+Final score = 0.65 × model + 0.25 × features + 0.10 × similarity to
+Suva\textquotesingle s examples. \\
+Summarise & \texttt{summarise.py} & Per language: Suva style guide +
+DE/FR legal glossary + the 3 most similar human summaries (BM25) as
+examples. Length follows the tier. Rulings longer than the context
+budget are condensed into key holdings first. \\
+Verify & \texttt{verify.py} & Every cited consideration and article must
+exist in the ruling; the stated outcome must match the dispositive;
+every date must appear in the ruling (this caught invented dates in two
+German summaries, which were regenerated). One automatic correction
+round on failure; remaining issues are flagged in the UI. \\
+Daily update & \texttt{daily.py} & Every day at 06:30 (Zurich) the
+server fetches rulings \emph{published} since the last successful run
+(by publication date, since the court publishes weeks after the
+decision; a missed day is caught up), skips anything already stored,
+scores them, summarises the highly relevant ones and marks them NEW for
+a week. Time, look-back (since last run or N days), summarised tiers and
+NEW period are set in the app and logged in the history. Also
+\texttt{python\ -m\ urteilsradar\ daily} for cron, or the "Check now"
+button. \\
+Learn & \texttt{feedback.py} & Approved summaries become new style
+examples; relevance overrides with a note become hints in the triage
+prompt; thresholds, keywords, style notes and prompts are editable in
+the UI. \\
+Serve & \texttt{api.py}, \texttt{src/web/} & FastAPI JSON API and a
+TanStack Start (React) web app on a Node server (English interface;
+summaries and rulings stay in German and French). \\
+Evaluate & \texttt{evaluate.py} & Backtest (recall, precision, F2,
+recall@30, best cutoff) and leave-one-out summary evaluation (ROUGE-L,
+length ratio, citation accuracy, LLM-as-judge rubric). \\
+\end{longtable}
+
+\hypertarget{target-architecture-mandatory}{%
+\subsection{Target architecture
+(mandatory)}\label{target-architecture-mandatory}}
+
+\textbf{a) On-premise and b) air-gapped.} All components are open source
+and run in two containers (\texttt{docker\ compose\ up}): the Python API
+with its SQLite file, and a Node server for the web app. The only
+runtime dependencies are the model endpoint and the source of rulings.
+
+\begin{itemize}
+\tightlist
 \item
   \textbf{Model:} any OpenAI-compatible server hosting Apertus v1.5
   (e.g. vLLM on Suva\textquotesingle s own GPUs). Set
