@@ -1,0 +1,52 @@
+case_id,category,expected,label_source,language,subject
+5A_753/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,Konkurseröffnung
+6B_521/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,Fahrlässige Tötung; Willkür
+4A_175/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,Nachweis der Arbeitsunfähigkeit
+6B_605/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,"Betrug, versuchter Betrug, mehrfache Urkundenfälschung; Willkür, Unschuldsvermut"
+9C_406/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,it,Assicurazione per l'invalidità (rendita d'invalidità)
+5A_98/2026,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,Konkurseröffnung
+5A_190/2026,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,Konkurseröffnung
+5A_971/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,it,fallimento
+8F_20/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,"Sozialhilfe, Invalidenversicherung, Unfallversicherung, weitere (Prozessvorausse"
+9C_43/2025,suva_in_passing,not_high,heuristic_needs_lawyer_check,de,9C_43/2025 Invalidenversicherung (Invalidenrente)
+8C_760/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Arbeitslosenversicherung (Prozessvoraussetzung)
+8C_678/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Arbeitslosenversicherung (Prozessvoraussetzung)
+8C_58/2026,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Invalidenversicherung (Prozessvoraussetzung)
+8C_604/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Arbeitslosenversicherung (Prozessvoraussetzung)
+8C_591/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Sozialhilfe (Prozessvoraussetzung)
+8C_567/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Invalidenversicherung (Prozessvoraussetzung)
+8C_57/2026,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Invalidenversicherung (Prozessvoraussetzung)
+8C_420/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Invalidenversicherung (Prozessvoraussetzung)
+8C_668/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,de,Sozialhilfe (Prozessvoraussetzung)
+8C_586/2025,procedural_8c,not_high,heuristic_needs_lawyer_check,fr,Aide sociale (condition de recevabilité)
+9C_311/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung
+8C_377/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Invalidenrente; Arbeitsunfähigkeit)
+8C_535/2024,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung
+8C_531/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Hilflosenentschädigung)
+8C_61/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Drittauszahlung)
+9C_699/2024,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Invalidenrente)
+8C_272/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Invalidenrente)
+8C_149/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Invalidenrente)
+8C_313/2024,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung
+9C_65/2025,iv_with_uvg_impact,high_or_moderate,suva_list,it,Assicurazione per l'invalidità (diniego di giustizia e ritardata giustizia; spes
+9C_382/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung
+8C_185/2025,iv_with_uvg_impact,high_or_moderate,suva_list,de,Invalidenversicherung (Hilflosenentschädigung)
+9C_457/2025,italian,not_high,heuristic_needs_lawyer_check,it,Indennità di perdita di guadagno per chi presta servizio e in caso di maternità 
+8C_627/2025,italian,not_high,heuristic_needs_lawyer_check,it,Prestazione complementare all'AVS/AI (calcolo del diritto alla prestazione)
+9C_511/2025,italian,not_high,heuristic_needs_lawyer_check,it,Assicurazione per la vecchiaia e per i superstiti (prestazione per i superstiti;
+9C_231/2024,italian,not_high,heuristic_needs_lawyer_check,it,"Imposta cantonale del Cantone Ticino, periodi fiscali 2013-2016, doppia imposizi"
+9C_200/2026,italian,not_high,heuristic_needs_lawyer_check,it,"Imposta cantonale del Cantone Ticino e imposta federale diretta, periodi fiscali"
+8C_311/2025,french_uvg_selected,high_or_moderate,suva_list,fr,Assurance-accidents (lien de causalité)
+8C_525/2025,french_uvg_selected,high_or_moderate,suva_list,fr,Assurance-accidents (révision; rente d'invalidité)
+8C_348/2025,french_uvg_selected,high_or_moderate,suva_list,fr,Assurance-accidents (lien de causalité; traumatisme cranio-cérébral)
+8C_177/2025,french_uvg_selected,high_or_moderate,suva_list,fr,Assurance-accidents (lésion corporelle assimilée à un accident)
+8C_356/2025,french_uvg_selected,high_or_moderate,suva_list,fr,Assurance-accidents (lien de causalité)
+8C_508/2025,french_uvg_selected,high_or_moderate,suva_list,fr,Assurance-accidents (indemnité pour atteinte à l'intégrité)
+8C_124/2026,other_branch_8c,not_high,heuristic_needs_lawyer_check,de,Arbeitslosenversicherung (Prozessvoraussetzung)
+8C_22/2025,other_branch_8c,not_high,heuristic_needs_lawyer_check,fr,Assurance-chômage (suspension du droit à l'indemnité; mandat politique)
+8C_653/2025,other_branch_8c,not_high,heuristic_needs_lawyer_check,de,Sozialhilfe (Prozessvoraussetzung)
+8C_511/2025,other_branch_8c,not_high,heuristic_needs_lawyer_check,de,Sozialhilfe (Unterstützungswohnsitz)
+8C_5/2026,other_branch_8c,not_high,heuristic_needs_lawyer_check,fr,Assurance-chômage (retrait de
+8C_546/2025,other_branch_8c,not_high,heuristic_needs_lawyer_check,fr,Assurance-chômage (indemnité de chômage)
+8C_451/2025,other_branch_8c,not_high,heuristic_needs_lawyer_check,de,Arbeitslosenversicherung (sachliche Zuständigkeit; Ersatzansprüche)
+8C_57/2025,other_branch_8c,not_high,heuristic_needs_lawyer_check,de,Arbeitslosenversicherung (Erlass der Rückerstattung)
