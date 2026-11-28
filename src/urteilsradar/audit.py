@@ -8,6 +8,9 @@ from . import prompts
 from .config import REPO_ROOT, settings
 from .store import Store, get_store, now
 
+# Written automatically, not by a reviewer: store.py triggers and summarise.py (activity=...)
+SYSTEM_ACTIVITY_KINDS = frozenset({"ruling_added", "ruling_updated", "ruling_scored", "summary_generated"})
+
 
 def _sha(text: str | None) -> str | None:
     return hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None
@@ -36,8 +39,10 @@ def record(case_id: str, store: Store | None = None) -> dict | None:
     t = st.get("triage", case_id) or {}
     s = st.get("summaries", case_id) or {}
     f = t.get("features") or {}
+    # feedback_log also holds automatic activity events (store triggers, summary runs); only people's actions count here
     actions = [{"ts": e["ts"], "kind": e["kind"], "detail": e["detail"]}
-               for e in st.all("feedback_log", "case_id=?", (case_id,))]
+               for e in st.all("feedback_log", "case_id=?", (case_id,))
+               if e["kind"] not in SYSTEM_ACTIVITY_KINDS]
     for a in actions:
         try:
             a["detail"] = json.loads(a["detail"])
