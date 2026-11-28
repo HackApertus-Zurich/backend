@@ -1,133 +1,300 @@
-# Hack Apertus Zurich — Challenge Partner: Suva
+# iudicatum · Backend
 
-## 🎯 The Challenge
+**Find the Federal Supreme Court rulings that matter to Suva, and draft their summaries in German and French, with Apertus.**
 
-### Identification of relevant Federal Court judgements and preparation of a legal summary
+Hack Apertus Zurich 2026 · Challenge partner: **Suva** · *Identification of relevant Federal Court judgements and preparation of a legal summary*
 
-**Team: [placeholder]**
+[Live app](https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io) · [Frontend repo](https://github.com/HackApertus-Zurich/frontend) · [Technical report](technical_report.md) · [Model card](docs/MODEL_CARD.md) · [Challenge](challenge_description.md)
 
-> **Our solution: Urteilsradar.** Crawls new Federal Supreme Court rulings, scores each for relevance to Suva with a reason and quotes, and writes German and French summaries in Suva's style, all on Apertus v1.5. Architecture, evaluation and limitations are in [technical_report.md](technical_report.md).
+![Triage: the Q2 2026 hit list, sorted by relevance score](docs/screenshots/triage.jpg)
 
-## ▶️ Run it (5 minutes)
+This repository holds the pipeline and the API behind iudicatum (internal name: *Urteilsradar*, which is still the Python package name). It crawls every ruling the Federal Supreme Court decided in a quarter, scores each one for relevance to Suva's accident-insurance lawyers, explains the score with verbatim quotes, and writes German and French summaries in Suva's house style. Lawyers review the results in the web app from the [frontend repo](https://github.com/HackApertus-Zurich/frontend).
 
-Needs Docker with Compose v2.24+ (or Python 3.11+ and Node 22.12+, see below). The repository ships a snapshot of our real data: every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache, so the app shows real results right away. With a key in `.env`, the first start also runs a live check: it fetches the rulings the court published in the last 7 days, scores them with Apertus and summarises the relevant ones (they appear with a NEW badge, progress under Triage > Daily update). After that the daily update repeats this every morning. Without a key the snapshot is shown as is. `LIVE_CHECK_ON_START=0` skips the live check, `SEED_DB=0` starts from an empty database.
+---
 
-```bash
-git clone <this repo> && cd <repo>
-cp .env.example .env            # put your key in LLM_API_KEY (LLM_NAME, LLM_BASE_URL are prefilled)
-docker compose up --build       # first build takes 2-4 minutes
+## Contents
+
+- [The problem](#the-problem)
+- [What it does](#what-it-does)
+- [Screenshots](#screenshots)
+- [Results](#results)
+- [How it works](#how-it-works)
+- [Models used](#models-used)
+- [Tech stack](#tech-stack)
+- [Run it locally](#run-it-locally)
+- [Configuration](#configuration)
+- [Command line](#command-line)
+- [API](#api)
+- [Deployment and CI/CD](#deployment-and-cicd)
+- [Project structure](#project-structure)
+- [Limitations](#limitations)
+- [Hack Apertus submission](#hack-apertus-submission)
+- [License](#license)
+
+---
+
+## The problem
+
+Every quarter the Federal Supreme Court publishes about 2,000 rulings. Suva's lawyers read through them to find the few dozen that matter for accident insurance, then write a short summary of each in German and in French. That first pass is slow and repetitive, and a missed ruling costs far more than one extra ruling read.
+
+## What it does
+
+| | |
+| --- | --- |
+| **Crawl** | Fetches every ruling decided in the quarter from entscheidsuche.ch (the open-data mirror of bger.ch, with bger.ch as fallback). For Q2 2026 that is **2,096 rulings**, decided 1 April to 30 June 2026. |
+| **Gate** | A recall-first rules gate decides what the model reads. Every 8C (accident insurance) ruling and **every disability-insurance ruling** goes through, plus anything with Suva as a party, a UVG/UVV article or the accident-insurance legal field. |
+| **Score** | Apertus 70B rates each ruling against a rubric distilled from Suva's own picks. The final score blends the model with transparent rules and similarity to Suva's summaries. A cutoff of **64** gives a hit list of about **80 to 84 rulings** (82 by decision date, 84 by publication date). |
+| **Explain** | Every score comes with a German and French reason and verbatim quotes with consideration numbers. A quote that is not literally in the ruling is dropped. |
+| **Summarise** | Apertus writes the German and the French summary separately from the ruling (not translated), with Suva's style guide, a DE/FR legal glossary and the three most similar human summaries as examples. |
+| **Verify** | Every cited consideration, article and date must exist in the ruling and the stated outcome must match the dispositive. Failures get one automatic correction round, then a flag in the UI. |
+| **Review** | Lawyers correct relevance, edit and approve summaries, and a second lawyer can confirm (four eyes). Corrections feed back into prompts and style examples. |
+| **Daily update** | Every morning at 06:30 (Zurich) the server fetches newly published rulings, scores them, summarises the relevant ones and marks them NEW. |
+
+## Screenshots
+
+All screenshots show the real Q2 2026 data snapshot that ships in `data/seed/`.
+
+| Ruling with score, reason and DE/FR summary | Evaluation against Suva's own list |
+| --- | --- |
+| ![Summary view](docs/screenshots/summary.jpg) | ![Evaluation](docs/screenshots/evaluation.jpg) |
+| **Adjustable weights and cutoffs, with a live backtest** | **On the go: swipe through ranked rulings** |
+| ![Relevance settings](docs/screenshots/relevance-settings.jpg) | ![On the go](docs/screenshots/go.jpg) |
+
+## Results
+
+### Q2 2026
+
+| | |
+| --- | --- |
+| Rulings decided 1 April to 30 June 2026 | 2,096 |
+| Highly relevant (the hit list, cutoff 64) | 82 (84 if Q2 is read as *published* in Q2) |
+| Moderately relevant (45 to 64) | 42 |
+| Rulings with DE + FR summaries | 43, all citations checked against the ruling |
+
+The hit list is in [`outputs/hits_2026-04-01_2026-06-30.txt`](outputs/hits_2026-04-01_2026-06-30.txt), the summaries in [`outputs/summaries_2026-04-01_2026-06-30/`](outputs/summaries_2026-04-01_2026-06-30/) in Suva's export layout.
+
+### Relevance: the honest numbers
+
+The rubric, weights and cutoff were chosen while looking at Suva's 60 labelled rulings from Q4 2025 and Q1 2026, so in-sample numbers are optimistic. We therefore lead with numbers on data that no tuning step looked at.
+
+| Setting | Metric | Value |
+| --- | --- | --- |
+| Held-out quarter (fit on one of Q4 2025 / Q1 2026, test on the other) | F2 | **0.64** |
+| Q3 2025 holdout (never used for tuning, 23 Suva rulings) | Recall at cutoff 64 | **0.74** |
+| Q3 2025 holdout | Recall at cutoff 54 | **0.87** |
+| Rules gate | Recall (rulings it lets through to the model) | 1.00 (58/58 in-sample, 23/23 on Q3) |
+
+F2 weighs recall twice as much as precision, because a missed ruling costs more than an extra one to read. Precision is only a lower bound: the labels are Suva's list, and rulings Suva did not list count as false positives even when they are relevant. Intervals, the ablation (Apertus only, rules only, the blend) and the error analysis are in [technical_report.md](technical_report.md#6-evaluation) and [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
+
+### Summaries
+
+Leave-one-out on 8 rulings that Suva summarised: we write DE and FR summaries without Suva's own summary of that ruling among the examples, then compare.
+
+| Language | Facts | Holding | Citations | Style | Suva's references we also cite | Citations that exist in the ruling |
+| --- | --- | --- | --- | --- | --- | --- |
+| DE | 4.0 | 4.5 | 4.6 | **3.5** | 57% | 100% |
+| FR | 4.4 | 4.5 | 4.1 | **3.5** | 70% | 100% |
+
+Scores are out of 5. **Caveats:** the judge is Apertus 70B itself, grading against Suva's reference summary, so it is the same model family judging its own output. Eight rulings per language is a small sample. An earlier rubric left "citations" undefined and gave near-random scores, which is why citations are also measured deterministically (the last two columns). Our summaries are still longer than Suva's (about 1.4× in German, 1.7× in French).
+
+## How it works
+
+```
+entscheidsuche.ch / bger.ch
+   │
+   ▼
+Crawl ─► Rules gate ─► Score (Apertus 70B + rules + similarity) ─► Summarise DE + FR (Apertus 70B) ─► Verify
+   │          │                     │                                        │                           │
+   └──────────┴─────────────────────┴───────────────► SQLite ◄───────────────┴───────────────────────────┘
+                                                         ▲
+                                   FastAPI  ◄──  iudicatum web app (review, edits, approvals)
 ```
 
-- Web app: **http://localhost:3000** (Triage = Q2 2026 hit list, open a ruling for its score, reason and DE/FR summary)
-- API: http://localhost:8000/docs
-- Smoke test, under a minute, while it runs: `docker compose exec urteilsradar python -m urteilsradar smoke --web http://web:3000`
-- Submitted results: `outputs/hits_2026-04-01_2026-06-30.txt` (hit list), `outputs/summaries_2026-04-01_2026-06-30/` (DE/FR summaries)
+**Score** = 0.65 × Apertus + 0.25 × rules + 0.10 × similarity
 
-**Without Docker**
+| Part | What it measures |
+| --- | --- |
+| Apertus (0–100) | Mean of three sub-scores the model returns: overall relevance, fit with Suva practice, guidance value for future cases. Temperature 0, cached. |
+| Rules (0–100) | Transparent signals: Suva as a party, accident-insurance field, chamber 8C, UVG articles, weighted terms such as *Integritätsentschädigung*, minus points for purely procedural rulings. |
+| Similarity (0–100) | BM25 similarity to Suva's 55 human-written summaries. |
+
+**Tiers:** high ≥ 64 (the hit list), moderate ≥ 45, otherwise low. A ruling is flagged as an *edge case* when it sits near a cutoff or when model and rules disagree strongly, so lawyers read the uncertain ones first. Weights and cutoffs can be changed in the app, which recomputes recall, precision and F2 on Suva's list before anything is saved.
+
+| Stage | Module (`src/urteilsradar/`) |
+| --- | --- |
+| Crawl | `crawler.py`, `entscheidsuche.py` |
+| Rules gate and features | `prefilter.py` |
+| Scoring | `triage.py`, `retrieval.py` |
+| Summaries | `summarise.py`, prompts in `src/prompts/` |
+| Verification | `verify.py` |
+| Daily update | `daily.py` |
+| Feedback loop | `feedback.py` |
+| API | `api.py` |
+| Evaluation | `evaluate.py`, `honest_eval.py`, `scripts/eval_harness.py` |
+
+## Models used
+
+| Model | Where | Used for |
+| --- | --- | --- |
+| [Apertus v1.5 70B](https://huggingface.co/swiss-ai/Apertus-v1.5-70B) (`apertus-v1-5-70b`) | Runtime | Relevance scoring, DE and FR summaries, verification fixes, and the summary judge in the evaluation. All reported numbers use 70B. |
+| [Apertus v1.5 8B](https://huggingface.co/swiss-ai/Apertus-v1.5-8B) (`apertus-v1-5-8b`) | Runtime, optional | Cheaper bulk triage via `LLM_TRIAGE_NAME`. Not evaluated. |
+| BM25 (`rank-bm25`) | Runtime | Similarity to Suva's summaries and picking few-shot examples. A ranking function, not a neural model. |
+| Claude Code (Anthropic) | Development only | Coding assistant used to write code and docs. Not part of the product, never called at runtime. |
+
+At runtime only Apertus is called, through any OpenAI-compatible endpoint (during the hackathon: CSCS via the Keera gateway). `llm.py` only allows the `LLM_BASE_URL` host, and the `sovereignty` workflow fails the build if app code references a closed model API.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Python 3.12 (tested 3.11–3.13) |
+| API | FastAPI, Uvicorn, Pydantic |
+| Crawling | httpx, requests, BeautifulSoup, lxml |
+| Retrieval | rank-bm25 |
+| Storage | SQLite (snapshot in `data/seed/`, response cache keyed by model and prompt) |
+| Exports | openpyxl, HTML in Suva's export layout |
+| Web app | TanStack Start (React), see the [frontend repo](https://github.com/HackApertus-Zurich/frontend); a copy for `docker compose` lives in `src/web/` |
+| Hosting | Docker, Azure Container Apps (Switzerland North), Azure Container Registry |
+| CI/CD | GitHub Actions with Azure OIDC login (no stored passwords) |
+
+## Run it locally
+
+Needs Docker with Compose v2.24+. The repository ships a snapshot of the real data (every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache), so the app shows real results without a key.
+
+```bash
+git clone https://github.com/HackApertus-Zurich/backend.git && cd backend
+cp .env.example .env            # add LLM_API_KEY (LLM_NAME and LLM_BASE_URL are prefilled)
+docker compose up --build       # first build takes 2 to 4 minutes
+```
+
+- Web app: **http://localhost:3000**
+- API and interactive docs: http://localhost:8000/docs
+- Smoke test (under a minute): `docker compose exec urteilsradar python -m urteilsradar smoke --web http://web:3000`
+
+With a key, the first start also fetches the rulings published in the last 7 days, scores them and summarises the relevant ones (`LIVE_CHECK_ON_START=0` turns this off). Without a key, the snapshot is shown as is.
+
+<details>
+<summary><b>Without Docker</b></summary>
 
 ```bash
 cp .env.example .env                                   # add LLM_API_KEY
 python -m venv .venv && . .venv/bin/activate           # Windows: .venv\Scripts\activate
-pip install -r requirements.txt                        # pinned versions
-cd src && python -m urteilsradar smoke                 # < 1 min: database, API, hit list, cached re-score, model key
-python -m urteilsradar serve --port 8000               # API (unpacks the data snapshot on first start)
-# second terminal, from the repo root:
-cd src/web && npm ci && npm run dev -- --host localhost --port 3000   # web app on http://localhost:3000 (proxies /api to :8000)
+pip install -r requirements.txt
+cd src && python -m urteilsradar smoke                 # database, API, hit list, cached re-score, model key
+python -m urteilsradar serve --port 8000               # unpacks the data snapshot on first start
+# second terminal, from the repo root
+cd src/web && npm ci && npm run dev -- --host localhost --port 3000
 ```
 
-**Re-run the pipeline** (needs the key; inside Docker prefix with `docker compose exec urteilsradar`, otherwise run from `src/`):
+</details>
+
+**Troubleshooting.** `HTTP 401` means the key is wrong. `HTTP 404` or a model error means `LLM_NAME` is not served by `LLM_BASE_URL`. Both stop at once. Timeouts, 429 and 5xx are retried with backoff. If a port is taken, change the left side of `ports:` in `docker-compose.yml`.
+
+## Configuration
+
+Copy `.env.example` to `.env`. Only the first three are required.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `LLM_NAME` | `apertus-v1-5-70b` | Model id on the endpoint |
+| `LLM_BASE_URL` | `https://gateway.keera.ch/api/v1` | Any OpenAI-compatible endpoint serving Apertus v1.5 (Keera/CSCS, local vLLM, ...) |
+| `LLM_API_KEY` | | Your key |
+| `LLM_TRIAGE_NAME` | same as `LLM_NAME` | Smaller model for bulk triage, e.g. `apertus-v1-5-8b` |
+| `LLM_MOCK` | `0` | Offline stand-in, for development only |
+| `SEED_DB` | `1` | `0` starts with an empty database instead of the snapshot |
+| `LIVE_CHECK_ON_START` | `1` | With a key: fetch and score rulings from the last `LIVE_CHECK_DAYS` days on first start |
+| `CRAWL_SOURCE` | `entscheidsuche` | `entscheidsuche` or `bger` |
+| `DAILY_UPDATE`, `DAILY_UPDATE_AT` | `1`, `06:30` | Daily check for new rulings (Zurich time); also editable in the app |
+| `WINDOW_BY` | `decision_date` | Quarter by decision date (as Suva's list) or `publication_date` |
+| `TRIAGE_WORKERS`, `SUMMARY_WORKERS` | `8`, `6` | Parallel model calls |
+
+The full list with comments is in [`.env.example`](.env.example).
+
+## Command line
+
+Inside Docker, prefix with `docker compose exec urteilsradar`; otherwise run from `src/`.
 
 ```bash
 python -m urteilsradar check                            # one short call to the model endpoint
-python -m urteilsradar backtest                         # Q4 2025 + Q1 2026 against Suva's list (cached calls are free)
-python -m urteilsradar run --skip-crawl                 # Q2 2026: triage, summaries, export to outputs/
-python -m urteilsradar crawl --from 2026-04-01 --to 2026-06-30   # fetch rulings again (entscheidsuche.ch)
+python -m urteilsradar crawl --from 2026-04-01 --to 2026-06-30
+python -m urteilsradar run --skip-crawl                 # Q2 2026: score, summarise, export to outputs/
+python -m urteilsradar backtest                         # Q4 2025 + Q1 2026 against Suva's list
+python -m urteilsradar.honest_eval report               # in-sample, cross-quarter and held-out numbers
+python -m urteilsradar eval-summaries --n 8             # summary evaluation
+python -m urteilsradar daily                            # the daily update, e.g. from cron
+python -m urteilsradar import <folder>                  # load rulings from a folder (air-gapped setups)
+cd .. && python -m pytest tests -q                      # gate, audit, drift, sovereignty and label tests
 ```
 
-Troubleshooting: `HTTP 401` means the key is wrong, `HTTP 404`/model errors mean `LLM_NAME` is not served by `LLM_BASE_URL`; both stop at once instead of retrying. Timeouts, 429 and 5xx are retried with backoff (`LLM_TIMEOUT`, `LLM_RETRIES`). Port taken: change the left side of `ports:` in `docker-compose.yml`.
+## API
 
-<br>
-<br>
+FastAPI serves a JSON API on port 8000, with interactive docs at `/docs`. The web app reaches it through its own server, which forwards `/api/*`.
 
-Template repository for [Hack Apertus](https://hackapertus.ch/) submissions.
-Every project keeps the same layout, so organizers and judges find the same
-things in the same place.
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/status` | Model, counts of rulings, scores and summaries, running jobs |
+| `GET /api/kpi?start=…&end=…` | Tier counts, coverage and review KPIs for a period |
+| `GET /api/queue` | Review queue: high tier, most uncertain, and a random sample of the low tier |
 
-Submissions must use the v1.5 Apertus model family.
-The submission must comply with the [HackApertus T&C](https://hackapertus.ch/terms-and-conditions) and the [model and challenge requirements](https://hackapertus.notion.site/zurich-challenges-model-requirements)
+The rest of the endpoints (rulings, summaries, edits, approvals, settings, daily update, backtest) are listed at `/docs`.
 
+## Deployment and CI/CD
 
-## 🔧 Resources & Tools
+Production runs on **Azure Container Apps in Switzerland North**. The API image is built in Azure Container Registry; the web app is a separate container app (`iudicatum`) from the frontend repo that forwards `/api/*` here. Details are in [docs/DEPLOY_AZURE.md](docs/DEPLOY_AZURE.md).
 
-Check our resources & tools page for more information:
-[Resources & Tools](https://hackapertus.notion.site/zurich-resources-tools)
+| Workflow | Trigger | What it does |
+| --- | --- | --- |
+| [`deploy.yml`](.github/workflows/deploy.yml) | Push to `main` | Compiles and imports the app and loads Suva's examples with a mock model, builds the image in ACR (tagged with the commit SHA) and rolls it out. When a new data snapshot is pushed in `data/seed/`, the container backs up the database and **reseeds it automatically** (`SEED_AUTO_REPLACE`). It then waits for the new revision and **checks that it serves the Q2 list**: Q2 rulings present, scored, and Suva-listed rulings found. |
+| [`sovereignty.yml`](.github/workflows/sovereignty.yml) | Every push and PR | Fails if app code references a closed model API, runs the tests, a red-team check on committed scores, and an eval gate that fails if held-out Q3 recall or cross-quarter F2 drops below the baseline. |
+| [`azure-diagnose.yml`](.github/workflows/azure-diagnose.yml) | Manual | Read-only: revisions, replicas and recent logs of the container app. |
 
-| Models           | URL                                      |
-|------------------|------------------------------------------|
-| Apertus v1.5 8B  | [huggingface.co/swiss-ai/Apertus-v1.5-8B](https://huggingface.co/swiss-ai/Apertus-v1.5-8B)  |
-| Apertus v1.5 70B | [huggingface.co/swiss-ai/Apertus-v1.5-70B](https://huggingface.co/swiss-ai/Apertus-v1.5-70B) |
+> **`main` deploys to production on every push.** Work on a branch and open a pull request.
 
-## The structure
+The same containers run unchanged on-premise or air-gapped: point `LLM_BASE_URL` at your own Apertus server (e.g. vLLM) and load rulings with `python -m urteilsradar import <folder>`. There is no telemetry and there are no external fonts or CDNs.
 
-Keep the files and directories as shown below — don't rename or move them.
+## Project structure
+
+```
+.
+├── src/
+│   ├── urteilsradar/        # pipeline and API (Python package)
+│   ├── crawler/             # bger.ch and entscheidsuche.ch crawlers
+│   ├── prompts/             # triage rubric, DE/FR style guides, DE/FR glossary
+│   └── web/                 # copy of the web app for docker compose
+├── data/seed/               # data snapshot, unpacked on first start
+├── judgements/              # Suva's material: example summaries and the Q4 2025 / Q1 2026 list
+├── outputs/                 # hit lists, scores, summaries, evaluation results
+├── scripts/                 # evaluation harness, cutoff choice, held-out run, report PDF
+├── tests/                   # pytest suite
+├── docs/                    # model card, datasheet, deployment, setup, screenshots
+├── technical_report.md      # architecture, method, evaluation, limitations
+├── challenge_description.md # the Suva challenge
+├── Dockerfile, docker-compose.yml
+└── LICENSE
+```
+
+## Limitations
+
+- Relevance is tuned on 60 positives, so in-sample numbers are optimistic. That is why the held-out numbers come first.
+- Disability-insurance rulings without accident vocabulary are the main blind spot, together with purely procedural rulings that still settle an insurer-wide question.
+- Summaries are drafts for a lawyer to approve, not legal advice. The verifier checks citations, dates and outcome, not every legal nuance.
+- Italian rulings are summarised in German and French without translating the source first.
+- Suva's list files rulings by decision date, while the challenge text says "published". Both hit lists are produced.
+
+## Hack Apertus submission
+
+Built at [Hack Apertus](https://hackapertus.ch/) Zurich on the Apertus v1.5 model family, following the [HackApertus T&C](https://hackapertus.ch/terms-and-conditions) and the [model and challenge requirements](https://hackapertus.notion.site/zurich-challenges-model-requirements).
 
 | Path | What it is |
 | --- | --- |
-| `README.md` | The challenge description and submission requirements |
-| `technical_report.md` | The deeper write-up: architecture, evaluation, limitations |
-| `challenge_description.md` | Complete Challenge description incl. deliverables 
+| `README.md` | This overview |
+| `technical_report.md` | Architecture, evaluation, limitations |
+| `challenge_description.md` | The full challenge description and deliverables |
 | `LICENSE` | Apache-2.0 |
-| `src/` | Your code |
+| `src/` | The code |
 
-## Environment
-
-- Include instructions for running the project in your technical report.
-- Use the following environment variables:
-```
-LLM_NAME — name and version of the model
-LLM_BASE_URL — endpoint base URL
-LLM_API_KEY — your API key
-```
-
-## 📦 Submission Requirements & Deliverables
-
-The submission must:
-1. follow the template repo and include all prerequisite files and definitions
-2. run end-to-end when judges try to run it
-
-### Git repo (URL)
-- Create your repo from this template (**Use this template**).
-- Keep the layout as it is: don't rename or move its files.
-- Set the repo to PUBLIC (Settings --> Collaborators --> Manage Visibility)
-- Submit the URL of YOUR Git repo (keep it to 'public').
-
-### Technical Report (pdf)
-- Update [technical_report.md](technical_report.md) in this repository with all the details for your submission.
-- Upload a pdf of your technical report to the root of the repo, named as `TeamName_Report.pdf`.
-- Format: pdf, max. 6 pages w/o references
-- Submit the pdf of the technical report.
-
-### Demo video (URL)
-- Max. 2 min demo video of your prototype
-- Add the link to the **Demo** field at the top of [technical_report.md](technical_report.md)
-- Submit the URL of the video.
-
-### Pitch deck (pdf)
-- Max. 10 slides
-
-## Getting started
-
-1. Click **Use this template** to create your own repository.
+The required environment variables are `LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY` (see [Configuration](#configuration)).
 
 ## License
 
-All Hack Apertus projects are open-sourced. Please check our Terms & Conditions for specific licensing details (6. What you build is open source): https://hackapertus.ch/terms-and-conditions
-
-## Support
-
-### FAQ
-💡 https://hackapertus.ch/faq
-
-### Contact
-
-💬 In case you have questions, join the conversation on Discord. Alternatively, send an email to “hello@hackapertus.ch”.
+Code under the [Apache License 2.0](LICENSE). All Hack Apertus projects are open source, see section 6 of the [terms and conditions](https://hackapertus.ch/terms-and-conditions). Federal Supreme Court rulings are public decisions, anonymised by the court.
