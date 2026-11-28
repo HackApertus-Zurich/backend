@@ -13,6 +13,8 @@
 
 [Live demo](https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io) · [Frontend](https://github.com/HackApertus-Zurich/frontend) · [Technical report](technical_report.md) · [Model card](docs/MODEL_CARD.md) · [Contributing](CONTRIBUTING.md)
 
+**Team [placeholder]:** Tomas Strnadel, Daria Horica, Reazul Islam, Sophia Khavtasi, Victor Bonilla
+
 ![Triage: the Q2 2026 hit list, sorted by relevance score](docs/screenshots/triage.jpg)
 
 iudicatum is an open-source pipeline and API that reads every ruling the Swiss Federal Supreme Court decides in a quarter, scores each one for relevance to accident insurance, explains the score with verbatim quotes, and writes German and French summaries in a house style learned from examples. Lawyers review everything in the web app from the [frontend repo](https://github.com/HackApertus-Zurich/frontend). It runs entirely on [Apertus](https://huggingface.co/swiss-ai/Apertus-v1.5-70B), the open Swiss LLM, and can run on-premise or air-gapped.

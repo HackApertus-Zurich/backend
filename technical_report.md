@@ -6,7 +6,7 @@ numbers say.
 - **Challenge partner:** Suva
 - **Challenge:** Identification of relevant Federal Court judgements and preparation of a legal summary
 - **Event:** On-site Zurich
-- **Team:** [placeholder] — `member`, `member`, `member`
+- **Team:** [placeholder] — Tomas Strnadel, Daria Horica, Reazul Islam, Sophia Khavtasi, Victor Bonilla
 - **Demo:** [docs/demo/urteilsradar-demo.mp4](docs/demo/urteilsradar-demo.mp4) (2:00: the problem, then a narrated walkthrough of the platform)
 
 ## 1. Summary
