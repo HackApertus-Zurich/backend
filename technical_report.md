@@ -34,7 +34,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 | Pre-filter | `prefilter.py` | Recall-first rules: every `8C_` ruling, plus other chambers with accident-insurance signals (Suva as party, UVG/LAA articles, legal field, weighted keywords). Also computes transparent features. |
 | Triage | `triage.py` | Apertus judges each candidate against a rubric distilled from Suva's 60 relevant rulings and returns score, tier, topics, a DE and FR reason, and verbatim quotes with consideration numbers. Quotes not found in the ruling are dropped. Final score = 0.65 × model + 0.25 × features + 0.10 × similarity to Suva's examples. |
 | Summarise | `summarise.py` | Per language: Suva style guide + DE/FR legal glossary + the 3 most similar human summaries (BM25) as examples. Length follows the tier. Rulings longer than the context budget are condensed into key holdings first. |
-| Verify | `verify.py` | Every cited consideration and article must exist in the ruling; the stated outcome must match the dispositive. One automatic correction round on failure; remaining issues are flagged in the UI. |
+| Verify | `verify.py` | Every cited consideration and article must exist in the ruling; the stated outcome must match the dispositive; every date must appear in the ruling (this caught invented dates in two German summaries, which were regenerated). One automatic correction round on failure; remaining issues are flagged in the UI. |
 | Daily update | `daily.py` | Every day at 06:30 (Zurich) the server fetches rulings *published* since the last successful run (by publication date, since the court publishes weeks after the decision; a missed day is caught up), skips anything already stored, scores them, summarises the highly relevant ones and marks them NEW for a week. Time, look-back (since last run or N days), summarised tiers and NEW period are set in the app and logged in the history. Also `python -m urteilsradar daily` for cron, or the "Check now" button. |
 | Learn | `feedback.py` | Approved summaries become new style examples; relevance overrides with a note become hints in the triage prompt; thresholds, keywords, style notes and prompts are editable in the UI. |
 | Serve | `api.py`, `src/web/` | FastAPI JSON API and a TanStack Start (React) web app on a Node server (English interface; summaries and rulings stay in German and French). |
@@ -59,7 +59,7 @@ Crawler ─► Pre-filter ─► Triage (Apertus) ─► Summarise DE + FR (Aper
 
 Every number on screen can be traced back to its parts: the ruling page shows the breakdown below, and *Relevance & style* lets lawyers change the weights.
 
-**Step 1: pre-filter (rules, must lose nothing).** A ruling goes on if it is from chamber 8C (accident insurance), names Suva as a party, falls in the accident-insurance legal field, cites a UVG/UVV (LAA/OLAA) article, or comes from a neighbouring chamber (9C, 4A, 2C, 1C, 6B) with a weighted keyword score ≥ 6. In the backtest it keeps 621 of 3,934 rulings and all 58 of Suva's, so it never decides what is relevant, only what the model reads. Rejected rulings keep at most 20 points.
+**Step 1: pre-filter (rules, must lose nothing).** A ruling goes on if it is from chamber 8C (accident insurance), names Suva as a party, falls in the accident-insurance legal field, cites a UVG/UVV (LAA/OLAA) article, falls in the invalidity-insurance (IV/AI) legal area, or comes from a neighbouring chamber (9C, 4A, 2C, 1C, 6B) with a weighted keyword score ≥ 6. In the backtest it keeps 651 of 3,934 rulings and all 58 of Suva's, so it never decides what is relevant, only what the model reads. Rejected rulings keep at most 20 points.
 
 **Step 2: rule score (0–100, transparent).** Suva party +30, accident-insurance field +20, IV ruling on invalidity or evidence +10, chamber 8C +10, UVG articles ×4 (max 25), weighted terms such as *Integritätsentschädigung* or *status quo sine* ×0.6 (max 25), only procedural (inadmissibility) −25, off-topic terms up to −20.
 
@@ -69,7 +69,7 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 **Step 5: score and tier.** Score = 0.65 × model + 0.25 × rules + 0.10 × similarity. *High* ≥ 64, *moderate* ≥ 45, otherwise *low*. Example 8C_516/2025: 0.65 × 82 + 0.25 × 100 + 0.10 × 100 = 88.5, high.
 
-**Confidence and edge cases.** Confidence = 100 × (½ agreement + ½ margin). Agreement = 1 − |model − rules| / 100 (0.4 if the model gave no answer). Margin = distance to the nearest cutoff, full at 12 points. A ruling is flagged as an *edge case* when it is within 3 points of a cutoff, when model and rules differ by ≥ 50 points, when there is no model answer, when the pre-filter rejected it despite Suva or UVG signals, when a lawyer re-tiered it, or when confidence is below 40. In Q2 that is 38 of the 119 high and moderate rulings. The triage list filters on it so lawyers read the uncertain cases first.
+**Confidence and edge cases.** Confidence = 100 × (½ agreement + ½ margin). Agreement = 1 − |model − rules| / 100 (0.4 if the model gave no answer). Margin = distance to the nearest cutoff, full at 12 points. A ruling is flagged as an *edge case* when it is within 3 points of a cutoff, when model and rules differ by ≥ 50 points, when there is no model answer, when the pre-filter rejected it despite Suva or UVG signals, when a lawyer re-tiered it, or when confidence is below 40. In Q2 that is 43 of the 124 high and moderate rulings. The triage list filters on it so lawyers read the uncertain cases first.
 
 **Adjustable weights, honestly.** Sliders change the three weights and both cutoffs. Before anything is saved, the page recomputes recall, precision and F2 on Suva's Q4 2025 + Q1 2026 list and the Q2 tier counts, without new model calls. We do not auto-tune: a grid search overfits with ~30 positives per quarter (section 6).
 
@@ -116,14 +116,16 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 | Configuration | In-sample recall | In-sample F2 | Cross-quarter recall | Cross-quarter F2 | **Held-out Q3 recall** | Q3 recall@30 |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Full blend (shipped)** | 0.86 [0.75–0.93] | 0.69 [0.61–0.76] | 0.71 [0.58–0.81] | 0.63 [0.53–0.71] | **0.70 [0.49–0.84]** | 0.43 |
-| Apertus only | 0.84 [0.73–0.92] | 0.68 [0.61–0.75] | 0.84 [0.73–0.92] | 0.63 [0.56–0.70] | 0.65 [0.45–0.81] | 0.17 |
+| Apertus only | 0.84 [0.73–0.92] | 0.68 [0.61–0.75] | 0.81 [0.69–0.89] | 0.64 [0.57–0.72] | 0.65 [0.45–0.81] | 0.17 |
 | Rules only | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.61 [0.41–0.78] | 0.48 |
 | Rules + similarity (no model) | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.81 [0.69–0.89] | 0.60 [0.52–0.67] | 0.61 [0.41–0.78] | 0.48 |
-| Pre-filter (gate) | 1.00 (58/58) | 0.34 | | | 1.00 (23/23) | |
+| Pre-filter (gate) | 1.00 (58/58) | 0.33 | | | 1.00 (23/23) | |
 
 ![Recall by configuration and setting](outputs/honest_eval/recall_by_setting.png)
 
 *How to read it.* The honest in-period number is cross-quarter: F2 0.63 for the blend. Its recall drops to 0.71 because re-fitting weights on 27–31 positives over-fits (the two folds pick 0.70/0.10/0.20 and 0.40/0.30/0.30); with the shipped weights fixed and only the cutoff re-fitted, recall is 0.84 [0.73–0.92], F2 0.66. The held-out quarter is the headline because nothing was tuned on it. Its precision is only a lower bound: Suva summarises roughly half of the rulings it lists (31 of 58 in Q4/Q1), so unlabelled true positives count as false positives. Recall on the summarised subset in-sample is 0.87, close to the full list (0.86), so summarised rulings are not markedly easier to find.
+
+*Cutoff.* Chosen from the cross-quarter folds, not in-sample: the F2-best cutoff is 69 when fitted on Q4 alone and 58 on Q1 alone; their mean, 64, is the shipped cutoff. Per quarter at 64: Q4 recall 0.93 / F2 0.76, Q1 0.81 / 0.63, held-out Q3 0.70 / 0.47 (recall@100 1.00, 0.94, 0.87). The wider gate (every invalidity-insurance ruling goes to the model, +30 rulings in Q4/Q1, +18 in Q3) changed none of these numbers; in Q2 it adds two high-tier rulings (9C_166/2025, 9C_263/2026).
 
 *Held-out result.* On Q3 2025 the shipped blend finds 16 of 23 in the high tier (recall 0.70, flagging 78 of 1,749 rulings) and 21 of 23 with the moderate tier. That is lower than in-sample (0.86) and in line with cross-quarter (0.71): the tuning gain did not carry over, but the pipeline did not collapse either. F2 on Q3 is 0.47 [0.34–0.59], a lower bound since only summarised rulings are labelled.
 
@@ -141,7 +143,7 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 
 We did not tune on these findings, because that would make the 60 in-sample rulings even less useful as a test. The obvious next steps (a weak-IV rule boost, a penalty for "confirms settled case law") should be checked on a new quarter, not on Q4/Q1 or on Q3, which is now our test set.
 
-**Two readings of "Q2 2026".** Suva's list files rulings by decision date, so our main list is *decided* 1 April to 30 June 2026 (2,096 rulings, 80 high, 39 moderate). The brief can also be read as *published* in that period. Using the court's own daily lists (2,011 rulings), the same scores give 83 high and 40 moderate; 60 high rulings are in both lists, 23 only in the published one (mostly decided in Q1 and published in April) and 20 only in the decided one (published after June). Both lists are in `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt`.
+**Two readings of "Q2 2026".** Suva's list files rulings by decision date, so our main list is *decided* 1 April to 30 June 2026 (2,096 rulings, 82 high, 42 moderate). The brief can also be read as *published* in that period. Using the court's own daily lists (2,011 rulings), the same scores give 84 high and 44 moderate; 61 high rulings are in both lists, 23 only in the published one (mostly decided in Q1 and published in April) and 21 only in the decided one (published after June). Both lists are in `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt`.
 
 **Summaries.** Leave-one-out on Suva rulings we could crawl, the same test for both languages: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
@@ -152,7 +154,7 @@ We did not tune on these findings, because that would make the 60 in-sample ruli
 
 Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (held out of the examples), with every criterion defined (rubric v2). The first rubric left "citations" undefined and gave 2.6 (DE) and 3.1 (FR) at random, e.g. 0 for a summary with five correct considerations. We therefore also measure citations deterministically: the share of the articles, considerations and BGE in Suva's summary that ours also cite, and whether every citation exists in the ruling (100%). Giving the model the key references from the ruling (v4) raised this to 57% in German; in French it cost facts and style, so French keeps v3. Terminology scores 4.5 (DE) and 4.6 (FR). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Our summaries are longer than Suva's (×1.4 DE, ×1.7 FR) even with word targets and a shortening round.
 
-**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 80 rated high (the hit list, sorted by score), 39 moderate; DE + FR summaries for the top 40 plus one added on demand. The list by publication date is above.
+**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 82 rated high (the hit list, sorted by score), 42 moderate; DE + FR summaries for 43 rulings. The earlier 80-ruling list (before the wider gate) is kept in `outputs/fallback_v1/`. The list by publication date is above.
 
 ## 7. Limitations
 
