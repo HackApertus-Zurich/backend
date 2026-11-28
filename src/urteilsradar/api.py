@@ -267,6 +267,7 @@ def rulings(
             "confidence": conf["value"], "edge": conf["edge"],
             "scoring_signals": {"model": r.get("llm_score"), "rules": features.get("feature_score"),
                                 "similarity": features.get("sim_score")},
+            "top_keywords": features.get("top_keywords") or [],
             "users": users.get(r["case_id"], []),
             "verified_by": len(set((rv.get(r["case_id"]) or {}).get("approved_by", [])) | set((rv.get(r["case_id"]) or {}).get("agree", []))),
             "disputed": bool((rv.get(r["case_id"]) or {}).get("disputed")),
