@@ -87,7 +87,7 @@ def _refs_block(ruling: dict, lang: str, store: Store) -> str:
     return "\n".join(lines)
 
 
-def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instruction: str = "", refs: str = "") -> str:
+def _draft_task(ruling: dict, lang: str, tier: str) -> str:
     length = {
         # Word targets follow the medians of Suva's own summaries (DE ~180, FR ~225 words).
         "high": "2 bis 4 Absätze, etwa 150 bis 280 Wörter" if lang == "de" else "2 à 4 paragraphes, environ 170 à 300 mots, pas plus",
@@ -105,6 +105,11 @@ def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instru
                 "sur lesquels le Tribunal fédéral s'appuie, à l'endroit du texte où figure l'affirmation, seulement s'ils figurent dans l'arrêt. Rédige directement à partir de l'arrêt, "
                 "pas une traduction. Ne commence pas par « Dans cette affaire » : entre directement par les faits, la question juridique "
                 "ou la règle retenue. Donne uniquement le texte du résumé, sans titre.")
+    return task
+
+
+def _user(ruling: dict, lang: str, source: str, examples: str, tier: str, instruction: str = "", refs: str = "") -> str:
+    task = _draft_task(ruling, lang, tier)
     extra = f"\n\nZusätzliche Anweisung / instruction : {instruction}" if instruction else ""
     if refs:
         extra = ("\n\nFundstellen aus dem Urteil (nenne die für das Ergebnis einschlägigen):\n" if lang == "de"
@@ -117,13 +122,40 @@ def _clean(text: str) -> str:
     return tidy_summary(text.replace("ß", "ss")).strip()
 
 
+def _summary_source(ruling: dict, store: Store) -> str:
+    return truncate_middle(tidy(_notes(ruling, store)), settings.llm_max_context_chars)
+
+
+def _summary_references(ruling: dict, lang: str, store: Store) -> str:
+    return _refs_block(ruling, lang, store) if lang in REFS_LANGS else ""
+
+
+def revision_context(ruling: dict, languages, store: Store) -> dict:
+    tri = store.get("triage", ruling["case_id"]) or {}
+    tier = tri.get("override_tier") or tri.get("tier") or "high"
+    return {
+        "case_id": ruling["case_id"],
+        "relevance_tier": tier,
+        "judgment": _summary_source(ruling, store),
+        "language_guidance": {
+            lang: {
+                "style_and_glossary": _system(lang, store),
+                "drafting_rules": _draft_task(ruling, lang, tier),
+                "suva_examples": _examples_block(ruling, lang, store) if ruling["case_id"] else "",
+                "citation_context": _summary_references(ruling, lang, store),
+            }
+            for lang in languages
+        },
+    }
+
+
 def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high", instruction: str = "") -> tuple[str, dict]:
     store = store or get_store()
-    source = truncate_middle(tidy(_notes(ruling, store)), settings.llm_max_context_chars)
+    source = _summary_source(ruling, store)
     msgs = [
         {"role": "system", "content": _system(lang, store)},
         {"role": "user", "content": _user(ruling, lang, source, _examples_block(ruling, lang, store), tier, instruction,
-                                               _refs_block(ruling, lang, store) if lang in REFS_LANGS else "")},
+                                               _summary_references(ruling, lang, store))},
     ]
     mock = lambda m: (f"[Offline-Entwurf {lang.upper()}] " + " ".join(re.split(r"(?<=\.)\s", (ruling.get('text') or '')[:600])[:2]))
     text = _clean(llm.chat(msgs, temperature=0.2, max_tokens=1100, mock=mock))
