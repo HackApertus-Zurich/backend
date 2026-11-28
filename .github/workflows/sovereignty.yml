@@ -20,3 +20,8 @@ jobs:
       - name: red-team accuracy on the committed backtest scores
         run: |
           for f in $(ls outputs/backtest_v*_scores.csv 2>/dev/null); do echo "$f"; python scripts/redteam.py "$f"; done
+      - name: eval gate (held-out Q3 recall, cross-quarter F2) on committed scores
+        run: |
+          if [ -f outputs/backtest_v4_scores.csv ] && [ -f outputs/q3_holdout_scores.csv ]; then
+            python scripts/ci_eval_gate.py --scores outputs/backtest_v4_scores.csv --q3 outputs/q3_holdout_scores.csv
+          fi

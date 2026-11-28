@@ -347,6 +347,22 @@ def override(chamber: str, rest: str, body: Override):
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/queue")
+def review_queue(start: str = "2026-04-01", end: str = "2026-06-30", n_uncertain: int = 20, low_share: float = 0.02):
+    """Active-learning queue: high tier + most uncertain + seeded random sample of the low tier, with counts per source."""
+    from . import queue
+
+    return queue.build(start, end, get_store(), n_uncertain=n_uncertain, low_share=low_share)
+
+
+@app.get("/api/miss-rate")
+def miss_rate(start: str = "2026-04-01", end: str = "2026-06-30"):
+    """Estimated relevant rulings left in the low tier, from labels on the random low-tier sample."""
+    from . import queue
+
+    return queue.miss_rate(start, end, get_store())
+
+
 @app.get("/api/labels")
 def get_labels():
     """Positive and confirmed-negative labels (Suva list + lawyer decisions) with counts per label and source."""

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" font-family="sans-serif" font-size="11">
+<rect x="40" y="40" width="320" height="320" fill="none" stroke="#999"/>
+<line x1="40" y1="360" x2="360" y2="40" stroke="#bbb" stroke-dasharray="4"/>
+<text x="200.0" y="392" text-anchor="middle">predicted probability</text>
+<text x="12" y="200.0" transform="rotate(-90 12 200.0)" text-anchor="middle">observed share listed</text>
+<polyline fill="none" stroke="#2B6F8E" stroke-width="2" points="40,359 120,344 147,253 200,360 280,237 300,164 360,200"/>
+<circle cx="40" cy="359" r="8.0" fill="#2B6F8E"/>
+<circle cx="120" cy="344" r="3.1" fill="#2B6F8E"/>
+<circle cx="147" cy="253" r="3.0" fill="#2B6F8E"/>
+<circle cx="200" cy="360" r="2.4" fill="#2B6F8E"/>
+<circle cx="280" cy="237" r="2.9" fill="#2B6F8E"/>
+<circle cx="300" cy="164" r="3.1" fill="#2B6F8E"/>
+<circle cx="360" cy="200" r="2.4" fill="#2B6F8E"/>
+<text x="48" y="56" fill="#2B6F8E">Q4/2025->Q1/2026</text>
+<polyline fill="none" stroke="#C8553D" stroke-width="2" points="40,360 89,313 133,164 227,120 264,147"/>
+<circle cx="40" cy="360" r="8.0" fill="#C8553D"/>
+<circle cx="89" cy="313" r="3.7" fill="#C8553D"/>
+<circle cx="133" cy="164" r="3.1" fill="#C8553D"/>
+<circle cx="227" cy="120" r="2.7" fill="#C8553D"/>
+<circle cx="264" cy="147" r="2.4" fill="#C8553D"/>
+<text x="48" y="70" fill="#C8553D">Q1/2026->Q4/2025</text>
+</svg>

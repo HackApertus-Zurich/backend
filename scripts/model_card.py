@@ -88,8 +88,9 @@ def main(argv=None) -> int:
                  f"- Leave-one-quarter-out held-out F2: fit Q4 → Q1 {_f(l.get('fit_Q4_test_Q1', {}).get('f2_heldout'))} "
                  f"{l.get('fit_Q4_test_Q1', {}).get('ci95')}, fit Q1 → Q4 {_f(l.get('fit_Q1_test_Q4', {}).get('f2_heldout'))} "
                  f"{l.get('fit_Q1_test_Q4', {}).get('ci95')}; mean {_f(l.get('mean_f2_heldout'))}.",
-                 f"- Chosen threshold {cut.get('chosen', {}).get('threshold')} (mean per-quarter F2 {_f(cut.get('chosen', {}).get('mean_f2'))}, "
-                 f"Q3 recall {_f(cut.get('chosen', {}).get('recall_q3'))}, floor {cut.get('recall_floor_q3')}); Q2 list size {cut.get('q2_list_size')}.", ""]
+                 f"- Best threshold under the Q3 recall floor: {cut.get('chosen', {}).get('threshold')} (mean per-quarter F2 {_f(cut.get('chosen', {}).get('mean_f2'))}, "
+                 f"Q3 recall {_f(cut.get('chosen', {}).get('recall_q3'))}, floor {cut.get('recall_floor_q3')}); Q2 list size {cut.get('q2_list_size')}. "
+                 f"The app default stays {DEFAULT_THRESHOLDS['high']} until the team changes it.", ""]
     if win:
         e = win.get("expected_f2", {})
         card += ["## Date window (scripts/window_union.py)",
