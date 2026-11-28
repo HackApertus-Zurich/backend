@@ -1,14 +1,33 @@
 # iudicatum · Backend
 
-**Find the Federal Supreme Court rulings that matter to Suva, and draft their summaries in German and French, with Apertus.**
+**Find the Federal Supreme Court rulings that matter to an accident insurer, and draft their summaries in German and French, with the open Swiss LLM Apertus.**
 
-Hack Apertus Zurich 2026 · Challenge partner: **Suva** · *Identification of relevant Federal Court judgements and preparation of a legal summary*
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](requirements.txt)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Model: Apertus v1.5](https://img.shields.io/badge/model-Apertus%20v1.5-D52B1E.svg)](https://huggingface.co/swiss-ai/Apertus-v1.5-70B)
+[![Docker](https://img.shields.io/badge/docker-compose-2496ED.svg?logo=docker&logoColor=white)](docker-compose.yml)
+[![Deploy](https://github.com/HackApertus-Zurich/backend/actions/workflows/deploy.yml/badge.svg)](https://github.com/HackApertus-Zurich/backend/actions/workflows/deploy.yml)
+[![Sovereignty and tests](https://github.com/HackApertus-Zurich/backend/actions/workflows/sovereignty.yml/badge.svg)](https://github.com/HackApertus-Zurich/backend/actions/workflows/sovereignty.yml)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Live app](https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io) · [Frontend repo](https://github.com/HackApertus-Zurich/frontend) · [Technical report](technical_report.md) · [Model card](docs/MODEL_CARD.md) · [Challenge](challenge_description.md)
+[Live demo](https://iudicatum.whiteisland-2c7c3ee1.switzerlandnorth.azurecontainerapps.io) · [Frontend](https://github.com/HackApertus-Zurich/frontend) · [Technical report](technical_report.md) · [Model card](docs/MODEL_CARD.md) · [Contributing](CONTRIBUTING.md)
 
 ![Triage: the Q2 2026 hit list, sorted by relevance score](docs/screenshots/triage.jpg)
 
-This repository holds the pipeline and the API behind iudicatum (internal name: *Urteilsradar*, which is still the Python package name). It crawls every ruling the Federal Supreme Court decided in a quarter, scores each one for relevance to Suva's accident-insurance lawyers, explains the score with verbatim quotes, and writes German and French summaries in Suva's house style. Lawyers review the results in the web app from the [frontend repo](https://github.com/HackApertus-Zurich/frontend).
+iudicatum is an open-source pipeline and API that reads every ruling the Swiss Federal Supreme Court decides in a quarter, scores each one for relevance to accident insurance, explains the score with verbatim quotes, and writes German and French summaries in a house style learned from examples. Lawyers review everything in the web app from the [frontend repo](https://github.com/HackApertus-Zurich/frontend). It runs entirely on [Apertus](https://huggingface.co/swiss-ai/Apertus-v1.5-70B), the open Swiss LLM, and can run on-premise or air-gapped.
+
+It started as the Suva challenge at [Hack Apertus](https://hackapertus.ch/) Zurich 2026 (internal name *Urteilsradar*, which is still the Python package name).
+
+## Quick start
+
+```bash
+git clone https://github.com/HackApertus-Zurich/backend.git && cd backend
+cp .env.example .env            # optional: add LLM_API_KEY for live model calls
+docker compose up --build       # web app on http://localhost:3000, API on http://localhost:8000/docs
+```
+
+The repository ships a snapshot of real data (every ruling decided Q4 2025 to Q2 2026 with scores and summaries), so you see results immediately, even without a key. More options in [Run it locally](#run-it-locally).
 
 ---
 
@@ -28,6 +47,9 @@ This repository holds the pipeline and the API behind iudicatum (internal name: 
 - [Deployment and CI/CD](#deployment-and-cicd)
 - [Project structure](#project-structure)
 - [Limitations](#limitations)
+- [Contributing](#contributing)
+- [Acknowledgements](#acknowledgements)
+- [Citation](#citation)
 - [Hack Apertus submission](#hack-apertus-submission)
 - [License](#license)
 
@@ -35,7 +57,7 @@ This repository holds the pipeline and the API behind iudicatum (internal name: 
 
 ## The problem
 
-Every quarter the Federal Supreme Court publishes about 2,000 rulings. Suva's lawyers read through them to find the few dozen that matter for accident insurance, then write a short summary of each in German and in French. That first pass is slow and repetitive, and a missed ruling costs far more than one extra ruling read.
+Every quarter the Swiss Federal Supreme Court publishes about 2,000 rulings. Lawyers at Suva, Switzerland's largest accident insurer, read through them to find the few dozen that matter for accident insurance, then write a short summary of each in German and in French. That first pass is slow and repetitive, and a missed ruling costs far more than one extra ruling read.
 
 ## What it does
 
@@ -281,20 +303,42 @@ The same containers run unchanged on-premise or air-gapped: point `LLM_BASE_URL`
 - Italian rulings are summarised in German and French without translating the source first.
 - Suva's list files rulings by decision date, while the challenge text says "published". Both hit lists are produced.
 
+## Contributing
+
+Contributions are welcome: bug reports, better prompts, new evaluation data, support for more courts or languages. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short:
+
+1. Open an issue to discuss larger changes.
+2. Work on a branch and open a pull request into `main`. Never push to `main` directly: it deploys to production.
+3. Run `python -m pytest tests -q` before you push. CI also runs the sovereignty check, which rejects closed model APIs in app code, and an eval gate on held-out recall.
+
+Everyone taking part is expected to follow the [Contributor Covenant Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Please report security issues privately through [GitHub security advisories](https://github.com/HackApertus-Zurich/backend/security/advisories/new), not in public issues.
+
+## Acknowledgements
+
+- [Suva](https://www.suva.ch/) for the challenge, the example summaries, the style guidance and the labelled list of relevant rulings.
+- [Hack Apertus](https://hackapertus.ch/) for organising the hackathon.
+- The [Swiss AI Initiative](https://www.swiss-ai.org/) (EPFL, ETH Zurich, CSCS) for [Apertus](https://huggingface.co/swiss-ai/Apertus-v1.5-70B), and CSCS with the Keera gateway for inference during the event.
+- [entscheidsuche.ch](https://entscheidsuche.ch/) for open data of Swiss court decisions, and the [Swiss Federal Supreme Court](https://www.bger.ch/) for publishing its case law.
+- [OpenCaseLaw](https://huggingface.co/datasets/voilaj/swiss-caselaw) (CC0) for the Q3 2025 holdout texts.
+
+## Citation
+
+If you use iudicatum in research, please cite it:
+
+```bibtex
+@software{iudicatum_2026,
+  title  = {iudicatum: relevance triage and bilingual summaries of Swiss Federal Supreme Court rulings with Apertus},
+  author = {{iudicatum contributors}},
+  year   = {2026},
+  url    = {https://github.com/HackApertus-Zurich/backend},
+  note   = {Hack Apertus Zurich 2026, Suva challenge}
+}
+```
+
 ## Hack Apertus submission
 
-Built at [Hack Apertus](https://hackapertus.ch/) Zurich on the Apertus v1.5 model family, following the [HackApertus T&C](https://hackapertus.ch/terms-and-conditions) and the [model and challenge requirements](https://hackapertus.notion.site/zurich-challenges-model-requirements).
-
-| Path | What it is |
-| --- | --- |
-| `README.md` | This overview |
-| `technical_report.md` | Architecture, evaluation, limitations |
-| `challenge_description.md` | The full challenge description and deliverables |
-| `LICENSE` | Apache-2.0 |
-| `src/` | The code |
-
-The required environment variables are `LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY` (see [Configuration](#configuration)).
+Built at [Hack Apertus](https://hackapertus.ch/) Zurich on the Apertus v1.5 model family, following the [HackApertus T&C](https://hackapertus.ch/terms-and-conditions) and the [model and challenge requirements](https://hackapertus.notion.site/zurich-challenges-model-requirements). The template layout is kept: `README.md`, `technical_report.md`, [`challenge_description.md`](challenge_description.md), `LICENSE` and `src/`, with the required variables `LLM_NAME`, `LLM_BASE_URL` and `LLM_API_KEY`.
 
 ## License
 
-Code under the [Apache License 2.0](LICENSE). All Hack Apertus projects are open source, see section 6 of the [terms and conditions](https://hackapertus.ch/terms-and-conditions). Federal Supreme Court rulings are public decisions, anonymised by the court.
+The code is released under the [Apache License 2.0](LICENSE). Federal Supreme Court rulings are public decisions, anonymised by the court. Example summaries in `judgements/` were provided by Suva for the challenge.
