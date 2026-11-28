@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results.** Relevance on a held-out quarter never used for tuning (Q3 2025, 23 Suva rulings): recall **0.70** [0.49–0.84] for the high tier and 0.91 with the moderate tier; the pre-filter keeps 23 of 23. On the Q4 2025 + Q1 2026 list we tuned on: recall 0.86 in-sample, but F2 0.63 when fitted on one quarter and tested on the other, which is the honest in-period number (section 6, with 95% intervals and an ablation). Summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
+**Headline results.** Relevance on a held-out quarter never used for tuning (Q3 2025, 23 Suva rulings): recall **0.70** [0.49–0.84] for the high tier and 0.91 with the moderate tier; the pre-filter keeps 23 of 23. On the Q4 2025 + Q1 2026 list we tuned on: recall 0.86 in-sample, but F2 0.63 when fitted on one quarter and tested on the other, which is the honest in-period number, and 0.64 once the prompt's topic list is also re-distilled from the training quarter only (section 6, with 95% intervals and an ablation). A second, independent Apertus run of the held-out quarter gives 0.74: one ruling sits right at the cutoff. Summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
 
 ## 2. Architecture
 
@@ -91,9 +91,10 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 ## 4. Use of Apertus
 
-- **Model:** `apertus-v1-5-70b` for triage, summaries and verification fixes; all reported numbers use 70B. `apertus-v1-5-8b` can be set for cheaper bulk triage (`LLM_TRIAGE_NAME`), not evaluated.
+- **Model:** `apertus-v1-5-70b` for triage, summaries and verification fixes; all reported numbers use 70B. `apertus-v1-5-8b` can be set for cheaper bulk triage (`LLM_TRIAGE_NAME`). Evaluated as an ablation only: recall 0.67 / F2 0.63 on Q4 2025 + Q1 2026 (70B: 0.88 / 0.68) and 0.65 on held-out Q3, so 70B stays the default.
 - **How it is used:** inference with structured JSON output (triage), few-shot style transfer (summaries), map-reduce extraction for long rulings, LLM-as-judge for evaluation.
 - **Where it runs:** hosted endpoint, CSCS via the Keera gateway (`https://gateway.keera.ch/api/v1`, OpenAI-compatible, 262k-token context).
+- **Other models:** none at runtime. Similarity is BM25 (no neural model). A runtime allow-list in `llm.py` refuses any host except `LLM_BASE_URL`, and CI greps the code for closed model APIs. **Development only**, never called by the app: AI coding assistants (Claude Code) were used to write code, run the evaluations and draft documentation.
 - **Prompts:** in `src/prompts/` (triage rubric, DE and FR style guides, 45-term DE/FR glossary), editable in the UI. Temperature 0 for triage, 0.2 for summaries. All responses are cached in SQLite by a hash of model and messages, so reruns reproduce results.
 
 ## 5. Data
@@ -129,6 +130,22 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 
 *Held-out result.* On Q3 2025 the shipped blend finds 16 of 23 in the high tier (recall 0.70, flagging 78 of 1,749 rulings) and 21 of 23 with the moderate tier. That is lower than in-sample (0.86) and in line with cross-quarter (0.71): the tuning gain did not carry over, but the pipeline did not collapse either. F2 on Q3 is 0.47 [0.34–0.59], a lower bound since only summarised rulings are labelled.
 
+*Run-to-run variation.* A second, independent scoring of the held-out quarter (`scripts/eval_harness.py`, same prompts, Apertus 70B, temperature 0) finds 17 of 23 (recall 0.74 [0.55–0.90], recall@30 0.44; 0.87 at cutoff 54). The one difference is 8C_241/2025, an IV ruling scored 57.0 in one run and 64.6 in the other. We report the lower number as the headline and treat ±1 ruling at the cutoff as the noise level of a single run.
+
+*Prompt leakage, measured.* The relevance prompt's topic list was distilled from all 60 Q4/Q1 picks. Re-distilling it from one quarter only and testing on the other gives a mean held-out F2 of 0.637, against 0.657 with the shipped prompt and the same cutoff procedure (`outputs/eval_leakage_control.json`). Ranking quality is unchanged (AP 0.515 vs 0.506 on Q1), but scores come out lower, so recall at a fixed cutoff drops. The honest cross-quarter F2 is therefore about 0.64.
+
+*Tried and not shipped.* Each was tested leave-one-quarter-out or on held-out Q3; none beat the fixed blend by more than its interval.
+
+| Idea | Result | Decision |
+| --- | --- | --- |
+| Second rubric (B), all 1,723 gated rulings | Recall 0.90 but F2 0.60, AP 0.32 (rubric A: 0.88 / 0.68 / 0.56); Spearman A–B 0.39 | Not shipped: "A ≥ 64 or B ≥ 70" is no better than A at cutoff 54 |
+| Learned combiner (logistic regression, Elkan–Noto for positive-only labels) | Mean held-out F2 0.674 vs 0.647 fixed; intervals overlap; with rubric B it over-fits (0.604) | Fixed weights kept until there are more labels |
+| Self-consistency, 5 runs at T = 0.7 on 417 borderline rulings | Spread does not separate wrong from right tiers (mean sd 9.8 vs 10.9) | Edge flag off by default (`SC_EDGE_SD`) |
+| Calibrated probability (isotonic, fit on one quarter) | Brier 0.012 vs 0.015 base rate, 0.025 raw score | Score shown as a ranking, not a probability |
+| Lower cutoff | Q3 recall floor 0.90 needs cutoff 44 (mean F2 0.63, Q2 list 124); between 52 and 64 F2 is flat (≈ 0.685) | App default stays 64; 54 is the candidate if Suva prefers recall |
+
+*Robustness and regression.* A red-team set of 51 edge cases from the labelled quarters (`tests/redteam/`) scores 0.94 (IV rulings with UVG impact 0.92, Suva named only in passing 0.80; 8B: 0.86). CI fails when held-out Q3 recall or cross-quarter F2 drops below the 95% lower bound of this baseline (`scripts/ci_eval_gate.py`). In production, a review queue mixes the high tier, the most uncertain rulings and a seeded 2% random sample of the low tier; lawyers' labels on that sample give a miss-rate estimate with a Wilson interval (`/api/miss-rate`).
+
 *Does each part earn its weight?* On the held-out quarter the blend beats both parts: recall 0.70 against 0.65 (Apertus only) and 0.61 (rules only), and average precision 0.35 against 0.21 and 0.29. In-sample the order is the same (AP 0.55, 0.41, 0.51). Apertus alone separates well (median 82 for listed rulings, 0 for the rest of the gate) but gives the same 82.3 to 68 unlisted rulings, so it ranks poorly within the top (Q3 recall@30 0.17); the rule score breaks these ties. The similarity part adds nothing measurable: almost every gated ruling reaches the cap of 100, so its 0.10 weight is effectively a constant. The intervals overlap everywhere, so with 23 held-out positives these differences are indicative, not significant.
 
 **Where it fails and why.** Shipped setting: the 8 in-sample misses, the 7 held-out misses and the 83 unlisted in-sample rulings above the cutoff. The same two causes explain the misses in both periods (`outputs/honest_eval/errors.tsv`):
@@ -143,7 +160,7 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 
 We did not tune on these findings, because that would make the 60 in-sample rulings even less useful as a test. The obvious next steps (a weak-IV rule boost, a penalty for "confirms settled case law") should be checked on a new quarter, not on Q4/Q1 or on Q3, which is now our test set.
 
-**Two readings of "Q2 2026".** Suva's list files rulings by decision date, so our main list is *decided* 1 April to 30 June 2026 (2,096 rulings, 82 high, 42 moderate). The brief can also be read as *published* in that period. Using the court's own daily lists (2,011 rulings), the same scores give 84 high and 44 moderate; 61 high rulings are in both lists, 23 only in the published one (mostly decided in Q1 and published in April) and 21 only in the decided one (published after June). Both lists are in `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt`.
+**Two readings of "Q2 2026".** Suva's list files rulings by decision date, so our main list is *decided* 1 April to 30 June 2026 (2,096 rulings, 82 high, 42 moderate). The brief can also be read as *published* in that period. Using the court's own daily lists (2,011 rulings), the same scores give 84 high and 44 moderate; 61 high rulings are in both lists, 23 only in the published one (mostly decided in Q1 and published in April) and 21 only in the decided one (published after June). Both lists are in `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt`. Suva's own list supports the decision-date reading: of the 533 rulings published April–June but decided earlier, 26 score high, and 11 of those 26 are already on Suva's Q1 list. If Suva labels by decision date, the expected F2 is 0.634 for our list against 0.565 for the union of both windows.
 
 **Summaries.** Leave-one-out on Suva rulings we could crawl, the same test for both languages: we generate DE and FR summaries without the ruling's own Suva summary among the examples and compare.
 
@@ -154,7 +171,7 @@ We did not tune on these findings, because that would make the 60 in-sample ruli
 
 Judge: Apertus 70B compares each of our summaries with Suva's own summary of the same ruling (held out of the examples), with every criterion defined (rubric v2). The first rubric left "citations" undefined and gave 2.6 (DE) and 3.1 (FR) at random, e.g. 0 for a summary with five correct considerations. We therefore also measure citations deterministically: the share of the articles, considerations and BGE in Suva's summary that ours also cite, and whether every citation exists in the ruling (100%). Giving the model the key references from the ruling (v4) raised this to 57% in German; in French it cost facts and style, so French keeps v3. Terminology scores 4.5 (DE) and 4.6 (FR). ROUGE-L is low by design: our texts are written from the ruling, not paraphrased from Suva's. Our summaries are longer than Suva's (×1.4 DE, ×1.7 FR) even with word targets and a shortening round.
 
-**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 82 rated high (the hit list, sorted by score), 42 moderate; DE + FR summaries for 43 rulings. The earlier 80-ruling list (before the wider gate) is kept in `outputs/fallback_v1/`. The list by publication date is above.
+**Q2 2026 result.** 2,096 rulings decided 1 April to 30 June 2026; 82 rated high (the hit list, sorted by score), 42 moderate; DE + FR summaries for 43 rulings. The earlier 80-ruling list (before the wider gate) is kept in `outputs/fallback_v1/`. The independent re-run above lists 84 (`outputs/hits_v4_*`), 77 of them shared with the submitted 82; the differences are rulings within a few points of the cutoff. The list by publication date is above.
 
 ## 7. Limitations
 
@@ -178,6 +195,7 @@ python -m urteilsradar eval-summaries --n 8
 bash ../scripts/heldout_q3.sh               # held-out Q3 2025 with Apertus (~380 calls, on a copy of the data snapshot)
 cd .. && python -m pytest tests -q         # gate, audit, drift, sovereignty and label tests
 python scripts/eval_harness.py <scores.csv> --cutoff 64   # same metrics for any pipeline's scores (e.g. the teammate's)
+python scripts/ci_eval_gate.py --scores outputs/backtest_v4_scores.csv --q3 outputs/q3_holdout_scores.csv   # CI regression gate
 ```
 
 Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt` (both readings of Q2), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/honest_eval/` (evaluation and `errors.tsv`), `outputs/summary_eval.json`.
