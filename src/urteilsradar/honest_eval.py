@@ -112,7 +112,10 @@ def _rows(store: Store, start: str, end: str) -> dict[str, dict]:
 
 def score(t: dict, w: dict) -> float:
     f = t.get("features") or {}
-    return combine(t.get("llm_score"), f.get("feature_score") or 0.0, f.get("sim_score") or 0.0, bool(t.get("prefilter_pass")), w)
+    fs, sim, ok = f.get("feature_score") or 0.0, f.get("sim_score") or 0.0, bool(t.get("prefilter_pass"))
+    if not w["llm"]:  # model-free ablations: never route through the "no model answer" fallback of combine()
+        return min(fs, 20.0) if not ok else w["features"] * fs + w["similarity"] * sim
+    return combine(t.get("llm_score"), fs, sim, ok, w)
 
 
 def predict(rows: dict, w: dict, cut: float) -> set[str]:

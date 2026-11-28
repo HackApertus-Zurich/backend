@@ -13,7 +13,7 @@ numbers say.
 
 Suva's lawyers read every new Federal Supreme Court ruling to find the few that matter for accident insurance, then write a summary in German and French. Urteilsradar does that first pass. It crawls the rulings decided in a quarter (Suva files rulings by decision date; Q2 2026 = decided 1 April to 30 June 2026), scores every one for relevance to Suva with a reason and quotes from the ruling, sorts them into three tiers, and writes German and French summaries in Suva's house style. Each language is written separately from the ruling, not translated. Lawyers review everything in a web app, where they correct relevance, edit and approve summaries, and every correction is fed back into the system. Everything runs on Apertus v1.5 through an OpenAI-compatible endpoint, with a local SQLite store and no other external service.
 
-**Headline results.** Relevance on a held-out quarter never used for tuning (Q3 2025, 23 Suva rulings): full-blend recall *pending the Apertus run* (`scripts/heldout_q3.sh`); rules alone already reach 0.70 [0.49–0.84] and the pre-filter keeps 23 of 23. On the Q4 2025 + Q1 2026 list we tuned on: recall 0.86 in-sample, but F2 0.63 when fitted on one quarter and tested on the other, which is the honest in-period number (section 6, with 95% intervals and an ablation). Summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
+**Headline results.** Relevance on a held-out quarter never used for tuning (Q3 2025, 23 Suva rulings): recall **0.70** [0.49–0.84] for the high tier and 0.91 with the moderate tier; the pre-filter keeps 23 of 23. On the Q4 2025 + Q1 2026 list we tuned on: recall 0.86 in-sample, but F2 0.63 when fitted on one quarter and tested on the other, which is the honest in-period number (section 6, with 95% intervals and an ablation). Summaries: judge scores 4.0 to 4.6 of 5 for facts, holding and citations in both languages, 3.5 for style (section 6).
 
 ## 2. Architecture
 
@@ -115,9 +115,9 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 
 | Configuration | In-sample recall | In-sample F2 | Cross-quarter recall | Cross-quarter F2 | **Held-out Q3 recall** | Q3 recall@30 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Full blend (shipped)** | 0.86 [0.75–0.93] | 0.69 [0.61–0.76] | 0.71 [0.58–0.81] | 0.63 [0.53–0.71] | pending (needs key) | pending |
-| Apertus only | 0.84 [0.73–0.92] | 0.68 [0.61–0.75] | 0.84 [0.73–0.92] | 0.63 [0.56–0.70] | pending (needs key) | pending |
-| Rules only | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.70 [0.49–0.84] | 0.48 |
+| **Full blend (shipped)** | 0.86 [0.75–0.93] | 0.69 [0.61–0.76] | 0.71 [0.58–0.81] | 0.63 [0.53–0.71] | **0.70 [0.49–0.84]** | 0.43 |
+| Apertus only | 0.84 [0.73–0.92] | 0.68 [0.61–0.75] | 0.84 [0.73–0.92] | 0.63 [0.56–0.70] | 0.65 [0.45–0.81] | 0.17 |
+| Rules only | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.61 [0.41–0.78] | 0.48 |
 | Rules + similarity (no model) | 0.72 [0.60–0.82] | 0.64 [0.54–0.72] | 0.81 [0.69–0.89] | 0.60 [0.52–0.67] | 0.61 [0.41–0.78] | 0.48 |
 | Pre-filter (gate) | 1.00 (58/58) | 0.34 | | | 1.00 (23/23) | |
 
@@ -125,19 +125,21 @@ All intervals are 95%: Wilson for recall, bootstrap over rulings for F2. With 23
 
 *How to read it.* The honest in-period number is cross-quarter: F2 0.63 for the blend. Its recall drops to 0.71 because re-fitting weights on 27–31 positives over-fits (the two folds pick 0.70/0.10/0.20 and 0.40/0.30/0.30); with the shipped weights fixed and only the cutoff re-fitted, recall is 0.84 [0.73–0.92], F2 0.66. The held-out quarter is the headline because nothing was tuned on it. Its precision is only a lower bound: Suva summarises roughly half of the rulings it lists (31 of 58 in Q4/Q1), so unlabelled true positives count as false positives. Recall on the summarised subset in-sample is 0.87, close to the full list (0.86), so summarised rulings are not markedly easier to find.
 
-*Does each part earn its weight?* Rules alone give stable but lower recall (0.70–0.72 everywhere). Apertus adds about 12 recall points in-sample and cross-quarter. The blend is the best ranking: average precision 0.55 against 0.51 (rules) and 0.41 (Apertus only), and recall@30 per quarter 0.62 against 0.52 and 0.43. Apertus alone separates well (median 82 for listed rulings, 0 for the rest of the gate) but gives the same 82.3 to 68 unlisted rulings, so it cannot rank within the top; the rule and similarity parts break these ties.
+*Held-out result.* On Q3 2025 the shipped blend finds 16 of 23 in the high tier (recall 0.70, flagging 78 of 1,749 rulings) and 21 of 23 with the moderate tier. That is lower than in-sample (0.86) and in line with cross-quarter (0.71): the tuning gain did not carry over, but the pipeline did not collapse either. F2 on Q3 is 0.47 [0.34–0.59], a lower bound since only summarised rulings are labelled.
 
-**Where it fails and why.** Shipped setting, 8 in-sample misses and the 83 unlisted rulings above the cutoff (`outputs/honest_eval/errors.tsv`):
+*Does each part earn its weight?* On the held-out quarter the blend beats both parts: recall 0.70 against 0.65 (Apertus only) and 0.61 (rules only), and average precision 0.35 against 0.21 and 0.29. In-sample the order is the same (AP 0.55, 0.41, 0.51). Apertus alone separates well (median 82 for listed rulings, 0 for the rest of the gate) but gives the same 82.3 to 68 unlisted rulings, so it ranks poorly within the top (Q3 recall@30 0.17); the rule score breaks these ties. The similarity part adds nothing measurable: almost every gated ruling reaches the cap of 100, so its 0.10 weight is effectively a constant. The intervals overlap everywhere, so with 23 held-out positives these differences are indicative, not significant.
+
+**Where it fails and why.** Shipped setting: the 8 in-sample misses, the 7 held-out misses and the 83 unlisted in-sample rulings above the cutoff. The same two causes explain the misses in both periods (`outputs/honest_eval/errors.tsv`):
 
 | Root cause | Cases | What happens |
 | --- | --- | --- |
-| IV rulings without accident vocabulary | 5 of 8 misses (8C_272, 8C_314, 8C_535/2024, 9C_690, 9C_145); 6 of 7 rules-only misses on held-out Q3 | Suva lists invalidity-insurance rulings on evidence, income comparison or helplessness because the ATSG rules also apply to UVG. Rule score 19–41, so even a fair model score (50–67) ends below 64. |
-| General procedural points | 3 of 8 (8C_368 and 8C_231 on objections, 9C_65 on denial of justice, Italian) | The rubric marks procedural rulings as low unless they settle an insurer-wide question; the model does not see that these do. |
-| Just below the cutoff | 4 of 8 at 58.8–63.8; 7 of 8 in the moderate tier | High + moderate recall is 0.98: lawyers who also read the moderate tier miss one ruling. |
+| IV rulings without accident vocabulary | 5 of 8 misses (8C_272, 8C_314, 8C_535/2024, 9C_690, 9C_145); held-out Q3: 4 of 7 (8C_145, 8C_184, 8C_241, 9C_581) plus one VVG daily-allowance ruling (4A_106) | Suva lists invalidity-insurance rulings on evidence, income comparison or helplessness because the ATSG rules also apply to UVG. Rule score 19–41, so even a fair model score (50–67) ends below 64. |
+| General procedural points | 3 of 8 (8C_368 and 8C_231 on objections, 9C_65 on denial of justice, Italian); held-out: 8C_318 (late objection), 8C_455 (late appeal, scored 0 by rules and model) | The rubric marks procedural rulings as low unless they settle an insurer-wide question; the model does not see that these do. |
+| Just below the cutoff | 4 of 8 at 58.8–63.8; 7 of 8 in the moderate tier; held-out: 5 of 7 in the moderate tier | High + moderate recall is 0.98: lawyers who also read the moderate tier miss one ruling. |
 | Settled case law applied again | 45 of 83 false positives (54%) vs 14 of 50 true positives (28%) have a reason starting "The ruling confirms ..." | Typical: Suva is a party, causality or evidential value of internal medical reports, no new principle. The model notices it but still scores 80–85. |
 | Labels are incomplete | 8C_458/2025: counted as a false positive, but Suva wrote a summary of it | Positive-unlabelled data: precision is understated. |
 
-We did not tune on these findings, because that would make the 60 in-sample rulings even less useful as a test. The obvious next steps (a weak-IV rule boost, a penalty for "confirms settled case law") should be checked on Q3 or later quarters, not on Q4/Q1.
+We did not tune on these findings, because that would make the 60 in-sample rulings even less useful as a test. The obvious next steps (a weak-IV rule boost, a penalty for "confirms settled case law") should be checked on a new quarter, not on Q4/Q1 or on Q3, which is now our test set.
 
 **Two readings of "Q2 2026".** Suva's list files rulings by decision date, so our main list is *decided* 1 April to 30 June 2026 (2,096 rulings, 80 high, 39 moderate). The brief can also be read as *published* in that period. Using the court's own daily lists (2,011 rulings), the same scores give 83 high and 40 moderate; 60 high rulings are in both lists, 23 only in the published one (mostly decided in Q1 and published in April) and 20 only in the decided one (published after June). Both lists are in `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt`.
 
