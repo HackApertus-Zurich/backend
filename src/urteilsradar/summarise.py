@@ -132,6 +132,8 @@ def write(ruling: dict, lang: str, store: Store | None = None, tier: str = "high
         problems = []
         if report["missing_considerations"]:
             problems.append("Diese Erwägungen gibt es im Urteil nicht: " + ", ".join(report["missing_considerations"]))
+        if report.get("missing_dates"):
+            problems.append("Diese Daten stehen nicht im Urteil, prüfe sie am Sachverhalt: " + ", ".join(report["missing_dates"]) + ".")
         if report["outcome_conflict"]:
             problems.append(f"Das Ergebnis stimmt nicht mit dem Dispositiv überein ({', '.join(report['ruling_outcome'])}).")
         msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": "Korrigiere: " + " ".join(problems) + " Gib nur den korrigierten Text aus."}]

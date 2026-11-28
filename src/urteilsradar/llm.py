@@ -29,7 +29,7 @@ class LLMConfigError(LLMError):
 def _endpoint() -> str:
     base = settings.llm_base_url.rstrip("/")
     if not base:
-        raise LLMError("LLM_BASE_URL is not set. Copy .env.example to .env and fill in the Apertus endpoint.")
+        raise LLMConfigError("LLM_BASE_URL is not set. Copy .env.example to .env and fill in the Apertus endpoint.")
     if base.endswith("/chat/completions"):
         return base
     if not base.endswith("/v1"):

@@ -100,4 +100,8 @@ def passes(ruling: dict, f: dict | None = None) -> bool:
         return True
     if f["suva_party"] or f["field_hit"] or f["uvg_articles"]:
         return True
+    # Every disability-insurance (IV/AI) ruling goes to the model, whatever its wording: Suva follows IV case law
+    # on medical evidence, income comparison and work capacity, and keyword rules missed such rulings (9C_166/2025).
+    if f.get("iv_field"):
+        return True
     return f["chamber"] in SIDE_CHAMBERS and f["keyword_score"] >= 6
