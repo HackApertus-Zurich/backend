@@ -175,28 +175,150 @@ _store: Store | None = None
 SEED_DB = Path(__file__).resolve().parents[2] / "data" / "seed" / "urteilsradar.sqlite.gz"
 
 
+def _env_on(name: str, default: str = "0") -> bool:
+    import os
+    return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
+
+
+def _seed_sha() -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(SEED_DB, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _marker(target: Path) -> Path:
+    """Next to the database: the sha256 of the data snapshot it was restored from."""
+    return target.with_name(target.name + ".seed-sha256")
+
+
+def _read_marker(target: Path) -> str:
+    m = _marker(target)
+    return m.read_text(encoding="utf-8").strip() if m.exists() else ""
+
+
 def restore_seed_db() -> bool:
     """First start: unpack the bundled data snapshot (rulings Q4 2025 to Q2 2026, scores, summaries,
-    model-call cache) so the app shows real results without crawling or a model key. SEED_DB=0 skips it."""
+    model-call cache) so the app shows real results without crawling or a model key. SEED_DB=0 skips it.
+
+    SEED_AUTO_REPLACE=1 (set by the Azure deploy): when the bundled snapshot differs from the one the
+    database was restored from (a teammate pushed a new data/seed/), the current database is kept as
+    urteilsradar.sqlite.bak-<UTC time> and the new snapshot is unpacked in its place."""
     import gzip
     import os
     import shutil
 
     target = settings.db_path
-    if target.exists() or os.environ.get("SEED_DB", "1").strip() in ("0", "false", "no") or not SEED_DB.exists():
+    if not SEED_DB.exists() or not _env_on("SEED_DB", "1"):
         return False
+    sha = _seed_sha()
+    if target.exists():
+        if not _env_on("SEED_AUTO_REPLACE") or _read_marker(target) == sha:
+            return False
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        bak = target.with_name(f"{target.name}.bak-{stamp}")
+        os.replace(target, bak)
+        for suffix in ("-journal", "-wal", "-shm"):
+            Path(str(target) + suffix).unlink(missing_ok=True)
+        print(f"new data snapshot {sha[:12]}: previous database kept as {bak.name}", flush=True)
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".sqlite.part")
     with gzip.open(SEED_DB, "rb") as src, open(tmp, "wb") as dst:
         shutil.copyfileobj(src, dst, 1 << 20)
     tmp.replace(target)
-    print(f"restored data snapshot {SEED_DB.name} -> {target}", flush=True)
+    _marker(target).write_text(sha + "\n", encoding="utf-8")
+    print(f"restored data snapshot {SEED_DB.name} ({sha[:12]}) -> {target}", flush=True)
     return True
+
+
+# ---- working copy on local disk -------------------------------------------------------------------
+# SQLite on a network share (Azure Files) is very slow for full-table reads: one /api/kpi call took
+# 50-80 s on the 120 MB snapshot and held the store lock, so every other request queued behind it.
+# LOCAL_DB_DIR=/some/local/dir: copy the database there on start, work on the copy, and write it back
+# to DATA_DIR every DB_SYNC_SECONDS (default 60) when something changed, and on exit.
+
+def _working_copy(target: Path) -> Path:
+    import os
+    import shutil
+
+    local_dir = os.environ.get("LOCAL_DB_DIR", "").strip()
+    if not local_dir:
+        return target
+    local = Path(local_dir) / target.name
+    local.parent.mkdir(parents=True, exist_ok=True)
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        Path(str(local) + suffix).unlink(missing_ok=True)
+    if target.exists():
+        tmp = local.with_name(local.name + ".part")
+        shutil.copyfile(target, tmp)
+        tmp.replace(local)
+    print(f"database working copy: {target} -> {local}", flush=True)
+    return local
+
+
+def sync_to_share(store: Store, force: bool = False) -> bool:
+    """Write the local working copy back to DATA_DIR (atomic replace). Skipped when another container has
+    since restored a different snapshot there (redeploy overlap), so old data never overwrites new."""
+    import os
+    import shutil
+
+    target = settings.db_path
+    if store.path == target:
+        return False
+    if _read_marker(target) != store.seed_marker:
+        print("database sync skipped: a different data snapshot was restored meanwhile", flush=True)
+        return False
+    snap = store.path.with_name(store.path.name + ".sync")
+    with _lock:
+        changes = store.conn.total_changes
+        if changes == store.synced_changes and not force:
+            return False
+        dst = sqlite3.connect(snap)
+        try:
+            store.conn.backup(dst)
+        finally:
+            dst.close()
+        store.synced_changes = changes
+    part = target.with_name(target.name + ".part")
+    shutil.copyfile(snap, part)
+    os.replace(part, target)
+    snap.unlink(missing_ok=True)
+    return True
+
+
+def _start_sync(store: Store) -> None:
+    import atexit
+    import os
+    import time
+
+    every = max(10, int(os.environ.get("DB_SYNC_SECONDS", "60") or 60))
+
+    def safe_sync():
+        try:
+            sync_to_share(store)
+        except Exception as e:  # noqa: BLE001  keep serving; the next round retries
+            print(f"database sync failed: {e}", flush=True)
+
+    def loop():
+        while True:
+            time.sleep(every)
+            safe_sync()
+
+    threading.Thread(target=loop, daemon=True, name="db-sync").start()
+    atexit.register(safe_sync)
 
 
 def get_store() -> Store:
     global _store
     if _store is None:
         restore_seed_db()
-        _store = Store()
+        target = settings.db_path
+        path = _working_copy(target)
+        _store = Store(path)
+        _store.seed_marker = _read_marker(target)
+        _store.synced_changes = _store.conn.total_changes
+        if path != target:
+            _start_sync(_store)
     return _store

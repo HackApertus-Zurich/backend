@@ -42,11 +42,30 @@ az containerapp update -g zuri-apertus-rg -n urteilsradar-api --set-env-vars LLM
 
 Logs: `az containerapp logs show -g zuri-apertus-rg -n urteilsradar-api --follow`
 
+## Data snapshot and database on every deploy
+
+The deploy sets three env vars on the backend:
+
+- `LOCAL_DB_DIR=/tmp/urteilsradar-db`: on start the app copies `/mnt/data/urteilsradar.sqlite` to local
+  disk and works on that copy. It writes the copy back to the share every `DB_SYNC_SECONDS` (60) when
+  something changed, and on shutdown. Reason: SQLite reads straight from Azure Files were so slow
+  (50-80 s for `/api/kpi` on the 120 MB snapshot) that every request queued and the API timed out.
+- `SEED_AUTO_REPLACE=1`: next to the DB, `urteilsradar.sqlite.seed-sha256` records which
+  `data/seed/urteilsradar.sqlite.gz` it came from. If a push to `main` brings a different snapshot,
+  the new container renames the DB to `urteilsradar.sqlite.bak-<UTC time>` (kept on the share) and
+  unpacks the new snapshot. Reviews and edits made in the deployed app since the last snapshot are
+  in that backup, not in the new DB.
+- The health check waits for the new revision, then requires `/api/kpi` to show Q2 2026 rulings,
+  scores and Suva-listed cases. An empty database fails the deploy.
+
+To force a reseed without a new snapshot, delete `urteilsradar.sqlite.seed-sha256` on the file share
+(Portal → storage account `zuriapertussnnbi` → file share `urteilsradar-data`) and restart the revision.
+
 ## Limitations
 
-- **SQLite on Azure Files.** It works with one replica, `SQLITE_JOURNAL_MODE=DELETE` and the `nobrl`
-  mount option. During a redeploy or restart the old and new container overlap for about a minute
-  on the same DB file. Don't start jobs or change settings while a deploy is running. For
+- **SQLite with one replica.** The backend must stay at exactly 1 replica. During a redeploy the old
+  and new container overlap for about a minute; writes made in the old one in that minute can be lost.
+  The old container never overwrites a newer snapshot (it checks the marker before syncing). For
   production, use Azure Database for PostgreSQL behind `store.py`.
 - **Public, no login.** Anyone with the URL can start crawl, triage or summary jobs, which use model
   credits. Keep the URLs within the team and jury, or add Container Apps authentication / IP
