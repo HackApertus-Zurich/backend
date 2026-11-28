@@ -9,7 +9,7 @@ import AddRuling from "./views/AddRuling";
 import Detail from "./views/Detail";
 import Evaluation from "./views/Evaluation";
 import Settings from "./views/Settings";
-import Triage, { HistoricalTriage } from "./views/Triage";
+import Triage from "./views/Triage";
 import { DailyUpdate } from "./DailyUpdate";
 import "./styles.css";
 
@@ -134,24 +134,19 @@ export function TeamWorkspace({
           </div>
         </>
       )}
-      {page === "triage" && historical && (
-        <HistoricalTriage
-          caseId={caseId}
-          query={query}
-          sort={historicalSort}
-          status={historicalStatus}
-        />
-      )}
       {ready && (
         <>
-          {page === "triage" && !historical && (
+          {page === "triage" && (
             <Triage
-              key={JSON.stringify([caseId, query])}
+              key={JSON.stringify([historical, caseId, query, historicalStatus, historicalSort])}
               status={status}
               notify={notify}
               onOpen={openCase}
               caseId={caseId}
               query={query}
+              historical={historical}
+              historicalStatus={historicalStatus}
+              historicalSort={historicalSort}
             />
           )}
           {page === "intake" && <AddRuling notify={notify} onOpen={openCase} />}
