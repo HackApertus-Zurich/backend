@@ -162,7 +162,7 @@ Judge: Apertus 70B compares each of our summaries with Suva's own summary of the
 
 ## 8. Reproducibility
 
-Follow the README section "Run it": `cp .env.example .env`, add `LLM_API_KEY`, `docker compose up --build`; web app on http://localhost:3000, API on :8000. A demo database with every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache ships in `data/seed/` and is unpacked on first start, so no crawl is needed. Requirements are pinned. A wrong key or model name fails at once; timeouts, 429 and 5xx answers are retried with backoff.
+Follow the README section "Run it": `cp .env.example .env`, add `LLM_API_KEY`, `docker compose up --build`; web app on http://localhost:3000, API on :8000. A snapshot of our real data (every ruling decided Q4 2025 to Q2 2026 as crawled and scored, their summaries and the model-call cache) ships in `data/seed/` and is unpacked on first start, so no crawl is needed. With a key set, the first start also runs a live check: it fetches rulings published in the last 7 days, scores them with Apertus and summarises the relevant ones (`LIVE_CHECK_ON_START=0` turns this off). Requirements are pinned. A wrong key or model name fails at once; timeouts, 429 and 5xx answers are retried with backoff.
 
 ```bash
 cd src
@@ -171,7 +171,7 @@ python -m urteilsradar backtest             # Q4 2025 + Q1 2026 against Suva's l
 python -m urteilsradar.honest_eval report   # section 6: three settings, intervals, ablation, errors (no model calls)
 python -m urteilsradar run --skip-crawl     # Q2 2026: triage, top-30 summaries, export
 python -m urteilsradar eval-summaries --n 8
-bash ../scripts/heldout_q3.sh               # held-out Q3 2025 with Apertus (~270 calls, on a copy of the demo DB)
+bash ../scripts/heldout_q3.sh               # held-out Q3 2025 with Apertus (~270 calls, on a copy of the data snapshot)
 ```
 
 Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt` (both readings of Q2), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/honest_eval/` (evaluation and `errors.tsv`), `outputs/summary_eval.json`.
