@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ src/
 COPY judgements/ judgements/
 COPY outputs/ outputs/
+COPY data/seed/ data/seed/
 RUN mkdir -p data outputs
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=6 \
