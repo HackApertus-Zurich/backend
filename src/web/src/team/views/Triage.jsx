@@ -25,7 +25,11 @@ const Row = memo(function Row({ r, onOpen, highlighted = false, historical = fal
       <td className="c-case">
         <div className="case">
           <a
-            href={historical ? "/study" : `/study?caseId=${encodeURIComponent(r.case_id)}`}
+            href={
+              historical
+                ? "/study?dataset=reference"
+                : `/study?caseId=${encodeURIComponent(r.case_id)}`
+            }
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
                 event.stopPropagation();
@@ -224,7 +228,7 @@ export function HistoricalTriage({ caseId, query, sort, status }) {
                   highlighted={Boolean(caseId)}
                   onOpen={(id) => {
                     nb.select(id);
-                    void navigate({ to: "/study", search: {} });
+                    void navigate({ to: "/study", search: { dataset: "reference" } });
                   }}
                   r={{
                     case_id: judgment.id,

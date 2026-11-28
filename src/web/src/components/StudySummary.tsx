@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Lang } from "@/data/cases";
+import { findParallelSentence, segmentSentences } from "@/lib/evidence";
 import { Button } from "@/components/ui/button";
 
 export type SummaryLayout = "both" | Lang;
@@ -10,32 +11,35 @@ const layouts = [
   { value: "fr", label: "French" },
 ] as const;
 const languages = ["de", "fr"] as const;
+const controlFrame = "glass inline-flex items-center rounded-full p-1";
+
+export function StudySummaryHeader({ children }: { children?: ReactNode }) {
+  return (
+    <header className="study-pane-header">
+      <h2 className="pane-caption">Your summary</h2>
+      {children}
+    </header>
+  );
+}
 
 export function StudySummary({
   layout,
   onLayoutChange,
-  status,
   onEdit,
   editActions,
   children,
 }: {
   layout: SummaryLayout;
   onLayoutChange: (layout: SummaryLayout) => void;
-  status?: ReactNode;
   onEdit?: (() => void) | undefined;
   editActions?: { accept: () => void; cancel: () => void; disabled?: boolean } | undefined;
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-[40rem] px-5 py-6 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="study-summary-heading">Summary {status}</h3>
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Summary language"
-            className="glass inline-flex rounded-full p-1"
-          >
+    <>
+      <StudySummaryHeader>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Summary language" className={controlFrame}>
             {layouts.map(({ value, label }) => (
               <Button
                 key={value}
@@ -43,7 +47,7 @@ export function StudySummary({
                 variant="ghost"
                 size="sm"
                 aria-pressed={layout === value}
-                className={layout === value ? "segment-active rounded-full" : "rounded-full"}
+                className={layout === value ? "segment-active min-w-16" : "min-w-16"}
                 onClick={() => onLayoutChange(value)}
               >
                 {label}
@@ -51,10 +55,11 @@ export function StudySummary({
             ))}
           </div>
           {editActions ? (
-            <div className="flex items-center gap-1.5" role="group" aria-label="Summary editing">
+            <div className={`${controlFrame} gap-1`} role="group" aria-label="Summary editing">
               <Button
                 type="button"
                 size="icon"
+                className="size-8"
                 aria-label="Save changes"
                 title="Save changes"
                 disabled={editActions.disabled}
@@ -65,6 +70,7 @@ export function StudySummary({
               <Button
                 type="button"
                 size="icon"
+                className="size-8"
                 variant="outline"
                 aria-label="Cancel editing"
                 title="Cancel editing"
@@ -76,15 +82,23 @@ export function StudySummary({
             </div>
           ) : (
             onEdit && (
-              <Button type="button" variant="outline" size="sm" onClick={onEdit}>
-                Edit
-              </Button>
+              <div className={controlFrame}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-w-16"
+                  onClick={onEdit}
+                >
+                  Edit
+                </Button>
+              </div>
             )
           )}
         </div>
-      </div>
-      {children}
-    </div>
+      </StudySummaryHeader>
+      <div className="mx-auto max-w-[40rem] px-5 pb-6 pt-3 md:px-8">{children}</div>
+    </>
   );
 }
 
@@ -108,5 +122,57 @@ export function StudySummaryTexts({
           </section>
         ))}
     </div>
+  );
+}
+
+type TraceSentence = (sentence: string, lang: Lang) => string | undefined;
+
+export function useSummaryTrace(onTrace: TraceSentence | undefined) {
+  const [active, setActive] = useState<Partial<Record<Lang, string>>>({});
+  const trace = (sentence: string, language: Lang, texts: Record<Lang, string[]>) => {
+    const peer = language === "de" ? "fr" : "de";
+    const sourceQuote = onTrace?.(sentence, language);
+    const parallel = findParallelSentence(sentence, sourceQuote, texts[peer], peer);
+    setActive(parallel ? { [language]: sentence, [peer]: parallel } : { [language]: sentence });
+  };
+  return { active, trace };
+}
+
+export function TracedSummaryParagraph({
+  text,
+  lang,
+  onTrace,
+  activeSentence,
+}: {
+  text: string;
+  lang: Lang;
+  onTrace?: ((sentence: string, lang: Lang) => void) | undefined;
+  activeSentence?: string | undefined;
+}) {
+  return (
+    <p className="whitespace-pre-wrap break-words text-sm leading-6">
+      {onTrace
+        ? segmentSentences(text, lang).map(({ segment, index }) => (
+            <button
+              key={index}
+              type="button"
+              className="study-summary-sentence"
+              aria-pressed={activeSentence?.trim() === segment.trim()}
+              onClick={(event) => {
+                const selection = window.getSelection();
+                if (
+                  selection?.anchorNode &&
+                  !selection.isCollapsed &&
+                  event.currentTarget.closest(".study-pane")?.contains(selection.anchorNode)
+                )
+                  return;
+                onTrace(segment, lang);
+              }}
+            >
+              <span>{segment}</span>
+            </button>
+          ))
+        : text}
+    </p>
   );
 }

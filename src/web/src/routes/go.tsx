@@ -35,7 +35,7 @@ function Go() {
     nb.review(c.id, agree ? "Agreed" : "To Study");
     if (!agree) {
       nb.select(c.id);
-      void navigate({ to: "/study" });
+      void navigate({ to: "/study", search: { dataset: "reference" } });
     }
   };
   return (
@@ -123,7 +123,7 @@ function Go() {
                 <BookOpen />
               </Button>
               <Button asChild variant="ghost">
-                <Link to="/study" onClick={() => nb.select(c.id)}>
+                <Link to="/study" search={{ dataset: "reference" }} onClick={() => nb.select(c.id)}>
                   Open in Summary <ArrowUpRight />
                 </Link>
               </Button>
@@ -147,7 +147,7 @@ function Go() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild>
-                <Link to="/study">
+                <Link to="/study" search={{ dataset: "reference" }}>
                   Open in Summary <ArrowRight />
                 </Link>
               </Button>

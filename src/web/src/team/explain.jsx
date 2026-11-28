@@ -18,16 +18,28 @@ export function ConfidenceChip({ c, small }) {
 }
 
 /** "How was this score made?" – every point of the score, traceable. */
-export function ScoreExplain({ x }) {
+export function ScoreExplain({ x, score, signals, prefilterPass }) {
   const [open, setOpen] = useState(false);
-  if (!x) return null;
+  const hasBreakdown =
+    prefilterPass != null &&
+    x?.parts?.length > 0 &&
+    x.parts.every((part) => Number.isFinite(signals[part.key]));
+  if (!hasBreakdown) {
+    return (
+      <section className="study-relevance-section">
+        <h3>Score calculation</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {Number.isFinite(score) ? `Stored score: ${score}/100. ` : ""}
+          Calculation details are unavailable for this judgment.
+        </p>
+      </section>
+    );
+  }
   const total = x.parts.reduce((a, p) => a + p.points, 0);
+  const differs = Number.isFinite(score) && Math.abs(score - total) > 0.2;
   return (
-    <div className="card stack">
-      <div className="row spread">
-        <h3>How is the score made?</h3>
-        <ConfidenceChip c={x.confidence} />
-      </div>
+    <section className="study-relevance-section stack">
+      <h3>Score calculation</h3>
       <div className="stackbar" title="Share of the score">
         {x.parts.map((p) => (
           <span
@@ -39,7 +51,15 @@ export function ScoreExplain({ x }) {
           />
         ))}
       </div>
-      <table className="mini">
+      <table className="mini study-score-table">
+        <thead>
+          <tr>
+            <th scope="col">Signal</th>
+            <th scope="col">Value</th>
+            <th scope="col">Weight</th>
+            <th scope="col">Points</th>
+          </tr>
+        </thead>
         <tbody>
           {x.parts.map((p) => (
             <tr key={p.key}>
@@ -55,15 +75,20 @@ export function ScoreExplain({ x }) {
             </tr>
           ))}
           <tr className="sum">
-            <td>Score</td>
+            <td>{differs ? "Calculated score" : "Total score"}</td>
             <td />
             <td />
             <td className="num">
-              <b>{x.score}</b>
+              <b>{differs ? total.toFixed(1) : (score ?? x.score)}</b>
             </td>
           </tr>
         </tbody>
       </table>
+      {differs && (
+        <p className="text-sm text-muted-foreground">
+          Stored score: {score}/100. The calculation above uses the current settings.
+        </p>
+      )}
       <div className="faint">
         Tier: ≥ {x.thresholds.high} high · ≥ {x.thresholds.moderate} moderate · otherwise low.
         {!x.prefilter_pass && " Pre-filter not passed: at most 20 points."}
@@ -110,7 +135,7 @@ export function ScoreExplain({ x }) {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

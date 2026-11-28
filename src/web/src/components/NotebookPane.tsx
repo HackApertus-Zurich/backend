@@ -11,7 +11,13 @@ import {
   type UndoEntry,
 } from "@/lib/notebook";
 import { suggestRevision, type Suggestion } from "@/lib/apertus";
-import { StudySummary, StudySummaryTexts, type SummaryLayout } from "@/components/StudySummary";
+import {
+  StudySummary,
+  StudySummaryTexts,
+  TracedSummaryParagraph,
+  useSummaryTrace,
+  type SummaryLayout,
+} from "@/components/StudySummary";
 import { Button } from "@/components/ui/button";
 
 function AutoText({
@@ -88,6 +94,7 @@ export function NotebookPane({
   update,
   onSource,
   onEvidence,
+  onTrace,
   children,
 }: {
   c: CaseRecord;
@@ -99,6 +106,7 @@ export function NotebookPane({
   children?: ReactNode;
   update: (s: CaseState) => void;
   onEvidence?: (evidence: Passage[]) => void;
+  onTrace?: ((sentence: string, lang: Lang) => string | undefined) | undefined;
   onSource: (id: string) => void;
 }) {
   const [selection, setSelection] = useState({ de: 0, fr: 0 });
@@ -111,6 +119,8 @@ export function NotebookPane({
   const lang = layout === "both" ? activeLang : layout;
   const sel = selection[lang];
   const draft = cs.drafts[lang];
+  const { active, trace } = useSummaryTrace(onTrace);
+  const draftTexts = { de: cs.drafts.de.paragraphs, fr: cs.drafts.fr.paragraphs };
   const awaiting = c.status === "awaiting";
 
   const changeText = (language: Lang, index: number, text: string) => {
@@ -163,11 +173,6 @@ export function NotebookPane({
         setLayout(value);
         if (value !== "both") setLang(value);
       }}
-      status={
-        <span data-testid="draft-status" className="text-xs text-muted-foreground">
-          · {statusLabel(draft)}
-        </span>
-      }
       onEdit={() => setEdits({ de: {}, fr: {} })}
       editActions={edits ? { accept: acceptEdits, cancel: () => setEdits(null) } : undefined}
     >
@@ -196,7 +201,16 @@ export function NotebookPane({
                       onChange={(v) => changeText(textLang, i, v)}
                     />
                   ) : (
-                    <p className="whitespace-pre-wrap break-words text-sm leading-6">{p}</p>
+                    <TracedSummaryParagraph
+                      text={p}
+                      lang={textLang}
+                      activeSentence={active[textLang]}
+                      onTrace={
+                        onTrace
+                          ? (sentence, language) => trace(sentence, language, draftTexts)
+                          : undefined
+                      }
+                    />
                   )}
                   {(c.sources[textLang][i] ?? []).length > 0 && (
                     <div className="flex gap-1.5 px-3 pt-1.5">
@@ -244,6 +258,9 @@ export function NotebookPane({
                           ))}
                         </div>
                       )}
+                      <p data-testid="draft-status" className="mt-3 text-xs text-muted-foreground">
+                        {statusLabel(draft)}
+                      </p>
                       <div className="mt-4 flex gap-2 text-sm">
                         <Button
                           onClick={() => {
@@ -293,7 +310,17 @@ export function NotebookPane({
             <div className="space-y-2 text-sm leading-6">
               <p className="font-semibold">Suva reference</p>
               {c.summaries[textLang].map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <TracedSummaryParagraph
+                  key={index}
+                  text={paragraph}
+                  lang={textLang}
+                  activeSentence={active[textLang]}
+                  onTrace={
+                    onTrace
+                      ? (sentence, language) => trace(sentence, language, c.summaries)
+                      : undefined
+                  }
+                />
               ))}
             </div>
           )}

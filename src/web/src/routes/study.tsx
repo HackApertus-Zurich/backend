@@ -1,8 +1,11 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { TeamWorkspace } from "@/team/TeamWorkspace";
 import { StudyPanes, type StudyPane } from "@/components/StudyPanes";
-import type { SummaryLayout } from "@/components/StudySummary";
+import type { Lang } from "@/data/cases";
+import type { StudySourceTab } from "@/components/StudySourceTabs";
+import { StudySummaryHeader, type SummaryLayout } from "@/components/StudySummary";
 import { CasePane } from "@/components/CasePane";
 import { NotebookPane, Segmented } from "@/components/NotebookPane";
 import { useNotebook } from "@/lib/use-notebook";
@@ -12,7 +15,7 @@ import { pageHead } from "@/lib/page-head";
 import { api } from "@/team/api";
 
 type Dataset = "reference" | "web";
-type WebJudgment = { case_id: string; subject: string | null };
+type WebJudgment = { case_id: string };
 const isCaseId = (value: unknown): value is string =>
   typeof value === "string" && value.length <= 80 && /^[a-z0-9_]+\/[a-z0-9_/-]+$/i.test(value);
 
@@ -34,9 +37,10 @@ function Study() {
   const nb = useNotebook();
   const { caseId, dataset } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const source = dataset ?? (caseId ? "web" : "reference");
+  const source = dataset ?? "web";
   const [web, setWeb] = useState<WebJudgment[] | null>(null);
   const [webError, setWebError] = useState(false);
+  const [sourceTab, setSourceTab] = useState<StudySourceTab>("relevance");
   const [view, setView] = useState<StudyPane>("notebook");
   const [summaryLayout, setSummaryLayout] = useState<SummaryLayout>("both");
 
@@ -57,93 +61,103 @@ function Study() {
   const webCaseId = caseId ?? web?.[0]?.case_id;
   const choices =
     source === "web"
-      ? (web ?? []).map((judgment) => ({ id: judgment.case_id, title: judgment.subject }))
-      : nb.cases;
+      ? (web ?? []).map((judgment) => judgment.case_id)
+      : nb.cases.map((judgment) => judgment.id);
   const currentId = source === "web" ? webCaseId : nb.current.id;
-  const currentIndex = choices.findIndex((judgment) => judgment.id === currentId);
-  const next =
-    choices.length > 1 || currentIndex === -1
-      ? choices[(currentIndex + 1) % choices.length]
-      : undefined;
+  const currentIndex = choices.findIndex((id) => id === currentId);
+  const canBrowse = choices.length > 1 || (choices.length === 1 && currentIndex === -1);
+  const previous = canBrowse
+    ? choices[currentIndex <= 0 ? choices.length - 1 : currentIndex - 1]
+    : undefined;
+  const next = canBrowse ? choices[(currentIndex + 1) % choices.length] : undefined;
 
   const select = (id: string) => {
     if (source === "reference") nb.select(id);
-    else void navigate({ search: { dataset: "web", caseId: id } });
+    else void navigate({ search: { dataset: "web", caseId: id }, resetScroll: false });
   };
 
   return (
     <div className="study-main">
-      <div className="study-controls mb-4">
-        <label className="flex min-w-0 items-center gap-2 text-sm">
-          <span className="sr-only shrink-0 sm:not-sr-only">Study judgment</span>
-          <select
-            className="w-full min-w-0 truncate rounded-full bg-popover px-3 py-2 text-xs"
-            value={currentId ?? ""}
-            disabled={choices.length === 0}
-            onChange={(event) => select(event.target.value)}
-          >
-            {!currentId && <option value="">Select judgment</option>}
-            {currentId && currentIndex === -1 && <option value={currentId}>{currentId}</option>}
-            {choices.map((judgment) => (
-              <option key={judgment.id} value={judgment.id}>
-                {judgment.id}
-                {judgment.title ? ` · ${judgment.title}` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button variant="outline" disabled={!next} onClick={() => next && select(next.id)}>
-          Next judgment
-        </Button>
-        <div className="study-dataset-switch">
-          <Segmented
-            label="Judgment data set"
-            value={source}
-            options={[
-              { v: "reference", l: "Reference data set" },
-              { v: "web", l: "Web dataset" },
-            ]}
-            onChange={(value) => {
-              if (value === source) return;
-              setWebError(false);
-              void navigate({ search: { dataset: value }, resetScroll: false });
-            }}
-          />
-        </div>
+      <div className="study-dataset-toolbar">
+        <Segmented
+          label="Judgment data set"
+          value={source}
+          options={[
+            { v: "reference", l: "Reference data set" },
+            { v: "web", l: "Web dataset" },
+          ]}
+          onChange={(value) => {
+            if (value === source) return;
+            setWebError(false);
+            void navigate({ search: { dataset: value }, resetScroll: false });
+          }}
+        />
       </div>
-      {source === "reference" ? (
-        <StudyCase
-          key={nb.current.id}
-          nb={nb}
-          view={view}
-          setView={setView}
-          layout={summaryLayout}
-          setLayout={setSummaryLayout}
-        />
-      ) : webCaseId ? (
-        <TeamWorkspace
-          page="detail"
-          caseId={webCaseId}
-          studyView={view}
-          onStudyViewChange={setView}
-          summaryLayout={summaryLayout}
-          onSummaryLayoutChange={setSummaryLayout}
-        />
-      ) : (
-        <StudyPanes
-          view={view}
-          onViewChange={setView}
-          status={
-            <p role="status">
-              {webError
-                ? "Web dataset unavailable."
-                : web === null
-                  ? "Loading Web dataset…"
-                  : "No judgments in Web dataset."}
-            </p>
-          }
-        />
-      )}
+      <div className="study-judgment-body">
+        <nav className="study-judgment-navigation" aria-label="Browse judgments">
+          <Button
+            type="button"
+            variant="glass"
+            size="icon"
+            className="study-judgment-previous"
+            aria-label="Previous judgment"
+            title="Previous judgment"
+            disabled={!previous}
+            onClick={() => previous && select(previous)}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="glass"
+            size="icon"
+            className="study-judgment-next"
+            aria-label="Next judgment"
+            title="Next judgment"
+            disabled={!next}
+            onClick={() => next && select(next)}
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </nav>
+        {source === "reference" ? (
+          <StudyCase
+            key={nb.current.id}
+            nb={nb}
+            view={view}
+            setView={setView}
+            sourceTab={sourceTab}
+            setSourceTab={setSourceTab}
+            layout={summaryLayout}
+            setLayout={setSummaryLayout}
+          />
+        ) : webCaseId ? (
+          <TeamWorkspace
+            page="detail"
+            caseId={webCaseId}
+            studyView={view}
+            onStudyViewChange={setView}
+            sourceTab={sourceTab}
+            onSourceTabChange={setSourceTab}
+            summaryLayout={summaryLayout}
+            onSummaryLayoutChange={setSummaryLayout}
+          />
+        ) : (
+          <StudyPanes
+            view={view}
+            onViewChange={setView}
+            status={
+              <p role="status">
+                {webError
+                  ? "Web dataset unavailable."
+                  : web === null
+                    ? "Loading Web dataset…"
+                    : "No judgments in Web dataset."}
+              </p>
+            }
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -151,12 +165,16 @@ function StudyCase({
   nb,
   view,
   setView,
+  sourceTab,
+  setSourceTab,
   layout,
   setLayout,
 }: {
   nb: ReturnType<typeof useNotebook>;
   view: StudyPane;
   setView: (view: StudyPane) => void;
+  sourceTab: StudySourceTab;
+  setSourceTab: (tab: StudySourceTab) => void;
   layout: SummaryLayout;
   setLayout: (layout: SummaryLayout) => void;
 }) {
@@ -166,27 +184,34 @@ function StudyCase({
   const lang = layout === "both" ? nb.lang : layout;
   const source = nb.current.judgment?.map((p) => p.text) ?? [];
   const sourceLanguage = nb.current.sourceLanguage ?? "und";
-  const find = (text: string, allowLikely = false) =>
-    matches(text, source, sourceLanguage !== lang, sourceLanguage, allowLikely);
+  const find = (text: string, summaryLanguage = lang, allowLikely = false) =>
+    matches(text, source, sourceLanguage !== summaryLanguage, sourceLanguage, allowLikely);
   const [hl, setHl] = useState<{ id: string; n: number } | null>(null);
-  const onSource = (id: string) => {
+  const onSource = (id: string, sentence = false) => {
     setView("case");
-    setHl((h) => ({ id, n: (h?.n ?? 0) + 1 }));
-    requestAnimationFrame(() =>
-      document
-        .getElementById(`para-${id}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
+    setSourceTab("original");
+    setHl((h) => (sentence ? null : { id, n: (h?.n ?? 0) + 1 }));
+    requestAnimationFrame(() => {
+      const paragraph = document.getElementById(`para-${id}`);
+      const target = (sentence && paragraph?.querySelector("mark")) || paragraph;
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   };
   const show = (evidence: Passage[]) => {
     setPassages(evidence);
     const first = evidence[0];
-    if (first) onSource(String(first.index + 1));
+    if (first) onSource(String(first.index + 1), Boolean(first.quote));
+    else setHl(null);
     setMessage(
       first
         ? "Possible source match. Verify the wording in the judgment."
         : "No wording match found in the local judgment.",
     );
+  };
+  const traceSentence = (sentence: string, language: Lang) => {
+    const evidence = find(sentence, language, true).slice(0, 1);
+    show(evidence);
+    return evidence[0]?.quote;
   };
   const accept = () => {
     if (!proposal?.text.trim()) return;
@@ -213,9 +238,12 @@ function StudyCase({
         view={view}
         onViewChange={setView}
         status={<p role="status">{message}</p>}
+        originalUrl={nb.current.url}
         source={
           <CasePane
             c={nb.current}
+            sourceTab={sourceTab}
+            onSourceTabChange={setSourceTab}
             highlight={hl}
             passages={passages}
             onExcerpt={(text, evidence) => {
@@ -247,34 +275,13 @@ function StudyCase({
                 onSource(id);
               }}
               onEvidence={show}
+              onTrace={source.length ? traceSentence : undefined}
             >
               {nb.ready && nb.current.status !== "awaiting" && (
                 <section
                   className="mt-5 space-y-3 border-t border-border pt-4"
                   aria-label="Source matching"
                 >
-                  <details>
-                    <summary className="cursor-pointer text-sm font-semibold">
-                      Trace reference summary to the judgment
-                    </summary>
-                    <div className="mt-2 space-y-2" lang={lang}>
-                      {nb.current.summaries[lang].flatMap((text, paragraph) =>
-                        Array.from(
-                          new Intl.Segmenter(lang, { granularity: "sentence" }).segment(text),
-                          ({ segment, index }) => (
-                            <button
-                              type="button"
-                              key={`${paragraph}-${index}`}
-                              className="block w-full rounded-2xl px-3 py-2 text-left text-sm hover:bg-secondary focus-visible:ring"
-                              onClick={() => show(find(segment, true))}
-                            >
-                              {segment}
-                            </button>
-                          ),
-                        ),
-                      )}
-                    </div>
-                  </details>
                   <label className="block text-xs font-semibold">
                     Propose an addition
                     <textarea
@@ -311,7 +318,10 @@ function StudyCase({
               )}
             </NotebookPane>
           ) : (
-            <p className="p-8 text-sm">Loading notebook…</p>
+            <>
+              <StudySummaryHeader />
+              <p className="p-8 text-sm">Loading notebook…</p>
+            </>
           )
         }
       />

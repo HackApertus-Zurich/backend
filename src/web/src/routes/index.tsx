@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, Sparkles } from "lucide-react";
+import { RelevanceGauge } from "@/components/RelevanceGauge";
 import { Button } from "@/components/ui/button";
 import { useNotebook } from "@/lib/use-notebook";
 import { pageHead } from "@/lib/page-head";
@@ -16,7 +17,6 @@ type FeaturedJudgment = {
   summary_status: string | null;
 };
 
-const scoreFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
@@ -56,8 +56,6 @@ function Dashboard() {
   const summary = featured
     ? (nb.lang === "de" ? featured.summary_de : featured.summary_fr)?.split(/\n+/).find(Boolean)
     : nb.caseState.drafts[nb.lang].paragraphs[0];
-  const score = featured ? scoreFormat.format(featured.score) : null;
-  const filledArc = featured ? Math.min(100, Math.max(0, featured.score)) * 3.8956 : 0;
   return (
     <main className="dashboard-grid">
       <div className="dashboard-input">
@@ -79,7 +77,7 @@ function Dashboard() {
               <span>Reference data set</span>
               <span className="ml-auto">{nb.cases.length}</span>
             </Link>
-            <Link to="/study" className="input-row">
+            <Link to="/study" search={{ dataset: "reference" }} className="input-row">
               <span className="input-icon">
                 <BookOpen className="size-4" />
               </span>
@@ -106,7 +104,7 @@ function Dashboard() {
               <p className="mt-1 font-mono text-xs">{nb.current.id}</p>
             </div>
             <Button asChild size="icon" className="round-command">
-              <Link to="/study" aria-label="Continue studying">
+              <Link to="/study" search={{ dataset: "reference" }} aria-label="Continue studying">
                 <ArrowRight />
               </Link>
             </Button>
@@ -161,29 +159,7 @@ function Dashboard() {
             <br />
             {nb.lang.toUpperCase()} SUMMARY
           </div>
-          <div
-            className="relevance-art"
-            aria-label={
-              score ? `Relevance score ${score} out of 100` : "Relevance score unavailable"
-            }
-          >
-            <svg viewBox="0 0 160 160" className="w-full" aria-hidden="true">
-              <circle cx="80" cy="80" r="62" className="chart-base" />
-              <circle
-                cx="80"
-                cy="80"
-                r="62"
-                className="chart-value"
-                strokeDasharray={`${filledArc} 390`}
-              />
-            </svg>
-            <div className="absolute inset-0 grid content-center text-center">
-              <span className="text-4xl">{score ?? "—"}</span>
-              <span className="mt-1 text-[10px]">
-                {loading ? "LOADING SCORE" : score ? "RELEVANCE / 100" : "SCORE UNAVAILABLE"}
-              </span>
-            </div>
-          </div>
+          <RelevanceGauge score={featured?.score} loading={loading} />
           <div className="relative z-10 mt-auto">
             <h2 className="text-lg font-normal leading-snug">
               {featured ? (featured.title ?? featured.case_id) : nb.current.title}
@@ -206,7 +182,10 @@ function Dashboard() {
                     : "Ready to review"}
               </span>
               <Button asChild className="rounded-full px-3 text-xs">
-                <Link to="/study" search={featured ? { caseId: featured.case_id } : {}}>
+                <Link
+                  to="/study"
+                  search={featured ? { caseId: featured.case_id } : { dataset: "reference" }}
+                >
                   Open in Summary <ArrowUpRight />
                 </Link>
               </Button>

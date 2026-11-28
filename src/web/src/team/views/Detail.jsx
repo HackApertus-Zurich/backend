@@ -1,12 +1,19 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { StudySummary, StudySummaryTexts } from "@/components/StudySummary";
-import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/NotebookPane";
+import { StudySourceTabs } from "@/components/StudySourceTabs";
+import { JudgmentRelevance } from "@/components/RelevanceGauge";
+import {
+  StudySummary,
+  StudySummaryHeader,
+  StudySummaryTexts,
+  TracedSummaryParagraph,
+  useSummaryTrace,
+} from "@/components/StudySummary";
 import { StudyPanes } from "@/components/StudyPanes";
 import { matches } from "@/lib/evidence";
 import { api, fmtDate, getUser } from "../api.js";
-import { Check, Dial, Paragraphs, TierChip } from "../components.jsx";
+import { Check, Paragraphs, TierChip } from "../components.jsx";
 import { ConfidenceChip, History, ReviewPanel, ScoreExplain } from "../explain.jsx";
 
 function highlight(text, quotes) {
@@ -39,7 +46,16 @@ function highlight(text, quotes) {
   return out;
 }
 
-export default function Detail({ caseId, notify, view, setView, layout, setLayout }) {
+export default function Detail({
+  caseId,
+  notify,
+  view,
+  setView,
+  sourceTab,
+  setSourceTab,
+  layout,
+  setLayout,
+}) {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState("");
   const [edit, setEdit] = useState(false);
@@ -49,13 +65,11 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
   const [reasonLang, setReasonLang] = useState("de");
   const [ovTier, setOvTier] = useState("");
   const [ovNote, setOvNote] = useState("");
-  const [showText, setShowText] = useState(true);
   const [error, setError] = useState("");
   const [trace, setTrace] = useState([]);
   const [traceMessage, setTraceMessage] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const sourceReader = useRef(null);
-  const sourceTextId = useId();
   const [x, setX] = useState(null);
   const [comment, setComment] = useState("");
   const path = caseId.split("/").map(encodeURIComponent).join("/");
@@ -98,21 +112,30 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
     return sourceParts.map((part, partIndex) => {
       if (partIndex % 2 || !part) return part;
       const index = passageIndex++;
-      const hits = trace.filter((passage) => passage.index === index);
+      const hit = trace[0];
+      if (hit?.index !== index) return part;
+      const start = hit.offset;
+      const end = start + hit.quote.length;
       return (
-        <span key={index} data-passage={index}>
-          {hits.length
-            ? highlight(
-                part,
-                hits.map((hit) => ({ passage: hit.quote })),
-              )
-            : part}
-        </span>
+        <React.Fragment key={index}>
+          {part.slice(0, start)}
+          <mark data-study-source-match>{part.slice(start, end)}</mark>
+          {part.slice(end)}
+        </React.Fragment>
       );
     });
   };
 
-  const locate = (sentence, lang) => {
+  useEffect(() => {
+    if (!trace.length || view !== "case" || sourceTab !== "original") return;
+    const match = sourceReader.current?.querySelector("[data-study-source-match]");
+    const pane = match?.closest(".study-pane");
+    if (!pane) return;
+    const position = match.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    pane.scrollTo({ top: pane.scrollTop + position - pane.clientHeight / 3, behavior: "smooth" });
+  }, [trace, view, sourceTab]);
+
+  function locate(sentence, lang) {
     const evidence = matches(
       sentence,
       paragraphs,
@@ -120,21 +143,23 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
       r.language || lang,
       true,
     );
-    setTrace(evidence);
+    const best = evidence[0];
+    setTrace(best ? [best] : []);
     setTraceMessage(
-      evidence.length
-        ? "Possible matches highlighted in the judgment."
+      best
+        ? "Possible source match. Verify the wording in the judgment."
         : "No matching wording found in the judgment.",
     );
-    if (evidence.length) {
+    if (best) {
       setView("case");
-      setShowText(true);
-      requestAnimationFrame(() =>
-        sourceReader.current
-          ?.querySelector(`[data-passage="${evidence[0].index}"]`)
-          ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
-      );
+      setSourceTab("original");
     }
+    return best?.quote;
+  }
+  const { active, trace: traceSentence } = useSummaryTrace(locate);
+  const summaryTexts = {
+    de: (s?.summary_de ?? "").split(/\n+/).filter(Boolean),
+    fr: (s?.summary_fr ?? "").split(/\n+/).filter(Boolean),
   };
   const selectExcerpt = () => {
     const selection = window.getSelection();
@@ -156,30 +181,8 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
     setEdit(true);
     setExcerpt("");
     setView("notebook");
-    setShowText(true);
     notify("Excerpt added to the editor. Save to update the draft.");
   };
-  const traceSummary = (value, lang) =>
-    hasText &&
-    value && (
-      <details className="trace-summary">
-        <summary>Trace {lang.toUpperCase()} wording to judgment</summary>
-        {Array.from(
-          new Intl.Segmenter(lang, { granularity: "sentence" }).segment(value),
-          ({ segment, index }) => (
-            <button
-              key={index}
-              type="button"
-              className="source-match"
-              onClick={() => locate(segment, lang)}
-            >
-              {segment}
-            </button>
-          ),
-        )}
-      </details>
-    );
-
   const summarise = async () => {
     setBusy("sum");
     try {
@@ -241,11 +244,31 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
         onViewChange={setView}
         status={error ? <p role="alert">{error}</p> : <p role="status">Loading {caseId}…</p>}
         source={view === "case" && recovery}
-        summary={view === "notebook" && recovery}
+        summary={
+          view === "notebook" &&
+          recovery && (
+            <>
+              <StudySummaryHeader />
+              {recovery}
+            </>
+          )
+        }
       />
     );
   }
   const f = t.features || {};
+  const scoringSignals = { model: t.llm_score, rules: f.feature_score, sim: f.sim_score };
+  const availableSignals = [
+    ["Model", scoringSignals.model],
+    ["Rules", scoringSignals.rules],
+    ["Similarity", scoringSignals.sim],
+  ].filter(([, value]) => Number.isFinite(value));
+  const scoringContext = [
+    ["Suva is party", f.suva_party == null ? null : f.suva_party ? "Yes" : "No"],
+    ["UVG/UVV articles", f.uvg_articles],
+    ["Chamber", f.chamber],
+    ["Pre-filter", t.prefilter_pass == null ? null : t.prefilter_pass ? "Passed" : "Not passed"],
+  ].filter(([, value]) => value != null && value !== "");
   const reasonFr = f.reason_fr;
 
   return (
@@ -253,28 +276,14 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
       <StudyPanes
         view={view}
         onViewChange={setView}
+        status={<p role="status">{traceMessage}</p>}
+        originalUrl={r.url}
         source={
           <article className="mx-auto max-w-2xl px-6 py-7 md:px-8 md:py-9">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <p className="glass-chip inline-flex rounded-full px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Web dataset
-              </p>
-              {r.url && (
-                <a
-                  className="soft-control ml-auto inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium hover:bg-secondary"
-                  href={r.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open original judgment{" "}
-                  <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                </a>
-              )}
-            </div>
             <Link
               to="/list"
               search={{}}
-              className="mt-6 block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+              className="block font-mono text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground"
             >
               {caseId}
             </Link>
@@ -290,115 +299,184 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <section className="mt-8 border-t border-border pt-5">
-              <div className="flex items-baseline justify-between gap-4">
-                <h2 className="study-relevance-heading">Relevance to Suva</h2>
-                {Number.isFinite(t.score) && (
-                  <span className="text-xs text-muted-foreground">
-                    <span className="font-display text-3xl font-medium text-accent">{t.score}</span>
-                    /100
-                  </span>
-                )}
-              </div>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {Number.isFinite(t.score) ? t.reason : "Relevance score unavailable."}
-              </p>
-              {Number.isFinite(t.score) && (
-                <div
-                  className="score-track mt-5"
-                  role="meter"
-                  aria-label="Relevance score"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={t.score}
-                >
-                  <span className="score-thumb" style={{ left: `${t.score}%` }} />
-                </div>
-              )}
-            </section>
-            <section className="mt-8 border-t border-border pt-5">
-              <div className="row spread">
-                <h3>Original ruling {r.language ? `(${r.language.toUpperCase()})` : ""}</h3>
-                {hasText && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label={showText ? "Collapse judgment" : "Expand judgment"}
-                    aria-expanded={showText}
-                    aria-controls={sourceTextId}
-                    onClick={() => setShowText((open) => !open)}
-                  >
-                    <ChevronDown
-                      aria-hidden="true"
-                      className={showText ? "rotate-180" : undefined}
-                    />
-                  </Button>
-                )}
-              </div>
-              <p className="faint">
-                {hasText
-                  ? "Select text to propose an excerpt for a draft. Quoted passages are highlighted."
-                  : "This judgment was imported from the triage export. Its full text is unavailable locally."}
-              </p>
-              <p className="faint" role="status">
-                {traceMessage}
-              </p>
-              {trace.length > 0 && (
-                <button
-                  className="btn sm"
-                  onClick={() => {
-                    setTrace([]);
-                    setTraceMessage("");
-                  }}
-                >
-                  Clear matches
-                </button>
-              )}
-              {excerpt && s && (
-                <div className="inset mt-3">
-                  <p className="faint">Selected excerpt</p>
-                  <blockquote className="quote">{excerpt}</blockquote>
-                  <div className="row">
-                    <button className="btn sm" onClick={() => append("de")}>
-                      Add to DE editor
+            <StudySourceTabs
+              value={sourceTab}
+              onChange={setSourceTab}
+              relevance={
+                <>
+                  <JudgmentRelevance
+                    score={t.score}
+                    reason={reasonLang === "fr" && reasonFr ? reasonFr : t.reason}
+                    reasonLanguage={reasonFr ? reasonLang : undefined}
+                    badges={
+                      (tier || (t.prefilter_pass != null && x?.confidence)) && (
+                        <>
+                          {tier && <TierChip tier={tier} override={!!t.override_tier} />}
+                          <ConfidenceChip c={t.prefilter_pass == null ? null : x?.confidence} />
+                        </>
+                      )
+                    }
+                    controls={
+                      reasonFr && (
+                        <Segmented
+                          label="Scoring explanation language"
+                          value={reasonLang}
+                          onChange={setReasonLang}
+                          options={[
+                            { v: "de", l: "DE" },
+                            { v: "fr", l: "FR" },
+                          ]}
+                        />
+                      )
+                    }
+                  />
+
+                  <section className="study-relevance-section">
+                    <h3>Scoring signals</h3>
+                    {availableSignals.length > 0 ? (
+                      <dl className="study-relevance-metrics">
+                        {availableSignals.map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{Math.round(value)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        No individual scoring signals were recorded.
+                      </p>
+                    )}
+                    {scoringContext.length > 0 && (
+                      <dl className="study-relevance-context">
+                        {scoringContext.map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {t.topics?.length > 0 && (
+                      <ul aria-label="Topics" className="study-relevance-topics">
+                        {t.topics.map((topic) => (
+                          <li key={topic}>{topic}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+
+                  {t.quotes?.length > 0 && (
+                    <section className="study-relevance-section">
+                      <h3>Source passages</h3>
+                      <div className="mt-3 space-y-3">
+                        {t.quotes.map((quote, index) => (
+                          <blockquote
+                            key={index}
+                            className="study-relevance-quote"
+                            lang={r.language}
+                            translate="no"
+                          >
+                            <p>{quote.passage}</p>
+                            {quote.consideration && <footer>§ {quote.consideration}</footer>}
+                          </blockquote>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  <ScoreExplain
+                    x={x}
+                    score={t.score}
+                    signals={scoringSignals}
+                    prefilterPass={t.prefilter_pass}
+                  />
+
+                  {d.suva_example && d.suva_example.source === "suva" && (
+                    <div className="study-relevance-section">
+                      <h3>Suva's own summary (reference)</h3>
+                      <div className="faint">{d.suva_example.author}</div>
+                      <div
+                        className={`grid ${layout === "both" ? "g2" : ""}`}
+                        style={{ marginTop: 10 }}
+                      >
+                        {layout !== "fr" && (
+                          <div className="inset">
+                            <Paragraphs text={d.suva_example.text_de} />
+                          </div>
+                        )}
+                        {layout !== "de" && (
+                          <div className="inset">
+                            <Paragraphs text={d.suva_example.text_fr} />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              }
+              original={
+                <section className="pt-3">
+                  <h3>Original ruling {r.language ? `(${r.language.toUpperCase()})` : ""}</h3>
+                  <p className="faint">
+                    {hasText
+                      ? "Select text to propose an excerpt for a draft. Quoted passages are highlighted."
+                      : "This judgment was imported from the triage export. Its full text is unavailable locally."}
+                  </p>
+                  {trace.length > 0 && (
+                    <button
+                      className="btn sm"
+                      onClick={() => {
+                        setTrace([]);
+                        setTraceMessage("");
+                      }}
+                    >
+                      Clear matches
                     </button>
-                    <button className="btn sm" onClick={() => append("fr")}>
-                      Add to FR editor
-                    </button>
-                    <button className="btn sm" onClick={() => setExcerpt("")}>
-                      Discard
-                    </button>
-                  </div>
-                </div>
-              )}
-              {hasText && (
-                <div
-                  id={sourceTextId}
-                  hidden={!showText}
-                  ref={sourceReader}
-                  className="study-original-text source"
-                  style={{ marginTop: 12 }}
-                  lang={r.language || "und"}
-                  translate="no"
-                  tabIndex={0}
-                  aria-label="Full judgment"
-                  onPointerUp={selectExcerpt}
-                  onKeyUp={(e) => {
-                    if (e.shiftKey) selectExcerpt();
-                  }}
-                >
-                  {trace.length ? tracedBody() : body}
-                </div>
-              )}
-            </section>
+                  )}
+                  {excerpt && s && (
+                    <div className="inset mt-3">
+                      <p className="faint">Selected excerpt</p>
+                      <blockquote className="quote">{excerpt}</blockquote>
+                      <div className="row">
+                        <button className="btn sm" onClick={() => append("de")}>
+                          Add to DE editor
+                        </button>
+                        <button className="btn sm" onClick={() => append("fr")}>
+                          Add to FR editor
+                        </button>
+                        <button className="btn sm" onClick={() => setExcerpt("")}>
+                          Discard
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {hasText && (
+                    <div
+                      ref={sourceReader}
+                      className="study-original-text source"
+                      style={{ marginTop: 12 }}
+                      lang={r.language || "und"}
+                      translate="no"
+                      tabIndex={0}
+                      aria-label="Full judgment"
+                      onPointerUp={selectExcerpt}
+                      onKeyUp={(e) => {
+                        if (e.shiftKey) selectExcerpt();
+                      }}
+                    >
+                      {trace.length ? tracedBody() : body}
+                    </div>
+                  )}
+                </section>
+              }
+            />
           </article>
         }
         summary={
           <StudySummary
             layout={layout}
             onLayoutChange={setLayout}
-            status={s?.status === "approved" && <span className="badge-ok">· approved</span>}
             onEdit={s && !edit && !busy ? () => setEdit(true) : undefined}
             editActions={
               edit
@@ -431,15 +509,11 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
             )}
             {s && busy !== "sum" && (
               <>
-                <div className="row" style={{ margin: "8px 0 14px" }}>
-                  <Check report={s.checks?.de} lang="de" />{" "}
-                  <Check report={s.checks?.fr} lang="fr" />
-                </div>
                 <StudySummaryTexts
                   layout={layout}
                   renderText={(language) => {
                     const text = language === "de" ? de : fr;
-                    const saved = language === "de" ? s.summary_de : s.summary_fr;
+                    const paragraphs = summaryTexts[language];
                     const setText = language === "de" ? setDe : setFr;
                     return edit ? (
                       <textarea
@@ -447,14 +521,33 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                       />
+                    ) : paragraphs.length ? (
+                      <div className="summary">
+                        {paragraphs.map((paragraph, index) => (
+                          <TracedSummaryParagraph
+                            key={index}
+                            text={paragraph}
+                            lang={language}
+                            activeSentence={active[language]}
+                            onTrace={
+                              hasText
+                                ? (sentence, language) =>
+                                    traceSentence(sentence, language, summaryTexts)
+                                : undefined
+                            }
+                          />
+                        ))}
+                      </div>
                     ) : (
-                      <>
-                        <Paragraphs text={saved} />
-                        {traceSummary(saved, language)}
-                      </>
+                      <p className="muted">–</p>
                     );
                   }}
                 />
+                <div className="row mt-3">
+                  {s.status === "approved" && <span className="badge-ok">Approved</span>}
+                  <Check report={s.checks?.de} lang="de" />
+                  <Check report={s.checks?.fr} lang="fr" />
+                </div>
                 <div className="row spread" style={{ marginTop: 16 }}>
                   <div className="row">
                     <input
@@ -501,71 +594,7 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
       />
       <details className="card mt-5">
         <summary className="cursor-pointer font-semibold">Review details</summary>
-        <div className="stack team-explanation">
-          <div className="card">
-            <div className="row" style={{ gap: 18 }}>
-              {Number.isFinite(t.score) ? (
-                <Dial score={t.score} tier={tier} />
-              ) : (
-                <span className="faint">Relevance score unavailable.</span>
-              )}
-              <div className="stack" style={{ marginTop: 0 }}>
-                <TierChip tier={tier} override={!!t.override_tier} />
-                <ConfidenceChip c={x?.confidence} />
-                <div className="faint">
-                  Model {t.llm_score != null ? Math.round(t.llm_score) : "–"} · rules{" "}
-                  {f.feature_score != null ? Math.round(f.feature_score) : "–"} · similarity{" "}
-                  {f.sim_score != null ? Math.round(f.sim_score) : "–"}
-                </div>
-              </div>
-            </div>
-            <div className="row spread" style={{ marginTop: 16 }}>
-              <h3>Why relevant?</h3>
-              {reasonFr && (
-                <div className="tabs">
-                  <button
-                    className={`btn sm ${reasonLang === "de" ? "active" : ""}`}
-                    onClick={() => setReasonLang("de")}
-                  >
-                    DE
-                  </button>
-                  <button
-                    className={`btn sm ${reasonLang === "fr" ? "active" : ""}`}
-                    onClick={() => setReasonLang("fr")}
-                  >
-                    FR
-                  </button>
-                </div>
-              )}
-            </div>
-            <p>{reasonLang === "fr" && reasonFr ? reasonFr : t.reason}</p>
-            {(t.quotes || []).map((q, i) => (
-              <div className="quote" key={i}>
-                «{q.passage}»{" "}
-                {q.consideration && <span className="faint">(E. {q.consideration})</span>}
-              </div>
-            ))}
-            <div style={{ marginTop: 8 }}>
-              {(t.topics || []).map((x) => (
-                <span key={x} className="tag">
-                  {x}
-                </span>
-              ))}
-            </div>
-            <dl className="kv" style={{ marginTop: 14 }}>
-              <dt>Suva is party</dt>
-              <dd>{f.suva_party ? "yes" : "no"}</dd>
-              <dt>UVG/UVV articles</dt>
-              <dd>{f.uvg_articles ?? "–"}</dd>
-              <dt>Chamber</dt>
-              <dd>{f.chamber || "–"}</dd>
-              <dt>Pre-filter</dt>
-              <dd>{t.prefilter_pass ? "passed" : "not passed"}</dd>
-            </dl>
-          </div>
-
-          <ScoreExplain x={x} />
-
+        <div className="stack mt-4">
           <div className="card stack">
             <h3>Correct the tier</h3>
             <div className="faint">
@@ -590,25 +619,6 @@ export default function Detail({ caseId, notify, view, setView, layout, setLayou
           <ReviewPanel path={path} review={x?.review} tier={tier} onDone={loadX} notify={notify} />
           <History items={x?.history} />
         </div>
-
-        {d.suva_example && d.suva_example.source === "suva" && (
-          <div className="card">
-            <h3>Suva's own summary (reference)</h3>
-            <div className="faint">{d.suva_example.author}</div>
-            <div className={`grid ${layout === "both" ? "g2" : ""}`} style={{ marginTop: 10 }}>
-              {layout !== "fr" && (
-                <div className="inset">
-                  <Paragraphs text={d.suva_example.text_de} />
-                </div>
-              )}
-              {layout !== "de" && (
-                <div className="inset">
-                  <Paragraphs text={d.suva_example.text_fr} />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </details>
     </>
   );

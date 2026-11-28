@@ -1,4 +1,6 @@
+import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
+import { StudySummaryHeader } from "@/components/StudySummary";
 import { Segmented } from "@/components/NotebookPane";
 
 export type StudyPane = "case" | "notebook";
@@ -9,12 +11,14 @@ export function StudyPanes({
   source,
   summary,
   status,
+  originalUrl,
 }: {
   view: StudyPane;
   onViewChange: (value: StudyPane) => void;
   source?: ReactNode;
   summary?: ReactNode;
   status?: ReactNode;
+  originalUrl?: string | null | undefined;
 }) {
   return (
     <>
@@ -35,15 +39,27 @@ export function StudyPanes({
           aria-label="Case details"
           className={`input-glass study-pane md:block ${view === "case" ? "block" : "hidden"}`}
         >
-          <div className="pane-caption">01 / SOURCE JUDGMENT</div>
+          <header className="study-pane-header">
+            <h2 className="pane-caption">Source judgment</h2>
+            {originalUrl && (
+              <a
+                href={originalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="soft-control ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium hover:bg-secondary"
+              >
+                Open original judgment{" "}
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+          </header>
           {source}
         </section>
         <section
           aria-label="Notebook"
           className={`output-paper study-pane md:block ${view === "notebook" ? "block" : "hidden"}`}
         >
-          <div className="pane-caption">02 / YOUR SUMMARY</div>
-          {summary}
+          {summary || <StudySummaryHeader />}
         </section>
       </div>
     </>

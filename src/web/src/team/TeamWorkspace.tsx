@@ -1,3 +1,4 @@
+import type { StudySourceTab } from "@/components/StudySourceTabs";
 import type { SummaryLayout } from "@/components/StudySummary";
 import type { StudyPane } from "@/components/StudyPanes";
 import { BackdropSettings } from "@/components/BackdropSettings";
@@ -30,6 +31,8 @@ export function TeamWorkspace({
   historicalStatus = "All",
   studyView = "notebook",
   onStudyViewChange,
+  sourceTab = "relevance",
+  onSourceTabChange,
   summaryLayout = "both",
   onSummaryLayoutChange,
 }: {
@@ -41,6 +44,8 @@ export function TeamWorkspace({
   historicalStatus?: string;
   studyView?: StudyPane;
   onStudyViewChange?: (view: StudyPane) => void;
+  sourceTab?: StudySourceTab;
+  onSourceTabChange?: (tab: StudySourceTab) => void;
   summaryLayout?: SummaryLayout;
   onSummaryLayoutChange?: (layout: SummaryLayout) => void;
 }) {
@@ -211,6 +216,8 @@ export function TeamWorkspace({
             notify={notify}
             view={studyView}
             setView={onStudyViewChange}
+            sourceTab={sourceTab}
+            setSourceTab={onSourceTabChange}
             layout={summaryLayout}
             setLayout={onSummaryLayoutChange}
           />
