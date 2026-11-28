@@ -93,7 +93,7 @@ Every number on screen can be traced back to its parts: the ruling page shows th
 
 ## 4. Use of Apertus
 
-- **Model:** `apertus-v1-5-70b` for triage, summaries and verification fixes; all reported numbers use 70B. `apertus-v1-5-8b` can be set for cheaper bulk triage (`LLM_TRIAGE_NAME`), not evaluated.
+- **Model:** `apertus-v1-5-70b` for triage, summaries and verification fixes; all reported numbers use 70B, and so do the shipped Q2 results (484 Q2 rulings scored by Apertus 70B, the other 1,612 stopped by the pre-filter and scored by rules only). The deployed app's daily update scores newly published rulings with `apertus-v1-5-8b` (`LLM_TRIAGE_NAME`) to save cost; these 8B scores are **not evaluated**. Each ruling page names the model and date that produced its score.
 - **How it is used:** inference with structured JSON output (triage), few-shot style transfer (summaries), map-reduce extraction for long rulings, LLM-as-judge for evaluation.
 - **Where it runs:** hosted endpoint, CSCS via the Keera gateway (`https://gateway.keera.ch/api/v1`, OpenAI-compatible, 262k-token context).
 - **Prompts:** in `src/prompts/` (triage rubric, DE and FR style guides, 45-term DE/FR glossary), editable in the UI. Temperature 0 for triage, 0.2 for summaries. All responses are cached in SQLite by a hash of model and messages, so reruns reproduce results.
@@ -164,6 +164,7 @@ Judge: Apertus 70B compares each of our summaries with Suva's own summary of the
 - Relevance is tuned on 60 positives; the in-sample recall is optimistic, which is why section 6 leads with the held-out quarter. Held-out labels are only the rulings Suva summarised, so held-out precision is a lower bound. Invalidity-insurance rulings without accident vocabulary are the main blind spot.
 - Summaries are drafts for lawyers to approve, not final legal advice; the verifier checks citations and outcome, not every legal nuance.
 - Italian rulings are summarised in German and French; the source language is not translated first.
+- Rulings added by the deployed daily update are scored by Apertus 8B, which we did not evaluate; their tiers may differ from what 70B would give. Setting `LLM_TRIAGE_NAME` to the 70B model removes this gap at higher cost.
 - The triage rubric lists "every ruling in which Suva is a party" as relevant, but Suva summarises only part of its own cases; routine Suva cases may score too high. The guidance cap (at most 65 for low guidance value) limits this; rewording the rubric needs a re-run of the evaluation.
 - The bger.ch site may block automated clients from cloud IPs; the open-data mirror and folder import are the fallbacks.
 
@@ -183,7 +184,9 @@ cd .. && python -m pytest tests -q         # gate, audit, drift, sovereignty and
 python scripts/eval_harness.py <scores.csv> --cutoff 64   # same metrics for any pipeline's scores (e.g. the teammate's)
 ```
 
-Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_691/2024, …`), `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt` (both readings of Q2), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/honest_eval/` (evaluation and `errors.tsv`), `outputs/summary_eval.json`.
+Outputs: `outputs/hits_2026-04-01_2026-06-30.txt` (the hit list, `8C_516/2025, …`), `outputs/honest_eval/hits_{decided,published}_2026Q2*.txt` (both readings of Q2), `outputs/triage_*.csv` (all rulings with score, tier and reason), `outputs/summaries_*/Export_*.html` (DE + FR summaries in Suva's export layout), `outputs/honest_eval/` (evaluation and `errors.tsv`), `outputs/summary_eval.json`. `outputs/eval_q3_holdout.json` is from the earlier, narrower gate (high + moderate recall 0.87); the numbers in section 6 come from `outputs/honest_eval/honest_eval.json`.
+
+**Consistency check (28 Nov 2026).** The numbers in sections 1, 3 and 6 were re-checked against `outputs/` and the shipped data snapshot (`data/seed/`): 6,030 rulings; Q2 2,096 rulings, 82 high, 42 moderate, 43 edge cases among the 124, summaries for 43 rulings; hit-list files identical to the snapshot's tiers; both Q2 readings (84 / 44, overlap 61, 23 and 21 only in one list); every recall, F2 and interval in the section 6 table and the summary table. The deployed app holds 6,214 rulings: the snapshot plus rulings added by the daily update. `docs/MODEL_CARD.md` and `docs/REPORT_ADDENDUM.md` come from a separate overnight run (`scripts/eval_harness.py` on OpenCaseLaw texts, including an unshipped rubric variant with cutoff 54) and differ slightly; the numbers in this report are the reference. The README tables were corrected to match them (they still showed that variant: F2 0.64, Q3 recall 0.74 / 0.87).
 
 ## License
 

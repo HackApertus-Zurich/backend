@@ -101,9 +101,9 @@ The rubric, weights and cutoff were chosen while looking at Suva's 60 labelled r
 
 | Setting | Metric | Value |
 | --- | --- | --- |
-| Held-out quarter (fit on one of Q4 2025 / Q1 2026, test on the other) | F2 | **0.64** |
-| Q3 2025 holdout (never used for tuning, 23 Suva rulings) | Recall at cutoff 64 | **0.74** |
-| Q3 2025 holdout | Recall at cutoff 54 | **0.87** |
+| Cross-quarter (fit on one of Q4 2025 / Q1 2026, test on the other) | F2 | **0.63** [0.53–0.71] |
+| Q3 2025 holdout (never used for tuning, 23 Suva rulings) | Recall, high tier (cutoff 64) | **0.70** [0.49–0.84] (16 of 23) |
+| Q3 2025 holdout | Recall, high + moderate tier (cutoff 45) | **0.91** (21 of 23) |
 | Rules gate | Recall (rulings it lets through to the model) | 1.00 (58/58 in-sample, 23/23 on Q3) |
 
 F2 weighs recall twice as much as precision, because a missed ruling costs more than an extra one to read. Precision is only a lower bound: the labels are Suva's list, and rulings Suva did not list count as false positives even when they are relevant. Intervals, the ablation (Apertus only, rules only, the blend) and the error analysis are in [technical_report.md](technical_report.md#6-evaluation) and [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
@@ -159,7 +159,7 @@ Crawl ─► Rules gate ─► Score (Apertus 70B + rules + similarity) ─► S
 | Model | Where | Used for |
 | --- | --- | --- |
 | [Apertus v1.5 70B](https://huggingface.co/swiss-ai/Apertus-v1.5-70B) (`apertus-v1-5-70b`) | Runtime | Relevance scoring, DE and FR summaries, verification fixes, and the summary judge in the evaluation. All reported numbers use 70B. |
-| [Apertus v1.5 8B](https://huggingface.co/swiss-ai/Apertus-v1.5-8B) (`apertus-v1-5-8b`) | Runtime, optional | Cheaper bulk triage via `LLM_TRIAGE_NAME`. Not evaluated. |
+| [Apertus v1.5 8B](https://huggingface.co/swiss-ai/Apertus-v1.5-8B) (`apertus-v1-5-8b`) | Runtime, deployed daily update | Cheaper triage of newly published rulings via `LLM_TRIAGE_NAME`. Not evaluated; all reported numbers and the Q2 results use 70B. |
 | BM25 (`rank-bm25`) | Runtime | Similarity to Suva's summaries and picking few-shot examples. A ranking function, not a neural model. |
 | Claude Code (Anthropic) | Development only | Coding assistant used to write code and docs. Not part of the product, never called at runtime. |
 
