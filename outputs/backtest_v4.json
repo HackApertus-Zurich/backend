@@ -1,0 +1,72 @@
+{
+  "window": [
+    "2025-10-01",
+    "2026-03-31"
+  ],
+  "rulings_in_window": 3935,
+  "scored": 3935,
+  "gold_in_window": 58,
+  "gold_not_in_crawl": [],
+  "prefilter": {
+    "predicted": 855,
+    "gold": 58,
+    "tp": 58,
+    "precision": 0.068,
+    "recall": 1.0,
+    "f2": 0.267
+  },
+  "tier_high": {
+    "predicted": 142,
+    "gold": 58,
+    "tp": 51,
+    "precision": 0.359,
+    "recall": 0.879,
+    "f2": 0.682
+  },
+  "tier_high_or_moderate": {
+    "predicted": 219,
+    "gold": 58,
+    "tp": 57,
+    "precision": 0.26,
+    "recall": 0.983,
+    "f2": 0.632
+  },
+  "recall_at_30": {
+    "predicted": 30,
+    "gold": 58,
+    "tp": 19,
+    "precision": 0.633,
+    "recall": 0.328,
+    "f2": 0.363
+  },
+  "recall_at_60": {
+    "predicted": 60,
+    "gold": 58,
+    "tp": 35,
+    "precision": 0.583,
+    "recall": 0.603,
+    "f2": 0.599
+  },
+  "best_cutoff": {
+    "threshold": 69,
+    "predicted": 122,
+    "gold": 58,
+    "tp": 49,
+    "precision": 0.402,
+    "recall": 0.845,
+    "f2": 0.692
+  },
+  "current_thresholds": {
+    "high": 64.0,
+    "moderate": 45.0
+  },
+  "missed_by_high": [
+    "8C_231/2025",
+    "8C_314/2025",
+    "8C_351/2025",
+    "8C_368/2025",
+    "8C_535/2024",
+    "9C_65/2025",
+    "9C_690/2024"
+  ]
+}

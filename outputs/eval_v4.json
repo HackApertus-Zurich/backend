@@ -1,0 +1,202 @@
+{
+ "csv": "/private/tmp/claude-501/-Users-mainuser-Desktop-zuri-hack-apertus/087d3c64-86d3-406c-9925-f2b241e0eda9/scratchpad/work/scores_70b_all.csv",
+ "score_col": "score",
+ "cutoff": 64.0,
+ "bootstrap": 1000,
+ "quarters": {
+  "Q3/2025": {
+   "rulings": 1749,
+   "positives": 23,
+   "recall@30": 0.43478260869565216,
+   "recall@60": 0.6086956521739131,
+   "recall@100": 0.8695652173913043,
+   "ap": 0.3501357611021804,
+   "predicted": 78,
+   "tp": 17,
+   "recall": 0.7391304347826086,
+   "positives_listed": 23,
+   "positives_missing_from_csv": [],
+   "ci95": {
+    "recall@30": [
+     0.231,
+     0.619
+    ],
+    "recall@60": [
+     0.429,
+     0.8
+    ],
+    "recall@100": [
+     0.682,
+     1.0
+    ],
+    "ap": [
+     0.185,
+     0.565
+    ],
+    "recall": [
+     0.552,
+     0.9
+    ]
+   },
+   "missed": [
+    "4A_106/2025",
+    "8C_145/2025",
+    "8C_184/2025",
+    "8C_318/2025",
+    "8C_455/2025",
+    "9C_581/2024"
+   ],
+   "note": "recall only: Q3 positives are Suva's summaries, a subset of its picks"
+  },
+  "Q4/2025": {
+   "rulings": 1931,
+   "positives": 28,
+   "recall@30": 0.75,
+   "recall@60": 0.9285714285714286,
+   "recall@100": 1.0,
+   "ap": 0.7230745327432144,
+   "predicted": 61,
+   "tp": 26,
+   "recall": 0.9285714285714286,
+   "precision_lb": 0.4262295081967213,
+   "f2": 0.7514450867052023,
+   "positives_listed": 28,
+   "positives_missing_from_csv": [],
+   "ci95": {
+    "recall@30": [
+     0.605,
+     0.9
+    ],
+    "recall@60": [
+     0.815,
+     1.0
+    ],
+    "recall@100": [
+     1.0,
+     1.0
+    ],
+    "ap": [
+     0.562,
+     0.911
+    ],
+    "recall": [
+     0.812,
+     1.0
+    ],
+    "precision_lb": [
+     0.304,
+     0.561
+    ],
+    "f2": [
+     0.638,
+     0.841
+    ]
+   },
+   "missed": [
+    "8C_535/2024",
+    "9C_690/2024"
+   ]
+  },
+  "Q1/2026": {
+   "rulings": 2004,
+   "positives": 31,
+   "recall@30": 0.5161290322580645,
+   "recall@60": 0.7419354838709677,
+   "recall@100": 0.967741935483871,
+   "ap": 0.5063890321307981,
+   "predicted": 81,
+   "tp": 26,
+   "recall": 0.8387096774193549,
+   "precision_lb": 0.32098765432098764,
+   "f2": 0.6341463414634146,
+   "positives_listed": 31,
+   "positives_missing_from_csv": [],
+   "ci95": {
+    "recall@30": [
+     0.371,
+     0.679
+    ],
+    "recall@60": [
+     0.595,
+     0.893
+    ],
+    "recall@100": [
+     0.806,
+     1.0
+    ],
+    "ap": [
+     0.338,
+     0.703
+    ],
+    "recall": [
+     0.694,
+     0.964
+    ],
+    "precision_lb": [
+     0.224,
+     0.427
+    ],
+    "f2": [
+     0.51,
+     0.738
+    ]
+   },
+   "missed": [
+    "8C_231/2025",
+    "8C_314/2025",
+    "8C_351/2025",
+    "8C_368/2025",
+    "9C_65/2025"
+   ]
+  },
+  "Q2/2026": {
+   "rulings": 2096,
+   "positives": 0,
+   "positives_listed": 0,
+   "positives_missing_from_csv": []
+  },
+  "Q4+Q1": {
+   "rulings": 3935,
+   "positives": 58,
+   "recall@30": 0.3275862068965517,
+   "recall@60": 0.603448275862069,
+   "recall@100": 0.7758620689655172,
+   "ap": 0.5626516006653335,
+   "predicted": 142,
+   "tp": 51,
+   "recall": 0.8793103448275862,
+   "precision_lb": 0.3591549295774648,
+   "f2": 0.6818181818181819,
+   "ci95": {
+    "recall@30": [
+     0.246,
+     0.442
+    ],
+    "recall@60": [
+     0.5,
+     0.73
+    ],
+    "recall@100": [
+     0.667,
+     0.875
+    ],
+    "ap": [
+     0.435,
+     0.698
+    ],
+    "recall": [
+     0.792,
+     0.965
+    ],
+    "precision_lb": [
+     0.278,
+     0.441
+    ],
+    "f2": [
+     0.597,
+     0.754
+    ]
+   }
+  }
+ }
+}
