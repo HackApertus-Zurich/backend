@@ -288,7 +288,7 @@
   width: var(--search-size);
   overflow: hidden;
   border-radius: 999px;
-  transition: width 220ms ease-out;
+  transition: width 220ms ease-out, background-color 150ms ease-out;
 }
 .header-search-input {
   width: 100%;
@@ -312,6 +312,16 @@
   .header-search:hover .header-search-input {
     opacity: 1;
     pointer-events: auto;
+  }
+}
+@media (min-width: 768px) {
+  .header-search:focus-within .header-search-field {
+    background: rgb(255 255 255 / 97%);
+  }
+}
+@media (min-width: 768px) and (hover: hover) {
+  .header-search:hover .header-search-field {
+    background: rgb(255 255 255 / 97%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
