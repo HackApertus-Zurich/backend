@@ -13,5 +13,5 @@ RUN mkdir -p data outputs
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=6 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/status', timeout=4)"
-# init unpacks the bundled demo database on first start (data/seed/), then loads Suva's examples
+# init unpacks the bundled data snapshot on first start (data/seed/), then loads Suva's examples
 CMD ["sh", "-c", "python -m urteilsradar init && python -m urteilsradar serve --host 0.0.0.0 --port 8000"]

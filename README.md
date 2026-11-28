@@ -10,7 +10,7 @@
 
 ## ▶️ Run it (5 minutes)
 
-Needs Docker with Compose v2.24+ (or Python 3.11+ and Node 22.12+, see below). The repository ships a demo database with every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache, so the app shows real results right away. A key is only needed for new model calls.
+Needs Docker with Compose v2.24+ (or Python 3.11+ and Node 22.12+, see below). The repository ships a snapshot of our real data: every ruling decided Q4 2025 to Q2 2026, their scores, summaries and the model-call cache, so the app shows real results right away. With a key in `.env`, the first start also runs a live check: it fetches the rulings the court published in the last 7 days, scores them with Apertus and summarises the relevant ones (they appear with a NEW badge, progress under Triage > Daily update). After that the daily update repeats this every morning. Without a key the snapshot is shown as is. `LIVE_CHECK_ON_START=0` skips the live check, `SEED_DB=0` starts from an empty database.
 
 ```bash
 git clone <this repo> && cd <repo>
@@ -30,7 +30,7 @@ cp .env.example .env                                   # add LLM_API_KEY
 python -m venv .venv && . .venv/bin/activate           # Windows: .venv\Scripts\activate
 pip install -r requirements.txt                        # pinned versions
 cd src && python -m urteilsradar smoke                 # < 1 min: database, API, hit list, cached re-score, model key
-python -m urteilsradar serve --port 8000               # API (unpacks the demo database on first start)
+python -m urteilsradar serve --port 8000               # API (unpacks the data snapshot on first start)
 # second terminal, from the repo root:
 cd src/web && npm ci && npm run dev -- --host localhost --port 3000   # web app on http://localhost:3000 (proxies /api to :8000)
 ```
@@ -44,7 +44,7 @@ python -m urteilsradar run --skip-crawl                 # Q2 2026: triage, summa
 python -m urteilsradar crawl --from 2026-04-01 --to 2026-06-30   # fetch rulings again (entscheidsuche.ch)
 ```
 
-Troubleshooting: `HTTP 401` means the key is wrong, `HTTP 404`/model errors mean `LLM_NAME` is not served by `LLM_BASE_URL`; both stop at once instead of retrying. Timeouts, 429 and 5xx are retried with backoff (`LLM_TIMEOUT`, `LLM_RETRIES`). Port taken: change the left side of `ports:` in `docker-compose.yml`. Start from an empty database: `SEED_DB=0`.
+Troubleshooting: `HTTP 401` means the key is wrong, `HTTP 404`/model errors mean `LLM_NAME` is not served by `LLM_BASE_URL`; both stop at once instead of retrying. Timeouts, 429 and 5xx are retried with backoff (`LLM_TIMEOUT`, `LLM_RETRIES`). Port taken: change the left side of `ports:` in `docker-compose.yml`.
 
 <br>
 <br>

@@ -4,7 +4,7 @@
     python -m urteilsradar.smoke --web http://localhost:3000   # also check the running web app
     python -m urteilsradar.smoke --offline            # never call the model endpoint
 
-It copies the database (data/urteilsradar.sqlite, or the bundled demo database) to a temporary
+It copies the database (data/urteilsradar.sqlite, or the bundled data snapshot) to a temporary
 folder, then checks: database contents, the API (status, Q2 hit list, ruling detail, summary
 export), that a stored score is reproduced from the model-call cache, the configured model
 endpoint (one short call) and, if asked, the web app and its /api proxy. Exit code 0 = all passed.
@@ -55,7 +55,7 @@ def prepare_db(tmp: Path) -> Path:
         with gzip.open(seed, "rb") as s, open(target, "wb") as d:
             shutil.copyfileobj(s, d, 1 << 20)
         return seed
-    raise FileNotFoundError(f"no database at {live} and no demo database at {seed}")
+    raise FileNotFoundError(f"no database at {live} and no data snapshot at {seed}")
 
 
 def main() -> int:

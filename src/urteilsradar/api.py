@@ -28,6 +28,23 @@ def _startup():
         examples.load_examples(s)
         examples.load_positives(s)
     daily.start_scheduler(lambda fn: _bg("daily", fn))
+    _live_check_on_first_start(s)
+
+
+def _live_check_on_first_start(s) -> None:
+    """The app starts from the bundled data snapshot (Q4 2025 to Q2 2026). If a model key is set and no
+    daily update has run yet, fetch and score the rulings published in the last LIVE_CHECK_DAYS days (default 7)
+    right away, so the live pipeline runs on top of the snapshot. LIVE_CHECK_ON_START=0 turns it off."""
+    if os.environ.get("LIVE_CHECK_ON_START", "1").strip().lower() in ("0", "false", "no", "off"):
+        return
+    if settings.llm_mock or not (settings.llm_base_url and settings.llm_api_key) or s.kv_get("daily_runs"):
+        return
+    days = int(os.environ.get("LIVE_CHECK_DAYS", "7") or 7)
+    try:
+        _bg("daily", lambda log: daily.update(log=log, trigger="first start", lookback_days=days))
+        print(f"live check: fetching and scoring rulings published in the last {days} days (job 'daily')", flush=True)
+    except Exception as e:  # noqa: BLE001  never block the server start
+        print(f"live check not started: {e}", flush=True)
 
 
 def _bg(name: str, fn, *args, **kw):

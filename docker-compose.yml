@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     env_file:
       - path: .env
-        required: false   # without .env the app still runs on the bundled demo database (no new model calls)
+        required: false   # without .env the app still runs on the bundled data snapshot (no new model calls)
     ports:
       - "8000:8000"
     volumes:

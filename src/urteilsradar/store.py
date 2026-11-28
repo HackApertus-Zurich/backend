@@ -168,7 +168,7 @@ SEED_DB = Path(__file__).resolve().parents[2] / "data" / "seed" / "urteilsradar.
 
 
 def restore_seed_db() -> bool:
-    """First start: unpack the bundled demo database (rulings Q4 2025 to Q2 2026, scores, summaries,
+    """First start: unpack the bundled data snapshot (rulings Q4 2025 to Q2 2026, scores, summaries,
     model-call cache) so the app shows real results without crawling or a model key. SEED_DB=0 skips it."""
     import gzip
     import os
@@ -182,7 +182,7 @@ def restore_seed_db() -> bool:
     with gzip.open(SEED_DB, "rb") as src, open(tmp, "wb") as dst:
         shutil.copyfileobj(src, dst, 1 << 20)
     tmp.replace(target)
-    print(f"restored demo database {SEED_DB.name} -> {target}", flush=True)
+    print(f"restored data snapshot {SEED_DB.name} -> {target}", flush=True)
     return True
 
 
