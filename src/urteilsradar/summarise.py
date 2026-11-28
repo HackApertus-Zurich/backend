@@ -177,7 +177,7 @@ def summarise(case_id: str, store: Store | None = None, langs=("de", "fr"), inst
     row["checks"] = checks
     row["cited"] = sorted({c for r in checks.values() for c in r.get("cited_considerations", [])})
     row["verified"] = int(all(r.get("ok") for r in checks.values()))
-    store.upsert("summaries", row)
+    store.upsert("summaries", row, activity="summary_generated")
     return store.get("summaries", case_id)
 
 

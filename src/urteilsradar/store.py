@@ -80,6 +80,44 @@ CREATE TABLE IF NOT EXISTS feedback_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ts TEXT, kind TEXT, case_id TEXT, detail TEXT
 );
+
+CREATE TRIGGER IF NOT EXISTS activity_ruling_added AFTER INSERT ON rulings
+BEGIN
+    INSERT INTO feedback_log (ts, kind, case_id, detail)
+    VALUES (COALESCE(NEW.fetched_at, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            'ruling_added', NEW.case_id, '{}');
+END;
+CREATE TRIGGER IF NOT EXISTS activity_preserve_old_arrival BEFORE UPDATE OF fetched_at ON rulings
+WHEN OLD.fetched_at IS NOT NULL AND OLD.fetched_at IS NOT NEW.fetched_at
+  AND NOT EXISTS (
+      SELECT 1 FROM feedback_log WHERE kind = 'ruling_added' AND case_id = OLD.case_id
+  )
+BEGIN
+    INSERT INTO feedback_log (ts, kind, case_id, detail)
+    VALUES (OLD.fetched_at, 'ruling_added', OLD.case_id, '{}');
+END;
+CREATE TRIGGER IF NOT EXISTS activity_ruling_updated AFTER UPDATE ON rulings
+WHEN OLD.text IS NOT NEW.text OR OLD.subject IS NOT NEW.subject
+  OR OLD.decision_date IS NOT NEW.decision_date OR OLD.publication_date IS NOT NEW.publication_date
+  OR OLD.legal_field IS NOT NEW.legal_field OR OLD.url IS NOT NEW.url
+  OR OLD.language IS NOT NEW.language
+BEGIN
+    INSERT INTO feedback_log (ts, kind, case_id, detail)
+    VALUES (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'ruling_updated', NEW.case_id, '{}');
+END;
+CREATE TRIGGER IF NOT EXISTS activity_triage_added AFTER INSERT ON triage
+BEGIN
+    INSERT INTO feedback_log (ts, kind, case_id, detail)
+    VALUES (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'ruling_scored', NEW.case_id, '{}');
+END;
+CREATE TRIGGER IF NOT EXISTS activity_triage_updated AFTER UPDATE ON triage
+WHEN OLD.score IS NOT NEW.score OR OLD.tier IS NOT NEW.tier OR OLD.reason IS NOT NEW.reason
+  OR OLD.features IS NOT NEW.features
+BEGIN
+    INSERT INTO feedback_log (ts, kind, case_id, detail)
+    VALUES (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'ruling_scored', NEW.case_id, '{}');
+END;
+CREATE INDEX IF NOT EXISTS activity_log_kind_case ON feedback_log (kind, case_id);
 """
 
 _lock = threading.RLock()
@@ -112,7 +150,7 @@ class Store:
                 raise
 
     # ---- generic helpers -------------------------------------------------
-    def upsert(self, table: str, row: dict[str, Any], key: str = "case_id") -> None:
+    def upsert(self, table: str, row: dict[str, Any], key: str = "case_id", *, activity: str | None = None) -> None:
         row = {k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v) for k, v in row.items()}
         cols = ", ".join(row)
         qs = ", ".join("?" for _ in row)
@@ -120,6 +158,11 @@ class Store:
         sql = f"INSERT INTO {table} ({cols}) VALUES ({qs}) ON CONFLICT({key}) DO UPDATE SET {upd}"
         with self.tx() as c:
             c.execute(sql, list(row.values()))
+            if activity:
+                c.execute(
+                    "INSERT INTO feedback_log (ts, kind, case_id, detail) VALUES (?, ?, ?, '{}')",
+                    (now(), activity, row[key]),
+                )
 
     def get(self, table: str, case_id: str) -> dict | None:
         with _lock:

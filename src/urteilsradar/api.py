@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi.middleware.gzip import GZipMiddleware
@@ -55,10 +56,17 @@ def _bg(name: str, fn, *args, **kw):
         _jobs[name] = {"running": True, "log": log}
 
     def go():
+        store = None
         try:
-            fn(*args, log=log.append, **kw)
+            store = get_store()
+            store.log("job_started", None, {"job": name})
+            result = fn(*args, log=log.append, **kw)
+            failed = isinstance(result, dict) and bool(result.get("error"))
+            store.log("job_failed" if failed else "job_finished", None, {"job": name})
         except Exception as e:  # noqa: BLE001
             log.append(f"ERROR: {e}")
+            if store is not None:
+                store.log("job_failed", None, {"job": name})
         finally:
             _jobs[name]["running"] = False
 
@@ -223,6 +231,77 @@ def rulings(
             "is_new": r["case_id"] in fresh,
         })
     return out
+
+
+@app.get("/api/dashboard/activity")
+def dashboard_activity():
+    s = get_store()
+    config = daily.config(s)
+    with s.tx() as conn:
+        additions = conn.execute("""
+            SELECT r.case_id, r.publication_date, COALESCE(a.ts, r.fetched_at) AS added_at
+            FROM rulings r
+            LEFT JOIN (
+                SELECT case_id, MIN(ts) AS ts FROM feedback_log
+                WHERE kind = 'ruling_added' GROUP BY case_id
+            ) a ON a.case_id = r.case_id
+        """).fetchall()
+        latest = conn.execute("""
+            SELECT case_id, publication_date, COALESCE(NULLIF(subject, ''), legal_field) AS title
+            FROM rulings
+            WHERE publication_date IS NOT NULL
+            ORDER BY publication_date DESC, decision_date DESC, case_id
+            LIMIT 5
+        """).fetchall()
+        records = conn.execute("""
+            SELECT id, ts, kind, case_id, json_extract(detail, '$.user') AS user,
+                   json_extract(detail, '$.job') AS job
+            FROM feedback_log
+            ORDER BY julianday(ts) DESC, id DESC LIMIT 60
+        """).fetchall()
+        attention_rows = conn.execute("""
+            SELECT t.case_id, COALESCE(t.override_tier, t.tier) AS tier, t.reason,
+                   sm.status, sm.summary_de, sm.summary_fr
+            FROM triage t
+            JOIN summaries sm USING (case_id)
+            WHERE sm.status = 'draft'
+        """).fetchall()
+
+    days: dict[str, int] = {}
+    published_days: dict[str, int] = {}
+    for row in additions:
+        published = row["publication_date"]
+        if published:
+            published_days[published] = published_days.get(published, 0) + 1
+        if row["added_at"]:
+            try:
+                added_at = datetime.fromisoformat(row["added_at"])
+            except ValueError:
+                continue
+            if added_at.tzinfo is None:
+                added_at = added_at.replace(tzinfo=timezone.utc)
+            day = added_at.astimezone(daily.TZ).date().isoformat()
+            days[day] = days.get(day, 0) + 1
+
+    reviews = explain.reviews(s)
+    attention = {cid for cid, review in reviews.items() if review.get("disputed")}
+    attention.update(row["case_id"] for row in attention_rows if
+                     row["tier"] in ("high", "moderate")
+                     and not (row["reason"] or "").startswith("Offline-Schätzung (kein Modell)")
+                     and any(text and not text.lstrip().startswith("[Offline-Entwurf ")
+                             for text in (row["summary_de"], row["summary_fr"])))
+    today = datetime.now(daily.TZ).date()
+    new_since = (today - timedelta(days=config["new_for_days"] - 1)).isoformat()
+    return {
+        "days": days,
+        "published_days": published_days,
+        "latest": [dict(row) for row in latest],
+        "today": today.isoformat(),
+        "new_days": config["new_for_days"],
+        "new_count": sum(count for day, count in days.items() if new_since <= day <= today.isoformat()),
+        "attention_ids": sorted(attention),
+        "events": [dict(row) for row in records],
+    }
 
 
 @app.get("/api/dashboard/featured")
